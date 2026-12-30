@@ -383,6 +383,11 @@ def _simulate_and_record(
         tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
     )
 
+    if raw_evidence == RAW_EVIDENCE_COMMITTED:
+        for result in results:  # why a point failed, e.g. an SOA violation
+            if result.status != "ok":
+                print(f"FAIL: {result.point.corner_id}: {result.message}", file=sys.stderr)
+
     if record_id is None:
         # Disposable run: the same shared analysis the record builder runs
         # (report.analyze_results) drives the diagnostics directly.

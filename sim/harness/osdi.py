@@ -24,6 +24,13 @@ class OsdiError(RuntimeError):
     pass
 
 
+def _diagnostic(output: str) -> str:
+    """The lines saying what went wrong, else the end of the output."""
+    errors = [line.strip() for line in output.splitlines()
+              if _LOAD_ERROR.search(line) or line.lstrip().lower().startswith("error")]
+    return "\n".join(errors[:6]) or output.strip()[-600:]
+
+
 def check(pdk: Pdk, ngspice: str = "ngspice") -> None:
     """Raise :class:`OsdiError` unless each required model loads. One ngspice
     launch per model, so the diagnostic names the bad one."""
@@ -44,7 +51,7 @@ def check(pdk: Pdk, ngspice: str = "ngspice") -> None:
         output = proc.stdout + proc.stderr
         if proc.returncode or _LOAD_ERROR.search(output) or "v(a) =" not in output:
             raise OsdiError(f"required OSDI model does not load: {path}\n"
-                            f"{output.strip()[-600:]}\n{_HINT}")
+                            f"{_diagnostic(output)}\n{_HINT}")
 
 
 if __name__ == "__main__":
