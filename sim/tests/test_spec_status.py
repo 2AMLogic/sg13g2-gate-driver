@@ -20,7 +20,7 @@ def row_ids(cell):
 
 
 class SpecStatusTests(unittest.TestCase):
-    def test_each_row_has_one_status_and_each_proposal_has_its_evidence_gap(self):
+    def test_each_row_has_one_status_and_proposals_match_open_gaps(self):
         bounds = re.findall(r"^\| ([A-Z]+\.\d+) \|", SPEC, re.MULTILINE)
         records = re.findall(r"\]\((decision-records/[^)#]+\.md)(?:#[^)]*)?\)", SPEC)
         self.assertTrue(records, "Spec must reference the decision record for its gaps")
@@ -32,16 +32,19 @@ class SpecStatusTests(unittest.TestCase):
                 (gap, row) for gap, cell in gap_rows for row in row_ids(cell)
             )
         classified = []
+        proposed = set()
         for cell, status, gap in STATUS_ROWS:
             ids = list(row_ids(cell))
             classified.extend(ids)
             if status == "RATIFIED":
                 self.assertEqual(gap, "—", cell)
             else:
-                for row in ids:
-                    self.assertIn((gap, row), documented)
+                proposed.update((gap, row) for row in ids)
         self.assertTrue(bounds)
         self.assertCountEqual(classified, bounds)
+        self.assertSetEqual(
+            proposed, documented, "Proposed rows must match open evidence gaps"
+        )
 
     def test_dependent_rows_wait_for_their_operating_and_layout_inputs(self):
         cells = [cell for cell, status, _ in STATUS_ROWS if status == "RATIFIED"]

@@ -92,9 +92,16 @@ at the same driver resistance and lead inductance.
 
 ## 4. Stress limits and what is derived
 
-- Published: LV `VGS` 1.65 V (125 °C); HV `VGS` 3.3 V (27 °C, `L` ≥ 0.6 µm
-  NMOS, ≥ 0.5 µm PMOS). The geometry condition is made a design rule, although
-  the HV models allow shorter gates (less drive per µm results).
+- Published maxima: LV `VGS` 1.65 V (125 °C) and HV `VGS` 3.3 V (27 °C,
+  `L` ≥ 0.6 µm for NMOS including isolated NMOS, ≥ 0.5 µm for PMOS). SOA.1
+  assigns those magnitudes to the usual drive polarity, positive for NMOS
+  and negative for PMOS. IHP gives the maxima as positive numbers for both
+  and provides no separate reverse-polarity limit in the cited sections.
+  The HV length condition is a design rule even though the models allow
+  shorter gates.
+- Reverse `VGS` (SOA.9): use the same magnitudes as engineering screens
+  until G1 establishes reverse-bias limits for the relevant temperatures,
+  bias durations and duty cycles.
 - `VGD`, `VGB`: same dielectric, so the same magnitude.
 - `VDS` off: held to the same magnitude as the family's gate limit. This is a
   chosen rail-class bound; drain breakdown is a different mechanism. The margin
@@ -113,10 +120,12 @@ at the same driver resistance and lead inductance.
 - LV `VGS` below 125 °C: the 125 °C value is applied; oxide wear-out is
   normally worse hot.
 
-The SG13G2 charge pump uses the same process-spec PDF. Both projects have a published `VGS` limit
-only at the SOA.1 conditions. We keep the temperature extrapolation,
-other gate pairs, drain biases and junctions proposed. The working numbers
-differ for LV `VDS`. The charge pump screens it at 1.5 V from the model
+The SG13G2 charge pump uses the same process-spec PDF and documents its
+two-polarity magnitude check as a project interpretation. Here SOA.1 covers
+the usual drive polarity at the stated device conditions. The reverse-bias
+screen, temperature extrapolation, other gate pairs, drain biases and
+junctions remain proposed. The working numbers differ for LV `VDS`. The
+charge pump screens it at 1.5 V from the model
 header. This driver uses 1.65 V from the rail-class argument above.
 Neither derivation establishes a drain operating lifetime. The PSP103 warning
 thresholds have no stated reliability basis. Spec §5 records those flags
@@ -126,13 +135,13 @@ alongside the independently graded terminal voltages. [Charge-pump DR-0002](http
 
 | Gap | Rows | What is missing | Working position and evidence needed |
 |---|---|---|---|
-| G1 | SOA.2–SOA.3, SUP.2–SUP.3, UVL.1–UVL.7, §1 transient ceiling, §2 verification grid | gate-to-source limits at one temperature per family | Qualify the LV and HV terminal limits across temperature and bias with applicable reliability data or a documented derivation. Set the supply and temperature windows, UVLO bands, transient ceiling and grid from those limits. |
+| G1 | SOA.2–SOA.3, SOA.9, SUP.2–SUP.3, UVL.1–UVL.7, §1 transient ceiling, §2 verification grid | gate-to-source maxima at one temperature per family and no separate reverse-bias qualification | Qualify the LV and HV terminal limits across temperature and bias with applicable reliability data or a documented derivation. For SOA.9, establish allowable reverse `VGS` versus temperature, duration and duty cycle for NMOS and PMOS. Set the supply and temperature windows, UVLO bands, transient ceiling and grid from the qualified limits. |
 | G2 | SOA.4–SOA.5 | operating `VDS` limits at zero bias and under other gate/body biases | Use the rail-class screens. Qualify them with lifetime data for the relevant drain, gate and body biases. Breakdown data and the 3.3 V characterization bias (A.b2) have different test conditions. |
 | G3 | EM.1–EM.2 | 105 °C current-density data and no published peak or pulsed rule | Use 0.5 on RMS and hold peak to the DC value. Black's equation gives 0.58 from 105 to 125 °C with assumed `n` = 2 and `Ea` = 0.7 eV. Qualify the factors with applicable hot DC and pulsed-current reliability data. |
 | G4 | UVL.8–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | UVLO hold and response budget, rationale for the peak-current floors, and achievable output-stage overlap | Support the budgets with circuit estimates and verify them with DC hold, rail-absent, sequencing and switching waveforms on the qualified G1 grid, including mismatch where specified. Use the G1 threshold bands and release-completion test to grade rising ramps. |
 | G5 | SOA.6–SOA.8, LT.1 | junction ratings, admissible forward injection and guard-ring effectiveness in the chosen layout | Cite the applicable reverse and injection ratings over temperature. Compare worst injected current and duration with the allowed values for the actual junction areas. Justify the ring widths and contact density for that injection. Verify them, tie spacing and rail connections on the GDS per spec §4. |
 | G6 | TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | performance on the qualified G1 envelope and area of a layout that meets the current and latch-up rules | Grade both input swings for timing and output swing on the qualified grid (currently P75), and both static input states for current at 27 °C across all MOS corners and supply points specified for IQ. Measure the bounding box of a DRC-clean, LVS-matched layout including the sized output stage (G4), metal and cuts (G3), rings (G5) and local decoupling. |
-| G7 | IN.1–IN.2 | a receiver circuit, evidence of logic recognition and terminal stress over the claimed input range, and the power-off current paths with an allowable injection current | Keep the levels as design requirements and stimulus. For IN.1, run the spec §2 input rating checks on a pinned receiver netlist across P75, including 1.32 V at `VDDL` = 1.08 V. For IN.2, identify every current path from `IN` in the macro and the pad ring, including input clamps to `VDDL`; state an allowable injection current and duration with its source; and grade the spec §3 rail-absent currents and §5 terminal voltages against them. |
+| G7 | IN.1–IN.2 | a receiver circuit, evidence of logic recognition and terminal stress over the claimed input range, and the power-off current paths with allowable pulsed and continuous injection | Keep the levels as design requirements and stimulus. For IN.1, run the spec §2 input rating checks on a pinned receiver netlist across P75, including 1.32 V at `VDDL` = 1.08 V. For IN.2, identify every current path from `IN` through the macro and pad ring, including clamps to `VDDL`. Cite allowable pulsed currents and durations and allowable continuous currents. Grade the §3 transient currents and the settled `IN` and absent-rail currents with `IN` held at 1.32 V. Apply §5 to the terminal voltages in each run. |
 
 Keep these rows proposed until a later decision record cites the supporting
 limits or circuit evidence and completes the applicable reviews. If the

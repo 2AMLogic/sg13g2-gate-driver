@@ -6,8 +6,8 @@ reviewers both approve the PR's current head. See the
 
 | Rows | Status on merge | Evidence gap |
 |---|---|---|
-| SUP.1, SUP.4–SUP.7, the §1 internal-rail requirements, SOA.1 at its stated temperatures and gate lengths | **RATIFIED** | — |
-| SUP.2–SUP.3, UVL.1–UVL.7, SOA.2–SOA.3, the §1 transient ceiling and the §2 verification grid | **proposed** | G1 |
+| SUP.1, SUP.4–SUP.7, the §1 internal-rail requirements, SOA.1 at its stated polarities, temperatures and gate lengths | **RATIFIED** | — |
+| SUP.2–SUP.3, UVL.1–UVL.7, SOA.2–SOA.3, SOA.9, the §1 transient ceiling and the §2 verification grid | **proposed** | G1 |
 | SOA.4–SOA.5 | **proposed** | G2 |
 | EM.1–EM.2 | **proposed** | G3 |
 | UVL.8–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | **proposed** | G4 |
@@ -50,7 +50,7 @@ voltage limits in the application.
 | ID | Input rating (proposed, G7) | Requirement |
 |---|---|---|
 | IN.1 | Powered input levels | with `VDDL` within SUP.1, recognize 0 to `VIL` = 0.3 `VDDL` as low and `VIH` = 0.7 `VDDL` to 1.32 V as high, meeting §5. This includes 1.32 V at `VDDL` = 1.08 V |
-| IN.2 | Power-off tolerance | 0 to 1.32 V with `VDDL` = 0 V, meeting §5 and an allowable injection current that G7 has yet to set |
+| IN.2 | Power-off tolerance | 0 to 1.32 V with `VDDL` = 0 V, including a sustained high. Meet §5 and the pulsed and continuous injection limits to be qualified under G7 |
 
 These are design requirements and stimulus levels. No receiver circuit or
 current-path evidence supports them as ratings yet, so an application must not
@@ -186,15 +186,22 @@ value, or first reaches zero):
 |---|---|---|
 | Startup | `VDDH` first; `VDDL` first; together | each low and high level defined in §2, tracking `VDDL`(t); toggle at each swing (1 V/µs ramps only) |
 | Shutdown | `VDDH` falls first; `VDDL` falls first; together | as above |
-| Rail absent | `VDDH` cycles with `VDDL` = 0 V; `VDDL` cycles with `VDDH` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz |
+| Logic rail absent (IN.2) | `VDDH` cycles with `VDDL` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz; held at 1.32 V throughout |
+| Driver rail absent | `VDDL` cycles with `VDDH` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz |
 
-**Rail-absent conditions** test the proposed power-off tolerance (IN.2). `IN`
-is an ideal voltage source with no series resistance and 1 ns edges. The absent
-rail is held at 0 V by an ideal source, not left floating. UVL.8 and every §5
-check apply; `VIL`/`VIH` do not. With `VDDL` absent, also record the
-instantaneous current into `IN` and out of the macro into the `VDDL` source.
-An ideal source holds the rail at exactly 0 V while absorbing any clamp
-current, so passing voltage checks alone do not establish IN.2.
+**Rail-absent conditions.** Drive `IN` from an ideal voltage source with no
+series resistance and 1 ns edges for the toggling run. Hold the absent rail
+at 0 V with an ideal source. Apply UVL.8 and every §5 check.
+
+For IN.2, record the instantaneous current into `IN` and out of the macro
+into the `VDDL` source. Grade both transient waveforms against the sourced
+limits for pulsed current and duration. In the sustained-high run, hold `IN`
+at 1.32 V through the `VDDH` ramps and dwell at both 0 V and the supply-point
+`VDDH` until the currents settle. Compare both settled currents with their
+sourced continuous limits (G7). Exceeding either continuous limit fails IN.2
+even when the toggling run meets the pulsed limits. The ideal `VDDL` source
+can absorb clamp current while holding the rail at 0 V, so also grade the
+currents when all voltage checks pass.
 
 ## 4. Drive, timing and static rows
 
@@ -276,35 +283,43 @@ Source: [IHP SG13G2 Process Specification rev. 1.2, PDK v0.3.0](https://github.c
 (including isolated) has `L` ≥ 0.6 µm and every `sg13_hv` PMOS `L` ≥ 0.5 µm.
 LV devices use `L` ≥ 0.13 µm.
 
-Basis codes: **P** published operating limit; **D** derived here (DR-0001 §4);
-**G** gap for EE resolution. Values apply to both polarities (`|V|`) and to
-MOS capacitors built from these devices.
+Basis codes: **P** published operating limit, **D** derived here (DR-0001 §4),
+**G** gap for EE resolution. Use `VGS` = `V(G)` − `V(S)`. IHP prints positive
+maximum values for NMOS and PMOS. SOA.1 applies those values in the usual
+gate-drive direction: nonnegative `VGS` for NMOS (including isolated NMOS)
+and nonpositive `VGS` for PMOS. The cited sections give no separate
+qualification for the reverse direction (SOA.9). Other terminal-pair limits
+are magnitudes in the stated bias condition. These checks also apply when a
+listed MOSFET is connected as a capacitor.
 
 | ID | Pair | `sg13_lv` | `sg13_hv` | Basis |
 |---|---|---|---|---|
-| SOA.1 | `VGS` | ≤ 1.65 V (§§2.1–2.3, at 125 °C) | ≤ 3.30 V (§§2.4–2.6, at 27 °C, `L` as above) | P: LV; HV at 27 °C |
-| SOA.2 | `VGS` at temperatures in SUP.3 outside SOA.1's stated condition | ≤ 1.65 V | ≤ 3.30 V | D, G1: temperature extrapolation |
+| SOA.1 | `VGS` in the usual gate-drive direction | NMOS 0 to +1.65 V, PMOS −1.65 to 0 V (§§2.1–2.3, at 125 °C) | NMOS 0 to +3.30 V, PMOS −3.30 to 0 V (§§2.4–2.6, at 27 °C, `L` as above) | P: maxima at the stated conditions, with signs assigned as above |
+| SOA.2 | `VGS` in the usual gate-drive direction at temperatures in SUP.3 outside SOA.1's stated condition | same signed bounds as SOA.1 | same signed bounds as SOA.1 | D, G1: temperature extrapolation |
 | SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V | D, G1: same oxide as `VGS` |
 | SOA.4 | `VDS`, device off at zero bias (abs(`VGS`) and abs(`VBS`) ≤ 10 mV) | ≤ 1.65 V | ≤ 3.30 V | D, G2: minimum breakdown 2.0 V (LV NMOS), 2.2 V (LV PMOS), 5.3 V (HV NMOS and PMOS), 5.2 V (isolated HV NMOS); characterization only, at `VGS` = `VBS` = 0 (A.f1, A.f2) |
 | SOA.5 | `VDS`, every other bias (conducting, hot carrier, or off with gate or body bias) | ≤ 1.65 V | ≤ 3.30 V working limit | **G:** no published limit |
 | SOA.6 | `VSB`, `VDB` reverse | ≤ 1.65 V | ≤ 3.30 V | **G:** junction breakdown ±12 V typical only (A.f3) |
 | SOA.7 | `VSB`, `VDB` forward | ≤ 0.30 V | ≤ 0.30 V | **G:** no injection-current limit |
 | SOA.8 | Isolated-device n-well to p-well and to substrate | ≤ 3.30 V reverse, ≤ 0.30 V forward | same | **G:** no published limit |
+| SOA.9 | Reverse `VGS` (`VGS` < 0 for NMOS, `VGS` > 0 for PMOS), throughout SUP.3 | magnitude ≤ 1.65 V | magnitude ≤ 3.30 V | D, G1: proposed engineering screen using the usual-direction magnitudes |
 
 **Model warnings.** The v0.3.0 PSP103 cards set `VGS_MAX`, `VGD_MAX`,
 `VGB_MAX` and `VDS_MAX` to 3.0 V for HV and 1.6 V for LV. Both families
 use 1.6 V for `VDB_MAX` and `VSB_MAX`. The libraries default to `SWSOA=0`.
 Record the setting, flag sampled terminal peaks above these thresholds and
 retain any model warnings with their instance, pair and operating point.
-Grade SOA.1–SOA.8 independently on the terminal waveforms. For example, a
-3.15 V `|VGS|` on a 0.6 µm HV NMOS at 27 °C exceeds the model threshold
-and meets SOA.1. At 3.31 V it fails SOA.1 even if the model is silent.
+Grade the stress rows independently of the warnings. On a 0.6 µm HV NMOS at
+27 °C, `VGS` = +3.15 V exceeds the model threshold and meets SOA.1, while
++3.31 V fails SOA.1 even if the model is silent. At −3.15 V, grade that
+device's gate-source voltage under the proposed SOA.9 screen, which it meets.
 [HV card](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moshv_parm.lib#L189-L191) · [LV card](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib#L185-L187) · [PSP103 warning probe](https://github.com/2AMLogic/sg13g2-charge-pump/blob/47f4b74834d291d5afa2c8001988451e6e9ff6fe/spec/decision-records/DR-0002-stress-limits.md#model-warning-thresholds)
 
-**Checks.** Evaluate SOA.1–SOA.8 on every device at every time sample,
-including samples during startup initial conditions, and name the device and
-pair of each worst value. Level shifters and output buffers are listed
-explicitly in the record. Run:
+**Checks.** Evaluate every applicable SOA row on every device at every time
+sample, including samples during startup initial conditions. Use signed
+`VGS` to select SOA.1, SOA.2 or SOA.9. Name the device and pair of each worst
+value and record its sign. List level shifters and output buffers explicitly
+in the record. Run:
 
 1. **Switching and ringing:** run §2 at P75 with both input swings. In
    addition to the §2 inductance setups, run with 2 nH separately in each of

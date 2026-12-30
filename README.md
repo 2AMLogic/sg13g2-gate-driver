@@ -76,7 +76,7 @@ at the pins under load. A direct 3.3 V supply exceeds that range.
 | UVLO output clamp | Proposed `OUT` ≤ 0.20 V while either rail is undervoltage, after the assertion interval on a falling crossing (UVL.8, UVL.10) | — |
 | Static current (27 °C, either input state) | Proposed ≤ 60 µA on `VDDH`, ≤ 10 µA on `VDDL` | ≤ 30 µA on `VDDH` |
 | Latch-up and electromigration | Proposed double guard rings, well ties within 20 µm and an injection-current check (LT.1). Proposed peak and RMS current-density limits (EM.1–EM.2) | — |
-| Device stress | Published gate-source limits at the temperatures and gate lengths in SOA.1. Other terminal and temperature limits are proposed | — |
+| Device stress | SOA.1 applies the published gate-source maxima in the usual drive polarity at the stated temperatures and gate lengths. Reverse gate bias and other stress limits are proposed | — |
 | Macro area | Proposed ≤ 0.060 mm² | ≤ 0.035 mm² |
 
 An EE reviewer and a market reviewer follow centrally pinned instructions and
