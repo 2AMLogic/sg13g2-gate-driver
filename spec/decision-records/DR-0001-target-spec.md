@@ -1,7 +1,7 @@
 # DR-0001: target specification
 
 **Status: RATIFIED (partial)** — applies to the rows marked in the spec's
-status table. The rows that depend on gaps G1–G4 (§5) remain proposed.
+status table. The rows that depend on gaps G1–G5 (§5) remain proposed.
 Ratification takes effect on merge after the EE and market reviewers both
 approve the PR's current head.
 
@@ -73,7 +73,15 @@ counts against the DRV and TIM rows.
   to minimum breakdown is 17.5 % for LV (1.65 of 2.0 V) and about 36 % for HV
   (3.30 of 5.2 V). Breakdown is a measurement at a set leakage current, not a
   rating.
-- Junctions: reverse held to the rail class; forward to 0.30 V.
+- The breakdown tests (A.f1, A.f2) use `VGS` = `VBS` = 0, so the off-state row
+  covers only that bias, with 10 mV of numerical tolerance. An LV NMOS
+  threshold can be as low as 0.16 V (§2.1), so a wider gate window would call a
+  conducting device off. Every other bias is checked under SOA.5 (G2), at the
+  same magnitude.
+- Junctions: reverse held to the rail class; forward to 0.30 V. Both are working
+  values (G5). A.f3 is a typical breakdown of the STI-surrounded source/drain to
+  body diode, not an operating rating, and says nothing about isolation wells. A
+  forward voltage cap does not bound injected current.
 - LV `VGS` below 125 °C: the 125 °C value is applied; oxide wear-out is
   normally worse hot.
 
@@ -82,9 +90,10 @@ counts against the DRV and TIM rows.
 | Gap | Rows | What is missing | Proposed working position |
 |---|---|---|---|
 | G1 | SOA.2 and SOA.3 (HV), and the rows resting on them: SUP.2, SUP.3, UVL.1–UVL.7, §1 transient ceiling | HV gate-oxide limit is published only at 27 °C, while wear-out is normally worse hot | 3.30 V; `VDDH` max 3.15 V puts DC bias 4.5 % below it. This margin is a judgement, **not** a derivation |
-| G2 | SOA.5 | no hot-carrier or conducting `VDS` limit | rail-class limit; 3.3 V is the foundry's characterization bias (A.b2), not a lifetime rating |
+| G2 | SOA.5 | no hot-carrier or conducting `VDS` limit, and no `VDS` limit off zero bias | rail-class limit; 3.3 V is the foundry's characterization bias (A.b2), not a lifetime rating |
 | G3 | EM.1, EM.2 | current densities are for 105 °C; no peak or pulsed rule | 0.5 on RMS; peak held to the DC value. 0.5 comes from Black's equation assuming `n` = 2, `Ea` = 0.7 eV (105 → 125 °C gives 0.58); neither constant is from IHP |
 | G4 | DT.1, UVL.9 | no derivation for the 0.5–5 ns dead-time window or the 5 mA hold current | keep both as working values until a design estimate or sibling measurement supports or replaces them |
+| G5 | SOA.6–SOA.8 | no reverse operating limit for each junction, including the isolation wells, over temperature; no admissible forward injection current | keep the rail-class reverse and 0.30 V forward working values; resolving needs cited limits, and an injection-current check for the junction areas, biases and temperatures used |
 
 These rows stay `proposed` until the EE review resolves them. −40 to 125 °C
 (SUP.3) is the range G1 leaves open, and the supply window, UVLO bands and

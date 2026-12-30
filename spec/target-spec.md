@@ -6,8 +6,8 @@ reviewers both approve the PR's current head. See the
 
 | Rows | Status |
 |---|---|
-| SUP.1, SUP.4–SUP.7; §1 except the transient ceiling; §2; §3 except UVL.1–UVL.7 and UVL.9; §4 except DT.1; SOA.1, SOA.4, SOA.6–SOA.8; the `sg13_lv` halves of SOA.2 and SOA.3 | **RATIFIED** |
-| SUP.2, SUP.3, UVL.1–UVL.7, the §1 transient ceiling and the `sg13_hv` halves of SOA.2 and SOA.3 (all gap G1); SOA.5 (G2); EM.1 and EM.2 (G3); DT.1 and UVL.9 (G4) | **proposed**, pending EE resolution. Designs still check against the working values, and §2 builds its grid from them |
+| SUP.1, SUP.4–SUP.7; the §1 port table and the paragraph on internal and 3.3 V rails; §2; §3 except UVL.1–UVL.7 and UVL.9; §4 except DT.1; SOA.1, SOA.4; the `sg13_lv` halves of SOA.2 and SOA.3 | **RATIFIED** |
+| SUP.2, SUP.3, UVL.1–UVL.7, the §1 transient ceiling and the `sg13_hv` halves of SOA.2 and SOA.3 (all gap G1); SOA.5 (G2); EM.1 and EM.2 (G3); DT.1 and UVL.9 (G4); SOA.6–SOA.8 (G5) | **proposed**, pending EE resolution. Designs still check against the working values, and §2 builds its grid from them |
 
 Every value is a design target or a future verification condition, not a
 measured result. Nothing has been designed or simulated. Reasons, trade-offs and
@@ -92,8 +92,11 @@ measured falling threshold until it next reaches the rising one. Threshold
 measurement: the swept rail ramps 0 → supply-point value → 0 at 1 V/ms, the
 other rail held at its supply-point value, `IN` tied to `VDDL`(t).
 `V_HR`/`V_LR` is the swept rail at the **release event**: the first sample of
-the rising ramp with `V(OUT)` > 0.20 V. `V_HF`/`V_LF` is the swept rail when
-`V(OUT)` last falls below 0.5 `VDDH`(t). Below `VDDH` = 1.8 V, UVL.8 applies
+the rising ramp with `V(OUT)` > 0.20 V. `V_HF`/`V_LF` is the swept rail at the
+**assertion event**: the first sample of the falling ramp with `V(OUT)` <
+0.5 `VDDH`(t). Later output transitions do not move it. From 500 ns after the
+assertion event, UVL.8 applies until a release event on a later rising ramp;
+no release can occur on the rest of the falling ramp. Below `VDDH` = 1.8 V, UVL.8 applies
 with `C_LOAD` as the only external load.
 
 **Release completion** (part of UVL.1 and UVL.4, both rails). Within 10 µs of
@@ -102,7 +105,8 @@ above that level until the falling ramp begins. A release that does not
 complete fails, whatever its threshold.
 
 **Bench check** (synthetic `OUT`; the unswept rail at nominal; `OUT` is 0 V
-where not stated):
+where not stated). The last two rows continue from a release onto the falling
+ramp:
 
 | Swept rail | `OUT` trace | Result |
 |---|---|---|
@@ -110,6 +114,8 @@ where not stated):
 | `VDDL` | at `VDDL` = 0.60 V, a 10 ns pulse to 0.50 V | fail: `V_LR` out of band, no completion |
 | `VDDH` | from `VDDH` = 2.55 V, rises linearly in 10 ns to `VDDH`(t) and follows it | pass: `V_HR` = 2.55 V |
 | `VDDH` | at `VDDH` = 1.50 V, a 10 ns pulse to 0.50 V | fail: `V_HR` out of band, no completion |
+| `VDDL` | releases to 3.00 V at `VDDL` = 0.98 V; falling: to 0 V at 0.850 V, back to 3.00 V at 0.820 V, to 0 V at 0.800 V | fail UVL.8: `V_LF` = 0.850 V, output high after the assertion window |
+| `VDDH` | releases to `VDDH`(t) at `VDDH` = 2.55 V; falling: to 0 V at 2.40 V, back to `VDDH`(t) at 2.37 V, to 0 V at 2.34 V | fail UVL.8: `V_HF` = 2.40 V, output high after the assertion window |
 
 **Assertion delay stimulus:** after release, step one rail at 1 V/µs from its
 supply-point value to 0.3 V below the measured falling threshold, `IN` high.
@@ -194,11 +200,11 @@ MOS capacitors built from these devices.
 | SOA.1 | `VGS` | ≤ 1.65 V (§§2.1–2.3, at 125 °C) | ≤ 3.30 V (§§2.4–2.6, at 27 °C, `L` as above) | P: LV; HV at 27 °C |
 | SOA.2 | `VGS` of HV at −40 and 125 °C; LV below 125 °C | ≤ 1.65 V | ≤ 3.30 V working limit | LV: D. **HV: G** |
 | SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V working limit | D: same oxide as `VGS`. **HV: G** away from 27 °C |
-| SOA.4 | `VDS`, device off (abs(`VGS`) < 0.40 V) | ≤ 1.65 V | ≤ 3.30 V | D: minimum breakdown 2.0 V (LV NMOS), 2.2 V (LV PMOS), 5.3 V (HV NMOS and PMOS), 5.2 V (isolated HV NMOS); characterization only |
-| SOA.5 | `VDS`, device conducting (hot carrier) | ≤ 1.65 V | ≤ 3.30 V working limit | **G:** no published limit |
-| SOA.6 | `VSB`, `VDB` reverse | ≤ 1.65 V | ≤ 3.30 V | D: junction breakdown ±12 V typical only |
-| SOA.7 | `VSB`, `VDB` forward | ≤ 0.30 V | ≤ 0.30 V | D: no injection into substrate or well |
-| SOA.8 | Isolated-device n-well to p-well and to substrate | ≤ 3.30 V reverse, ≤ 0.30 V forward | same | D |
+| SOA.4 | `VDS`, device off at zero bias (abs(`VGS`) and abs(`VBS`) ≤ 10 mV) | ≤ 1.65 V | ≤ 3.30 V | D: minimum breakdown 2.0 V (LV NMOS), 2.2 V (LV PMOS), 5.3 V (HV NMOS and PMOS), 5.2 V (isolated HV NMOS); characterization only, at `VGS` = `VBS` = 0 (A.f1, A.f2) |
+| SOA.5 | `VDS`, every other bias (conducting, hot carrier, or off with gate or body bias) | ≤ 1.65 V | ≤ 3.30 V working limit | **G:** no published limit |
+| SOA.6 | `VSB`, `VDB` reverse | ≤ 1.65 V | ≤ 3.30 V | **G:** junction breakdown ±12 V typical only (A.f3) |
+| SOA.7 | `VSB`, `VDB` forward | ≤ 0.30 V | ≤ 0.30 V | **G:** no injection-current limit |
+| SOA.8 | Isolated-device n-well to p-well and to substrate | ≤ 3.30 V reverse, ≤ 0.30 V forward | same | **G:** no published limit |
 
 **Checks.** Evaluate SOA.1–SOA.8 on every device at every time sample,
 including samples during startup initial conditions, and name the device and
