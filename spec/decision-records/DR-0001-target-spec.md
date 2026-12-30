@@ -100,6 +100,11 @@ DT.1 (0.5–5 ns), ST.1 (0.15 nC, 5 % of the ~3 nC load charge), ST.2 (50 mA),
 UVL.9 (5 mA), UVL.10 (500 ns), UVL.11 (10 µs), SUP.4, SUP.6, SUP.7 and the
 ramp rates.
 
+ST.1 and ST.2 use the full input half-period (500 ns) for both charge and
+peak current. A 20 ns window can end at the TIM.1 deadline for the output
+midpoint, before the edge finishes. The half-period includes the entire
+TIM.4 settling interval and counts any later current before the next edge.
+
 ## 7. Consequences
 
 - Testbenches (#2, #3) inherit §2–§6 of the spec.

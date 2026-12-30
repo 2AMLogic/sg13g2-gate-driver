@@ -58,6 +58,7 @@ points.
 
 **Mismatch Monte Carlo** (UVLO thresholds, dead-time, shoot-through): 200 runs
 per P45 point, recorded seed, with a mismatch-off run that reproduces nominal.
+Plan a batch sweep of 9 000 mismatch runs per test (45 points × 200 runs).
 No sample may violate a bound. If the models provide no mismatch for a device
 family in use, the record says so.
 
@@ -136,12 +137,18 @@ value, or first reaches zero):
 - *Dead-time:* between the two output devices' `|VGS|`, from the turning-off
   device falling through 0.40 V to the turning-on device rising through 0.40 V.
   A negative value is overlap and fails.
-- *Shoot-through:* measured with 0 V sources in the two output-device source
-  leads, inductance 0. Rising `OUT`: integral over the edge of the current
-  leaving the NMOS source to `GND`, and its peak. Falling `OUT`: the same for
-  current entering the PMOS source from `VDDH`. Only the positive (conducting)
-  direction is integrated, over 20 ns from the `IN` edge. Capacitive current
-  is included, which makes the check conservative.
+- *Shoot-through:* measure with 0 V sources in the two output-device source
+  leads, inductance 0. For a rising `IN` edge use current leaving the NMOS
+  source to `GND`; for a falling edge use current entering the PMOS source
+  from `VDDH`. Include capacitive current. For both ST.1 and ST.2 use the
+  full interval from the `IN` crossing of 0.5 `VDDL` up to but excluding the
+  next opposite crossing (500 ns under §2). Integrate the positive part of
+  the current for ST.1 and take its maximum for ST.2. This covers the delay,
+  transition and settling required by TIM.4 at every P75 point and MC sample.
+  A trace that ends before the next crossing fails.
+
+  **Bench check:** with zero current elsewhere, a 60 mA pulse from 21 to
+  24 ns after either input crossing must fail both rows (0.18 nC, 60 mA).
 - *Static current:* mean over the last 1 µs after at least 10 µs settling,
   `OUT` open, UVLO released. Values at −40 and 125 °C are recorded, not graded.
 

@@ -5,7 +5,7 @@ designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
 flow — xschem + ngspice, with layout, DRC, and LVS through klayout-tools.
 
-It level-shifts a 1.2 V core PWM logic input to a high-current 3.3 V CMOS gate-drive output stage with under-voltage lockout (UVLO) and dead-time protection, charging and discharging 1.0 nF power-switch loads cleanly while clamping the output low whenever either rail is under-voltage.
+It level-shifts a 1.2 V core PWM logic input to a high-current 3.0 V CMOS gate-drive output stage with under-voltage lockout (UVLO) and dead-time protection, charging and discharging 1.0 nF power-switch loads cleanly while clamping the output low whenever either rail is under-voltage.
 
 ## Status
 
@@ -37,7 +37,7 @@ taped out, and nothing has been measured.
 
 **Not being built yet, and what it waits on:**
 
-- **Driver circuit.** `VDDH` is set at 3.0 V ± 5 % inside the `sg13_hv` 3.3 V gate limit ([spec](spec/target-spec.md)); gaps in that limit are listed in DR-0001.
+- **Output stage.** Size the devices for the peak currents and control slew so bounce and ringing fit the 150 mV budget above the 3.15 V maximum `VDDH` ([spec](spec/target-spec.md), §1).
 - **UVLO reference.** Reuses [`sg13g2-bandgap`](https://github.com/2AMLogic/sg13g2-bandgap) or a self-biased threshold comparator verified across −40 °C to 125 °C.
 - **High-current output layout.** Waits for transient SOA and peak-current sizing plus `TopMetal1`/`TopMetal2` electromigration checks.
 
