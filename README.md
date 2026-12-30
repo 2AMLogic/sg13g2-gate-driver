@@ -37,7 +37,7 @@ taped out, and nothing has been measured.
 
 **Not being built yet, and what it waits on:**
 
-- **High-side driver rail (`VDDH`) and SOA ceiling.** Sibling drivers ([`gf180-gate-driver`](https://github.com/2AMLogic/gf180-gate-driver) and [`sky130-gate-driver`](https://github.com/2AMLogic/sky130-gate-driver)) drive 5.0 V swings using 5 V FETs; IHP SG13G2 `sg13_hv` devices are rated to 3.3 V `VGS` at 27 °C, so `VDDH` nominal/tolerance and UVLO trip windows must be set inside the SG13G2 HV safe-operating envelope (issue #1).
+- **Driver circuit.** `VDDH` is set at 3.0 V ± 5 % inside the `sg13_hv` 3.3 V gate limit ([spec](spec/target-spec.md)); gaps in that limit are listed in DR-0001.
 - **UVLO reference.** Reuses [`sg13g2-bandgap`](https://github.com/2AMLogic/sg13g2-bandgap) or a self-biased threshold comparator verified across −40 °C to 125 °C.
 - **High-current output layout.** Waits for transient SOA and peak-current sizing plus `TopMetal1`/`TopMetal2` electromigration checks.
 
@@ -52,24 +52,29 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (proposed)
+
+The full rows, verification conditions and ratification status are in
+[`spec/target-spec.md`](spec/target-spec.md), with reasons and open gaps in
+[DR-0001](spec/decision-records/DR-0001-target-spec.md). The spec governs; this
+is a summary. Nothing here has been measured.
 
 | Parameter | Target | Stretch |
 |---|---|---|
-| Supplies (`VDDL` logic / `VDDH` driver) | OPEN. `VDDL`: 1.2 V ± 10 % (`sg13_lv`); `VDDH`: 3.0 V – 3.3 V (`sg13_hv` `|VGS| ≤ 3.3 V` ceiling; upper tolerance decided in issue #1) | — |
-| Peak source / sink current (`C_LOAD = 1.0 nF`, 27 °C) | ≥ 150 mA source and ≥ 200 mA sink within `sg13_hv` SOA | ≥ 300 mA |
-| Propagation delay & 10 %–90 % edge times (`C_LOAD = 1.0 nF`) | `t_pd ≤ 20 ns`; `t_r`, `t_f ≤ 18 ns` across PVT | `t_pd ≤ 12 ns`; `t_r`, `t_f ≤ 10 ns` |
-| `VDDH` / `VDDL` UVLO behavior | Output actively held low whenever `VDDH` or `VDDL` is below UVLO release; hysteresis ≥ 120 mV | — |
-| Static quiescent current (`IN = 0`, 27 °C) | ≤ 60 µA on `VDDH`, ≤ 10 µA on `VDDL` | ≤ 30 µA on `VDDH` |
-| Latchup & electromigration signoff | Double guard rings around HV output buffers; DRC/LVS clean and peak/RMS metal current within SG13G2 rules | — |
+| Supplies | `VDDL` 1.2 V ± 10 %; `VDDH` 3.0 V ± 5 % (2.85–3.15 V). Not rated for a 3.3 V rail | — |
+| Junction temperature, switching frequency | −40 to 125 °C; ≤ 1 MHz | — |
+| Peak source / sink current (1.0 nF, 27 °C) | ≥ 150 mA / ≥ 200 mA | ≥ 300 mA |
+| Propagation delay; 10–90 % edge times (1.0 nF, PVT) | ≤ 20 ns; ≤ 18 ns | ≤ 12 ns; ≤ 10 ns |
+| Dead-time; shoot-through per edge | 0.5–5 ns; ≤ 0.15 nC and ≤ 50 mA | ≤ 0.05 nC |
+| UVLO | `VDDH` rising 2.40–2.70 V, falling 2.20–2.55 V; `VDDL` rising 0.85–1.00 V, falling 0.70–0.88 V; hysteresis ≥ 120 mV; `OUT` ≤ 0.20 V under either | — |
+| Static current (27 °C, either input state) | ≤ 60 µA on `VDDH`, ≤ 10 µA on `VDDL` | ≤ 30 µA on `VDDH` |
+| Latch-up, stress, electromigration | double guard rings on HV output devices; terminal and current-density limits of spec §5–§6 | — |
 | Macro area | ≤ 0.060 mm² | ≤ 0.035 mm² |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
-instructions and record their reviews against the PR's current head; the
-operator then ratifies, and the `2am/ratification` status turns green. The
-review instructions are not stored in this repo, and a new push to the PR
-starts the reviews over.
+A separate EE reviewer and a separate market reviewer, neither the author of the
+PR or of the design, record reviews against the PR's current head; the operator
+then ratifies and `2am/ratification` turns green. A new push restarts the
+reviews.
 
 ## Repo layout
 

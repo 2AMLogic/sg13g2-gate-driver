@@ -1,0 +1,204 @@
+# sg13g2-gate-driver — target specification
+
+**Status: proposed**
+
+Every value is a design target or a future verification condition, not a
+measured result. Nothing has been designed or simulated. Reasons, trade-offs and
+open gaps are in
+[DR-0001](decision-records/DR-0001-target-spec.md).
+
+## 1. Function, ports and rated conditions
+
+Single-channel, non-inverting low-side gate driver: a 1.2 V PWM input drives a
+3.0 V class CMOS output into a capacitive gate load, with UVLO on both rails.
+
+| Port | Meaning |
+|---|---|
+| `VDDH` | 3.0 V driver supply, referenced to `GND` |
+| `VDDL` | 1.2 V logic supply |
+| `GND` | single ground and substrate |
+| `IN` | logic input, 0 to `VDDL`; `VIL` ≤ 0.3 `VDDL`, `VIH` ≥ 0.7 `VDDL`; never above 1.32 V |
+| `OUT` | gate-drive output |
+
+| ID | Rating | Min | Nom | Max |
+|---|---|---|---|---|
+| SUP.1 | `VDDL` (1.2 V ± 10 %) | 1.08 V | 1.20 V | 1.32 V |
+| SUP.2 | `VDDH` (3.0 V ± 5 %), at the pin, **including** DC error, ripple and load transients | 2.85 V | 3.00 V | 3.15 V |
+| SUP.3 | Junction temperature | −40 °C | 27 °C | 125 °C |
+| SUP.4 | Switching frequency | 0 | — | 1 MHz |
+| SUP.5 | Load `C_LOAD`, `OUT` to `GND` | — | 1.0 nF | 1.0 nF |
+| SUP.6 | Series inductance in each of `OUT`, `VDDH`, `GND` | 0 | — | 2 nH |
+| SUP.7 | Board decoupling on `VDDH` to `GND` | 100 nF, ESL ≤ 1 nH | — | — |
+
+No internally regulated or clamped rail is required. A 3.3 V rail is **outside
+the rating**. A design that adds an internal rail must first amend this spec
+with its range and ceiling.
+
+**Transient ceiling.** At the device terminals, every sample must satisfy §5,
+including `|VGS|` ≤ 3.30 V on every `sg13_hv` device. That leaves 150 mV above
+`VDDH` maximum for bounce and ringing. `OUT` must stay within
+−0.15 V … `VDDH`(t) + 0.15 V and never above 3.30 V.
+
+## 2. Verification conditions
+
+**Grid P45:** process {`tt`, `ff`, `ss`, `fs`, `sf`} (the `mos_*` sections of
+both the LV and HV libraries) × temperature {−40, 27, 125} °C × supply point
+{LL: `VDDH` 2.85 V, `VDDL` 1.08 V; NOM: 3.00 V, 1.20 V; HH: 3.15 V, 1.32 V}.
+**Cross points:** (2.85 V, 1.32 V) and (3.15 V, 1.08 V) at all five process
+corners and three temperatures (30 points). **P75** = P45 + cross points.
+Resistor and capacitor model corners, where the design uses such devices, are
+run at their min and max with `tt` MOS over the three temperatures and supply
+points.
+
+**Mismatch Monte Carlo** (UVLO thresholds, dead-time, shoot-through): 200 runs
+per P45 point, recorded seed, with a mismatch-off run that reproduces nominal.
+No sample may violate a bound. If the models provide no mismatch for a device
+family in use, the record says so.
+
+**Switching stimulus:** `IN` 0 ↔ `VDDL`, 1 ns edges, 1 MHz, 50 % duty,
+`C_LOAD` = 1.0 nF with no series resistance, maximum time step 100 ps. Measure
+on the third cycle or later. Run with inductance 0 and with 2 nH (SUP.6), with
+the SUP.7 decoupling in the latter. `VDDH`(t) is the on-die rail.
+
+A missing or unevaluable measurement is a failure.
+
+## 3. UVLO
+
+| ID | Parameter | Bound | Over |
+|---|---|---|---|
+| UVL.1 | `VDDH` rising release `V_HR` | 2.40 … 2.70 V | P45 and MC |
+| UVL.2 | `VDDH` falling assert `V_HF` | 2.20 … 2.55 V | P45 and MC |
+| UVL.3 | `VDDH` hysteresis `V_HR − V_HF` | 120 … 350 mV | each point and MC sample |
+| UVL.4 | `VDDL` rising release `V_LR` | 0.85 … 1.00 V | P45 and MC |
+| UVL.5 | `VDDL` falling assert `V_LF` | 0.70 … 0.88 V | P45 and MC |
+| UVL.6 | `VDDL` hysteresis `V_LR − V_LF` | 120 … 250 mV | each point and MC sample |
+| UVL.7 | Low-line release margin | `VDDH` = 2.85 V releases (≥ 150 mV above `V_HR` max); `VDDL` = 1.08 V releases (≥ 80 mV above `V_LR` max); `OUT` then follows `IN` | P75 and MC |
+| UVL.8 | Output low under UVLO | `V(OUT)` ≤ 0.20 V at every sample while either rail is undervoltage, for any allowed `IN` | ramps and sequences below |
+| UVL.9 | Active hold strength | with `VDDH` ≥ 1.8 V and either rail undervoltage, 5 mA forced into `OUT` gives `V(OUT)` ≤ 0.20 V | P45, DC |
+| UVL.10 | Assertion delay | ≤ 500 ns from the rail crossing the measured falling threshold to `V(OUT)` ≤ 0.20 V | P45 |
+| UVL.11 | Release delay | `OUT` follows `IN` within 10 µs of both rails reaching their supply-point values | P45 |
+
+**Definitions.** A rail is *undervoltage* from power-off until it first reaches
+its measured rising threshold, and again from the time it falls through its
+measured falling threshold until it next reaches the rising one. Threshold
+measurement: the swept rail ramps 0 → supply-point value → 0 at 1 V/ms, the
+other rail held at its supply-point value, `IN` tied to `VDDL`(t).
+`V_HR`/`V_LR` is the swept rail when `V(OUT)` first exceeds 0.5 `VDDH`(t);
+`V_HF`/`V_LF` is the swept rail when `V(OUT)` last falls below 0.5 `VDDH`(t).
+Below `VDDH` = 1.8 V, UVL.8 applies with `C_LOAD` as the only external load.
+
+**Assertion delay stimulus:** after release, step one rail at 1 V/µs from its
+supply-point value to 0.3 V below the measured falling threshold, `IN` high.
+
+**Ramp and sequencing matrix** (P45; each rail 0 ↔ supply-point value at both
+1 V/ms and 1 V/µs; second rail starts 100 µs after the first reaches its final
+value, or first reaches zero):
+
+| Phase | Orders | `IN` |
+|---|---|---|
+| Startup | `VDDH` first; `VDDL` first; together | low; tied to `VDDL`(t); toggling 0 ↔ `VDDL`(t) at 1 MHz (1 V/µs only) |
+| Shutdown | `VDDH` falls first; `VDDL` falls first; together | as above |
+| Rail absent | `VDDH` cycles with `VDDL` = 0 V; `VDDL` cycles with `VDDH` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz |
+
+## 4. Drive, timing and static rows
+
+| ID | Parameter | Bound | Stretch | Over |
+|---|---|---|---|---|
+| DRV.1 | Peak source current | ≥ 150 mA | ≥ 300 mA | 27 °C: five corners × LL/NOM/HH |
+| DRV.2 | Peak sink current | ≥ 200 mA | ≥ 300 mA | as DRV.1 |
+| TIM.1 | Propagation delay, rising and falling | ≤ 20 ns | ≤ 12 ns | P75 |
+| TIM.2 | Rise time 10–90 % | ≤ 18 ns | ≤ 10 ns | P75 |
+| TIM.3 | Fall time 90–10 % | ≤ 18 ns | ≤ 10 ns | P75 |
+| TIM.4 | Output swing | settles to ≥ `VDDH` − 50 mV and ≤ 50 mV within each half period | — | P75 |
+| DT.1 | Break-before-make dead-time, each edge | 0.5 … 5 ns | — | P75 and MC |
+| ST.1 | Shoot-through charge per edge | ≤ 0.15 nC | ≤ 0.05 nC | P75 and MC |
+| ST.2 | Shoot-through peak current | ≤ 50 mA | — | P75 and MC |
+| IQ.1 | Static `VDDH` current, `IN` = 0 and `IN` = `VDDL` | ≤ 60 µA | ≤ 30 µA | 27 °C: five corners × LL/NOM/HH |
+| IQ.2 | Static `VDDL` current, both `IN` states | ≤ 10 µA | — | as IQ.1 |
+| LT.1 | Latch-up | a double guard ring (one `ptap`, one `ntap`, continuous) around each HV output device; DRC and LVS clean | — | layout review of the GDS |
+| AREA.1 | Macro bounding-box area, guard rings, power metal and on-die decoupling included; pads and sealring excluded | ≤ 0.060 mm² | ≤ 0.035 mm² | DRC-clean, LVS-matched layout |
+
+**How each is measured** (switching stimulus of §2):
+
+- *Peak current:* maximum magnitude of the current in a 0 V source in series
+  with `C_LOAD`, positive for source, negative for sink, inductance 0.
+  Ringing runs report it but do not grade it.
+- *Propagation delay:* `IN` crossing 0.5 `VDDL` to `OUT` crossing 0.5 `VDDH`,
+  first crossing after the input edge.
+- *Edge times:* first 10 % to first following 90 % of `VDDH` (rise), and 90 %
+  to 10 % (fall).
+- *Dead-time:* between the two output devices' `|VGS|`, from the turning-off
+  device falling through 0.40 V to the turning-on device rising through 0.40 V.
+  A negative value is overlap and fails.
+- *Shoot-through:* measured with 0 V sources in the two output-device source
+  leads, inductance 0. Rising `OUT`: integral over the edge of the current
+  leaving the NMOS source to `GND`, and its peak. Falling `OUT`: the same for
+  current entering the PMOS source from `VDDH`. Only the positive (conducting)
+  direction is integrated, over 20 ns from the `IN` edge. Capacitive current
+  is included, which makes the check conservative.
+- *Static current:* mean over the last 1 µs after at least 10 µs settling,
+  `OUT` open, UVLO released. Values at −40 and 125 °C are recorded, not graded.
+
+## 5. Device stress (SOA)
+
+Source: IHP SG13G2 Process Specification rev. 1.2, PDK v0.3.0 (PDF SHA-256
+`974d505886ee62932a50c52c22fbc290db4a70d8a7ce129c0ca8d7934aee160e`).
+
+**Geometry required for the published HV gate limit:** every `sg13_hv` NMOS
+(including isolated) has `L` ≥ 0.6 µm and every `sg13_hv` PMOS `L` ≥ 0.5 µm.
+LV devices use `L` ≥ 0.13 µm.
+
+Basis codes: **P** published operating limit; **D** derived here (DR-0001 §4);
+**G** gap for EE resolution. Values apply to both polarities (`|V|`) and to
+MOS capacitors built from these devices.
+
+| ID | Pair | `sg13_lv` | `sg13_hv` | Basis |
+|---|---|---|---|---|
+| SOA.1 | `VGS` | ≤ 1.65 V (§§2.1–2.3, at 125 °C) | ≤ 3.30 V (§§2.4–2.6, at 27 °C, `L` as above) | P: LV; HV at 27 °C |
+| SOA.2 | `VGS` of HV at −40 and 125 °C; LV below 125 °C | ≤ 1.65 V | ≤ 3.30 V working limit | LV: D. **HV: G** |
+| SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V | D: same oxide as `VGS` |
+| SOA.4 | `VDS`, device off (`|VGS|` < 0.40 V) | ≤ 1.65 V | ≤ 3.30 V | D: breakdown is 2.0 V min (LV NMOS), 2.2 V weakest (LV PMOS), 5.3 V (HV) — characterization only |
+| SOA.5 | `VDS`, device conducting (hot carrier) | ≤ 1.65 V | ≤ 3.30 V working limit | **G:** no published limit |
+| SOA.6 | `VSB`, `VDB` reverse | ≤ 1.65 V | ≤ 3.30 V | D: junction breakdown ±12 V typical only |
+| SOA.7 | `VSB`, `VDB` forward | ≤ 0.30 V | ≤ 0.30 V | D: no injection into substrate or well |
+| SOA.8 | Isolated-device n-well to p-well and to substrate | ≤ 3.30 V reverse, ≤ 0.30 V forward | same | D |
+
+**Checks.** Evaluate SOA.1–SOA.8 on every device at every time sample,
+including samples during startup initial conditions, and name the device and
+pair of each worst value. Level shifters and output buffers are listed
+explicitly in the record. Run:
+
+1. **Supply extremes, switching:** P75, inductance 0 and 2 nH.
+2. **Ringing:** 2 nH in each of `OUT`, `VDDH`, `GND` individually and all
+   together, and 1 nH all together, with `C_LOAD` = 1.0 nF and zero added
+   resistance, at P75. `OUT` also obeys the §1 excursion bounds.
+3. **Sequencing:** the whole §3 matrix and both threshold ramps, at P45.
+
+## 6. Current density (electromigration)
+
+Published: maximum current densities for an 11-year, 105 °C basis (§2.15,
+Appendix A.v). No peak, RMS or pulsed rule and no 125 °C value is published.
+
+| ID | Rule (**G**, derived) |
+|---|---|
+| EM.1 | `I_RMS` in every conductor and cut ≤ 0.5 × the §2.15 value |
+| EM.2 | `I_peak` (absolute) in every conductor and cut ≤ 1.0 × the §2.15 value |
+
+| Layer | §2.15 value | Layer | §2.15 value |
+|---|---|---|---|
+| Metal1 | 0.36 mA (w 0.16–0.36 µm), 1 mA/µm above | contact | 0.3 mA each |
+| Metal2–5 | 0.6 mA (w 0.2–0.3 µm), 2 mA/µm above | Via1–Via4 | 0.4 mA each |
+| TopMetal1 | 15 mA/µm | TopVia1 | 1.4 mA each |
+| TopMetal2 | 16 mA/µm | TopVia2 | 10 mA each |
+
+Poly resistors: `rppd` 1.2 mA/µm, `rhigh` 0.6 mA/µm (§§2.8–2.9), under the
+same two factors.
+
+**Check.** Assumed life: 11 years continuous at 125 °C junction, switching at
+1 MHz, 50 % duty, 1.0 nF, 100 % of the time. `I_RMS` is taken over one full
+period and `I_peak` over the same period, from the P75 switching runs
+(inductance 0 and 2 nH), worst point. Each shared conductor carries the sum of
+its branches. Current is assigned to drawn widths and cut counts from the
+layout with the split between parallel paths stated; no uniform sharing is
+assumed without extraction or a geometric argument. RMS bounds the average, so
+unidirectional current is covered.
