@@ -171,9 +171,13 @@ def compose_deck(
     if num_threads:
         lines.append(f"set num_threads={num_threads}")
     lines += [f"  pre_osdi {absolute_path(path)}" for path in pdk.osdi_files]
-    lines += [f"  {analysis}" for analysis in tb.analyses]
+    plan = None
     if tb.soa is not None:
-        plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa)
+        plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
+                        tb.options)
+        lines.append("  unset interp")  # a user's spiceinit may have set it
+    lines += [f"  {analysis}" for analysis in tb.analyses]
+    if plan is not None:
         lines += soa.export_lines(f"{point.corner_id}.wave", plan)
     for name, expr in tb.measure.items():
         lines.append(f"  let m_{name} = {expr}")
@@ -341,8 +345,9 @@ def run_point(
 
     stress = None
     if tb.soa is not None:
-        plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa)
-        stress = soa.score(plan, wave_path)
+        plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
+                        tb.options)
+        stress = soa.score(plan, wave_path, soa.reported_rows(output))
         if log_dir != workdir and wave_path.is_file():
             shutil.copyfile(wave_path, log_dir / wave_path.name)
 

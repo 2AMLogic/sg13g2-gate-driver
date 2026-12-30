@@ -182,7 +182,9 @@ stderr and exits 1. A recorded run still writes its error record first.
 A `tb.json` with `"soa": {"bounds": {model: {pair: {"max_v", "basis"}}}}`
 has every MOS device of its (flat) fragment monitored on `vgs`, `vgd`, `vgb`,
 `vds`, `vbs`, `vbd` at every transient timestep. A sample over a bound fails
-the point; so does a missing, malformed, non-finite or truncated waveform. A
+the point; so does a missing, malformed, non-finite or truncated waveform, or
+one whose row count differs from ngspice's own for the transient. `interp` is
+refused because it replaces the solver's samples. A
 pair without a bound is reported `UNCHECKED` with its peak. It needs exactly
 one `tran` analysis starting at 0, and refuses `.subckt` and raw
 semiconductor cards rather than skip the devices they hide. See `soa.py`.

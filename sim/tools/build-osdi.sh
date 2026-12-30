@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Compile the OSDI (Verilog-A) models named in sim/pdk.json from the located
-# PDK's own sources, then check that ngspice loads them.
+# PDK's own sources, then check that ngspice loads them. Both modes refuse a PDK
+# that is not at the revision pinned in sim/toolchain.json.
 #
 #   sim/tools/build-osdi.sh          # fetch the pinned compiler and compile
 #   sim/tools/build-osdi.sh --check  # only check: exit 1 if missing/unloadable
@@ -45,40 +46,48 @@ print(pdk.path, *pdk.osdi_files, sep="\n")
 ')" || die "could not locate the PDK"
 { read -r PDK_DIR; mapfile_lines=(); while IFS= read -r line; do mapfile_lines+=("${line}"); done; } <<< "${resolved}"
 [[ ${#mapfile_lines[@]} -gt 0 ]] || die "sim/pdk.json names no 'osdi' files"
+(cd "${SIM_DIR}" && python3 -m harness.osdi --pin-only) || die "nothing was built"
 
 CACHE="${SG13G2_TOOLS_CACHE:-${HOME}/.cache/sg13g2-tools}"
 mkdir -p "${CACHE}"
 CACHE="$(cd "${CACHE}" && pwd)"
+# Concurrent builds share only the verified downloads; each unpacks privately.
+WORK="$(mktemp -d "${CACHE}/run.XXXXXX")"
+trap 'rm -rf "${WORK}"' EXIT
+
+sha256_of() {
+  local got
+  if command -v sha256sum >/dev/null; then got="$(sha256sum "$1")"; else got="$(shasum -a 256 "$1")"; fi
+  echo "${got%% *}"
+}
 
 fetch() {  # url sha256 destination -- verified on every use, cached or not
-  local got
+  local got file="$3"
   if [[ ! -f "$3" ]]; then
     echo "build-osdi.sh: fetching $1"
-    curl -fsSL -o "$3.part" "$1"
-    mv "$3.part" "$3"
+    file="${WORK}/$(basename "$3").part"
+    curl -fsSL -o "${file}" "$1"
   fi
-  if command -v sha256sum >/dev/null; then got="$(sha256sum "$3")"; else got="$(shasum -a 256 "$3")"; fi
-  got="${got%% *}"
-  [[ "${got}" == "$2" ]] || { rm -f "$3"; die "sha256 mismatch for $1: expected $2, got ${got}"; }
+  got="$(sha256_of "${file}")"
+  [[ "${got}" == "$2" ]] || { rm -f "${file}"; die "sha256 mismatch for $1: expected $2, got ${got}"; }
+  [[ "${file}" == "$3" ]] || mv -f "${file}" "$3"  # atomic: same filesystem
 }
 
 asset="openvaf-r-${OPENVAF_TAG}-${platform}"
 fetch "${OPENVAF_URL}/${asset}.tar.gz" "${sha}" "${CACHE}/${asset}.tar.gz"
-rm -rf "${CACHE:?}/${asset}"
-tar -xzf "${CACHE}/${asset}.tar.gz" -C "${CACHE}"
-OPENVAF="${CACHE}/${asset}/bin/openvaf-r"
+tar -xzf "${CACHE}/${asset}.tar.gz" -C "${WORK}"
+OPENVAF="${WORK}/${asset}/bin/openvaf-r"
 [[ -x "${OPENVAF}" ]] || die "${OPENVAF} missing after extraction"
 
 llvm_path=""
 if [[ "${platform}" == linux-x86_64 ]]; then
   command -v dpkg-deb >/dev/null || die "dpkg-deb is needed to unpack libLLVM 21"
   fetch "${LLVM_DEB_URL}" "${LLVM_DEB_SHA256}" "${CACHE}/libllvm21.deb"
-  rm -rf "${CACHE:?}/libllvm21"
-  dpkg-deb -x "${CACHE}/libllvm21.deb" "${CACHE}/libllvm21"
-  llvm_path="${CACHE}/libllvm21/usr/lib/x86_64-linux-gnu"
+  dpkg-deb -x "${CACHE}/libllvm21.deb" "${WORK}/libllvm21"
+  llvm_path="${WORK}/libllvm21/usr/lib/x86_64-linux-gnu"
 elif command -v codesign >/dev/null; then
   # The macOS bundle's dylib signatures are stale; re-seal the verified bytes.
-  for dylib in "${CACHE}/${asset}"/lib/*.dylib; do
+  for dylib in "${WORK}/${asset}"/lib/*.dylib; do
     codesign -v "${dylib}" 2>/dev/null || codesign --force --sign - "${dylib}"
   done
 fi

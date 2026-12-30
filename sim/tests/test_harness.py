@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,7 +65,7 @@ def wave_text(samples: list[dict], times=(0.0, 1e-9, 2e-9)) -> str:
 class VerdictTests(unittest.TestCase):
     """The harness verdict (``run_point``) over planted waveforms."""
 
-    def run_point(self, wave: str | None):
+    def run_point(self, wave: str | None, rows: int | None = 3):
         with tempfile.TemporaryDirectory() as tmp:
             tb = make_tb(Path(tmp))
             point = build_grid(resolve_corners(["tt"]), [27], [3.0])[0]
@@ -71,7 +73,8 @@ class VerdictTests(unittest.TestCase):
             def ngspice(argv, cwd, **_):
                 if wave is not None:
                     (Path(cwd) / f"{point.corner_id}.wave").write_text(wave)
-                return CompletedProcess(argv, 0, "m_x = 1.0\n", "")
+                count = "" if rows is None else f"length(time) = {rows:.10e}\n"
+                return CompletedProcess(argv, 0, count + "m_x = 1.0\n", "")
 
             with mock.patch.object(runner.subprocess, "run", ngspice):
                 return runner.run_point(tb, fake_pdk(), point, Path(tmp) / "work")
@@ -102,6 +105,24 @@ class VerdictTests(unittest.TestCase):
                 self.assertEqual((bad[0]["max_v"], bad[0]["t_peak_s"]), (bound, 1e-9))
                 for text in (device, f"|{pair}|", f"{peak:g} V", f"> {bound:g} V"):
                     self.assertIn(text, result.message)
+
+    def test_row_count_must_match_the_export(self):
+        thinned = wave_text([CLEAN] * 2, times=(0.0, 2e-9))  # interior row lost
+        for rows in (3, None):
+            with self.subTest(rows=rows):
+                result = self.run_point(thinned, rows=rows)
+                self.assertEqual(result.status, "failed")
+                self.assertIn("rows but ngspice reported", result.message)
+
+    def test_export_restores_the_measurement_plot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tb = make_tb(Path(tmp), analyses=["tran 1n 2n", "dc Vg 0 2 0.1"])
+            point = build_grid(resolve_corners(["tt"]), [27], [3.0])[0]
+            deck = runner.compose_deck(tb, fake_pdk(), point).splitlines()
+        order = [deck.index(line) for line in (
+            "  unset interp", "  tran 1n 2n", "  dc Vg 0 2 0.1", "  set soa_return = $curplot",
+            "  setplot tran1", "  setplot $soa_return", "  let m_x = 1")]
+        self.assertEqual(order, sorted(order))
 
     def test_missing_or_invalid_data_fails(self):
         good = wave_text([CLEAN] * 3)
@@ -134,11 +155,35 @@ class ConfigTests(unittest.TestCase):
             (FRAGMENT + ".subckt a b\n.ends\n", ["tran 1n 2n"], BOUNDS),
             (FRAGMENT + "M1 a b c d model\n", ["tran 1n 2n"], BOUNDS),
             (FRAGMENT + "X9 a b other\n", ["tran 1n 2n"], BOUNDS),
+            (FRAGMENT + ".options interp\n", ["tran 1n 2n"], BOUNDS),
+            (FRAGMENT, ["set interp", "tran 1n 2n"], BOUNDS),
         ]
         for text, analyses, bounds in cases:
             with self.subTest(text=text, analyses=analyses, bounds=bounds):
                 with self.assertRaises(soa.SoaError):
                     soa.plan(text, analyses, {"bounds": bounds})
+
+    def test_interp_option_is_refused(self):
+        with self.assertRaisesRegex(soa.SoaError, "interp"):
+            soa.plan(FRAGMENT, ["tran 1n 2n"], {"bounds": BOUNDS}, ("INTERP",))
+
+    def test_build_refuses_an_unpinned_pdk_before_fetching(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp, "ihp-sg13g2")
+            models = root / "libs.tech/ngspice/models"
+            models.mkdir(parents=True)
+            for name in ("cornerMOShv.lib", "cornerMOSlv.lib"):
+                (models / name).write_text("")
+            (root / "SOURCES").write_text("0.2.0\n")
+            env = {**os.environ, "SG13G2_PDK_PATH": str(root),
+                   "SG13G2_TOOLS_CACHE": str(Path(tmp, "cache"))}
+            for args in ([], ["--check"]):
+                proc = subprocess.run(["bash", str(SIM / "tools/build-osdi.sh"), *args],
+                                      env=env, capture_output=True, text=True, check=False)
+                self.assertEqual(proc.returncode, 1, proc.stderr)
+                self.assertIn("pins '0.3.0'", proc.stderr)
+            self.assertFalse(Path(tmp, "cache").exists())
+            self.assertFalse((root / "libs.tech/ngspice/osdi").exists())
 
     def test_null_soa_is_not_disabled(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):

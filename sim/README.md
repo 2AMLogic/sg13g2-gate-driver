@@ -30,8 +30,9 @@ python3 -m harness.cli run smoke \
     --subset-reason "Harness bring-up smoke: one point (tt, 27 C, VDDH 3.0 V, VDDL 1.2 V) by design"
 ```
 
-A wrong or unidentifiable PDK revision, an older ngspice, or a missing or
-unloadable OSDI model stops the run before simulation with the reason.
+A wrong or unidentifiable PDK revision, an older ngspice, or a missing,
+unloadable or wrong OSDI model stops the run before simulation with the reason.
+`build-osdi.sh` also refuses to build from a PDK at an unpinned revision.
 
 ## Tests (no PDK or ngspice needed)
 

@@ -11,8 +11,9 @@ ngspice write their node voltages, and :func:`score` checks the samples. A pair
 with no configured bound is reported ``UNCHECKED`` with its peak. Anything that
 would leave an enabled check without trustworthy data is an error, never a
 pass: a device the parser cannot see (``.subckt``, raw semiconductor cards), a
-bound naming a model the deck does not use, or a missing, malformed,
-non-finite or truncated waveform.
+bound naming a model the deck does not use, ``interp`` (which replaces the
+solver's samples), or a missing, malformed, non-finite, truncated or thinned
+waveform (its rows must match the row count ngspice reports for the transient).
 
 Peaks are taken over the solver's own timesteps; an excursion between two of
 them is not seen. This table of bounds ratifies nothing (issue #1 does).
@@ -38,6 +39,8 @@ PAIRS = {
 _GROUND = ("0", "gnd")
 _SUFFIXES = {"": 1.0, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6,
              "n": 1e-9, "p": 1e-12, "f": 1e-15}
+_INTERP = re.compile(r"\binterp\b", re.IGNORECASE)
+_ROWS = re.compile(r"^length\(time\) = ([0-9.]+(?:e[+-]?\d+)?)\s*$", re.MULTILINE)
 _TIME = re.compile(r"((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(meg|[kmunpf])?s?")
 
 
@@ -136,7 +139,18 @@ def stop_time(analyses) -> float:
     return seconds[1]
 
 
-def plan(netlist_text: str, analyses, config: object) -> Plan:
+def refuse_interp(netlist_text: str, analyses, options) -> None:
+    """``interp`` resamples a transient onto the print step, hiding any pulse
+    between two print points from the check."""
+    cards = [c for _, c in _logical_lines(netlist_text) if c.lstrip().startswith(".")]
+    for text in (*cards, *analyses, *options):
+        if _INTERP.search(text):
+            raise SoaError(f"the stress check needs the solver's own samples: remove "
+                           f"'interp' from {text.strip()!r}")
+
+
+def plan(netlist_text: str, analyses, config: object, options=()) -> Plan:
+    refuse_interp(netlist_text, analyses, options)
     bounds = validate_config(config)
     devices = devices_in(netlist_text)
     unused = sorted(set(bounds) - {d.model for d in devices})
@@ -148,9 +162,19 @@ def plan(netlist_text: str, analyses, config: object) -> Plan:
 
 def export_lines(filename: str, plan_: Plan) -> list[str]:
     """Control-block lines writing time and node voltages to ``filename`` (a
-    bare name in ngspice's cwd; ``wrdata`` cannot quote a path)."""
+    bare name in ngspice's cwd; ``wrdata`` cannot quote a path) and printing
+    the transient's row count. The current plot is restored, so measurements
+    still read the analysis they would read without the stress check."""
     vectors = " ".join(["time", *(f"v({node})" for node in plan_.nodes)])
-    return ["  setplot tran1", f"  wrdata {filename} {vectors}"]
+    return ["  set soa_return = $curplot", "  setplot tran1", "  print length(time)",
+            f"  wrdata {filename} {vectors}", "  setplot $soa_return"]
+
+
+def reported_rows(output: str) -> int | None:
+    """The transient's row count as ngspice printed it, or ``None`` unless it
+    was printed exactly once."""
+    found = _ROWS.findall(output)
+    return int(float(found[0])) if len(found) == 1 else None
 
 
 def read_waveforms(path: Path, nodes: list[str]) -> tuple[list[float], dict[str, list[float]]]:
@@ -172,12 +196,16 @@ def read_waveforms(path: Path, nodes: list[str]) -> tuple[list[float], dict[str,
     return time, {node: [row[2 * i + 3] for row in rows] for i, node in enumerate(nodes)}
 
 
-def score(plan_: Plan, path: Path) -> dict:
+def score(plan_: Plan, path: Path, rows: int | None) -> dict:
     """The stress report of one point: verdict ``PASS``, ``FAIL`` (a sample
     over a bound) or ``ERROR`` (no trustworthy data; ``reason`` says why).
-    ``PASS`` covers the enabled checks only."""
+    ``PASS`` covers the enabled checks only. ``rows`` is
+    :func:`reported_rows` of the run's output."""
     try:
         time, voltages = read_waveforms(path, plan_.nodes)
+        if len(time) != rows:
+            raise SoaError(f"waveform has {len(time)} rows but ngspice reported "
+                           f"{'no single row count' if rows is None else rows}")
         slack = plan_.stop_time_s * 1e-6
         if time[0] > slack or time[-1] < plan_.stop_time_s - slack:
             raise SoaError(f"waveform covers {time[0]:g}..{time[-1]:g} s, "

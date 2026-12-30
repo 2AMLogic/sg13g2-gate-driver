@@ -845,7 +845,7 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
     if "soa" in manifest:  # present but null is invalid, not "disabled"
         from . import soa  # soa imports this module
         try:
-            soa.plan(netlist_bytes.decode("utf-8"), analyses, tb.soa)
+            soa.plan(netlist_bytes.decode("utf-8"), analyses, tb.soa, options)
         except soa.SoaError as exc:
             raise ValueError(f"{manifest_path}: {exc}") from exc
     return tb
