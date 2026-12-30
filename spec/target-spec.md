@@ -5,8 +5,8 @@ the EE and market reviews and operator ratification (`CLAUDE.md`).
 
 | Rows | Status |
 |---|---|
-| SUP.1–SUP.7, §1–§3 (including UVL.1–UVL.11), all §4 rows, SOA.1, SOA.3, SOA.4, SOA.6–SOA.8, the `sg13_lv` half of SOA.2 | **RATIFIED** |
-| `sg13_hv` half of SOA.2 (gap G1), SOA.5 (G2), EM.1 and EM.2 (G3) | **proposed**, pending EE resolution. Designs still check against the working values |
+| SUP.1, SUP.4–SUP.7; §1 except the transient ceiling; §2; §3 except UVL.1–UVL.7 and UVL.9; §4 except DT.1; SOA.1, SOA.4, SOA.6–SOA.8; the `sg13_lv` halves of SOA.2 and SOA.3 | **RATIFIED** |
+| SUP.2, SUP.3, UVL.1–UVL.7, the §1 transient ceiling and the `sg13_hv` halves of SOA.2 and SOA.3 (all gap G1); SOA.5 (G2); EM.1 and EM.2 (G3); DT.1 and UVL.9 (G4) | **proposed**, pending EE resolution. Designs still check against the working values, and §2 builds its grid from them |
 
 Every value is a design target or a future verification condition, not a
 measured result. Nothing has been designed or simulated. Reasons, trade-offs and
@@ -23,7 +23,7 @@ Single-channel, non-inverting low-side gate driver: a 1.2 V PWM input drives a
 | `VDDH` | 3.0 V driver supply, referenced to `GND` |
 | `VDDL` | 1.2 V logic supply |
 | `GND` | single ground and substrate |
-| `IN` | logic input, 0 to `VDDL`; `VIL` ≤ 0.3 `VDDL`, `VIH` ≥ 0.7 `VDDL`; never above 1.32 V |
+| `IN` | logic input; `VIL` ≤ 0.3 `VDDL`, `VIH` ≥ 0.7 `VDDL`. Absolute range 0 to 1.32 V **independent of `VDDL`**, including `VDDL` = 0 V (powered-off tolerant) |
 | `OUT` | gate-drive output |
 
 | ID | Rating | Min | Nom | Max |
@@ -90,9 +90,25 @@ its measured rising threshold, and again from the time it falls through its
 measured falling threshold until it next reaches the rising one. Threshold
 measurement: the swept rail ramps 0 → supply-point value → 0 at 1 V/ms, the
 other rail held at its supply-point value, `IN` tied to `VDDL`(t).
-`V_HR`/`V_LR` is the swept rail when `V(OUT)` first exceeds 0.5 `VDDH`(t);
-`V_HF`/`V_LF` is the swept rail when `V(OUT)` last falls below 0.5 `VDDH`(t).
-Below `VDDH` = 1.8 V, UVL.8 applies with `C_LOAD` as the only external load.
+`V_HR`/`V_LR` is the swept rail at the **release event**: the first sample of
+the rising ramp with `V(OUT)` > 0.20 V. `V_HF`/`V_LF` is the swept rail when
+`V(OUT)` last falls below 0.5 `VDDH`(t). Below `VDDH` = 1.8 V, UVL.8 applies
+with `C_LOAD` as the only external load.
+
+**Release completion** (part of UVL.1 and UVL.4, both rails). Within 10 µs of
+the release event `V(OUT)` must reach 0.5 `VDDH`(t), and it must then stay at or
+above that level until the falling ramp begins. A release that does not
+complete fails, whatever its threshold.
+
+**Bench check** (synthetic `OUT`; the unswept rail at nominal; `OUT` is 0 V
+where not stated):
+
+| Swept rail | `OUT` trace | Result |
+|---|---|---|
+| `VDDL` | from `VDDL` = 0.95 V, rises linearly 0 → 3.00 V in 10 ns and stays | pass: `V_LR` = 0.95 V |
+| `VDDL` | at `VDDL` = 0.60 V, a 10 ns pulse to 0.50 V | fail: `V_LR` out of band, no completion |
+| `VDDH` | from `VDDH` = 2.55 V, rises linearly in 10 ns to `VDDH`(t) and follows it | pass: `V_HR` = 2.55 V |
+| `VDDH` | at `VDDH` = 1.50 V, a 10 ns pulse to 0.50 V | fail: `V_HR` out of band, no completion |
 
 **Assertion delay stimulus:** after release, step one rail at 1 V/µs from its
 supply-point value to 0.3 V below the measured falling threshold, `IN` high.
@@ -106,6 +122,11 @@ value, or first reaches zero):
 | Startup | `VDDH` first; `VDDL` first; together | low; tied to `VDDL`(t); toggling 0 ↔ `VDDL`(t) at 1 MHz (1 V/µs only) |
 | Shutdown | `VDDH` falls first; `VDDL` falls first; together | as above |
 | Rail absent | `VDDH` cycles with `VDDL` = 0 V; `VDDL` cycles with `VDDH` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz |
+
+**Rail-absent conditions** are a rated powered-off test of `IN` (§1), so a
+failure is a product failure. `IN` is an ideal voltage source with no series
+resistance and 1 ns edges. The absent rail is held at 0 V by an ideal source,
+not left floating. UVL.8 and every §5 check apply; `VIL`/`VIH` do not.
 
 ## 4. Drive, timing and static rows
 
@@ -127,6 +148,8 @@ value, or first reaches zero):
 
 **How each is measured** (switching stimulus of §2):
 
+- *Drive rows:* TIM.2 and TIM.3 are the binding drive requirements. DRV.1 and
+  DRV.2 are floors, and meeting them alone does not meet the edge rows.
 - *Peak current:* maximum magnitude of the current in a 0 V source in series
   with `C_LOAD`, positive for source, negative for sink, inductance 0.
   Ringing runs report it but do not grade it.
@@ -169,8 +192,8 @@ MOS capacitors built from these devices.
 |---|---|---|---|---|
 | SOA.1 | `VGS` | ≤ 1.65 V (§§2.1–2.3, at 125 °C) | ≤ 3.30 V (§§2.4–2.6, at 27 °C, `L` as above) | P: LV; HV at 27 °C |
 | SOA.2 | `VGS` of HV at −40 and 125 °C; LV below 125 °C | ≤ 1.65 V | ≤ 3.30 V working limit | LV: D. **HV: G** |
-| SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V | D: same oxide as `VGS` |
-| SOA.4 | `VDS`, device off (`|VGS|` < 0.40 V) | ≤ 1.65 V | ≤ 3.30 V | D: breakdown is 2.0 V min (LV NMOS), 2.2 V weakest (LV PMOS), 5.3 V (HV) — characterization only |
+| SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V working limit | D: same oxide as `VGS`. **HV: G** away from 27 °C |
+| SOA.4 | `VDS`, device off (abs(`VGS`) < 0.40 V) | ≤ 1.65 V | ≤ 3.30 V | D: minimum breakdown 2.0 V (LV NMOS), 2.2 V (LV PMOS), 5.3 V (HV NMOS and PMOS), 5.2 V (isolated HV NMOS); characterization only |
 | SOA.5 | `VDS`, device conducting (hot carrier) | ≤ 1.65 V | ≤ 3.30 V working limit | **G:** no published limit |
 | SOA.6 | `VSB`, `VDB` reverse | ≤ 1.65 V | ≤ 3.30 V | D: junction breakdown ±12 V typical only |
 | SOA.7 | `VSB`, `VDB` forward | ≤ 0.30 V | ≤ 0.30 V | D: no injection into substrate or well |

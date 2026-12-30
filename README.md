@@ -57,9 +57,11 @@ using IHP SG13G2, not just this repo.
 The full rows, verification conditions and ratification status are in
 [`spec/target-spec.md`](spec/target-spec.md), with reasons and open gaps in
 [DR-0001](spec/decision-records/DR-0001-target-spec.md). The spec governs; this
-is a summary. Nothing here has been measured. The `sg13_hv` gate limit away from
-27 °C, the conducting `VDS` limit and the electromigration factors are still
-proposed; the ratification takes effect when its PR merges.
+is a summary. Nothing here has been measured. Still proposed: the `sg13_hv`
+gate limit away from 27 °C and the rows resting on it (`VDDH` window, junction
+temperature, UVLO bands, transient ceiling), the conducting `VDS` limit, the
+electromigration factors, dead-time and the UVLO hold current. The ratification
+of the other rows takes effect when its PR merges.
 
 | Parameter | Target | Stretch |
 |---|---|---|

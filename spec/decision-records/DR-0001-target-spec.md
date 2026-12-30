@@ -1,8 +1,8 @@
 # DR-0001: target specification
 
 **Status: RATIFIED (partial)** — the rows marked in the spec's status table;
-SOA.2 (`sg13_hv`), SOA.5, EM.1 and EM.2 remain proposed (§5). Takes effect only
-on merge after the EE and market reviews and operator ratification.
+the rows that depend on gaps G1–G4 (§5) remain proposed. Takes effect only on
+merge after the EE and market reviews and operator ratification.
 
 Issue: #1. Spec: [`../target-spec.md`](../target-spec.md). Classification: spec
 change, so it needs an EE review and a market review, then operator
@@ -23,7 +23,7 @@ An unregulated driver puts its rail, plus bounce, across a gate oxide.
 |---|---|---|---|
 | 3.3 V ± 10 % | 2.97–3.63 V | −330 mV | violates the process limit |
 | 3.0 V ± 10 % | 2.70–3.30 V | 0 mV | no room for any overshoot |
-| **3.0 V ± 5 % (chosen)** | 2.85–3.15 V | 150 mV | needs a tighter supply |
+| **3.0 V ± 5 % (chosen, proposed under G1)** | 2.85–3.15 V | 150 mV | needs a tighter supply |
 | 2.9 V ± 5 % | 2.76–3.04 V | 260 mV | unusual rail; less drive, less UVLO room |
 | external 3.3 V with internal regulated gate rail | wider | set by regulator | regulator, its quiescent current and area, and a charge reservoir for 1 nF edges that does not fit 0.060 mm² |
 
@@ -36,6 +36,11 @@ is an acceptable product; if not, the regulated-rail option is a new record.
 through 2 nH is 0.2 V. The design must therefore control output-stage slew or
 decouple on die; the §5 ringing checks decide. The 2 nH figure is an assumed
 short bond wire, not a characterized package.
+
+With 1 nF, 2 nH and no external resistance, only the driver's own resistance
+damps the output loop, and faster edges damp it less. The output-stage design
+owns this: it may use slew control or on-die series resistance, and either
+counts against the DRV and TIM rows.
 
 ## 3. UVLO windows
 
@@ -63,8 +68,11 @@ short bond wire, not a characterized package.
   NMOS, ≥ 0.5 µm PMOS). The geometry condition is made a design rule, although
   the HV models allow shorter gates (less drive per µm results).
 - `VGD`, `VGB`: same dielectric, so the same magnitude.
-- `VDS` off: held to the gate limit of the family, far below breakdown.
-  Breakdown is a measurement at a set leakage current, not a rating.
+- `VDS` off: held to the same magnitude as the family's gate limit. This is a
+  chosen rail-class bound; drain breakdown is a different mechanism. The margin
+  to minimum breakdown is 17.5 % for LV (1.65 of 2.0 V) and about 36 % for HV
+  (3.30 of 5.2 V). Breakdown is a measurement at a set leakage current, not a
+  rating.
 - Junctions: reverse held to the rail class; forward to 0.30 V.
 - LV `VGS` below 125 °C: the 125 °C value is applied; oxide wear-out is
   normally worse hot.
@@ -73,13 +81,15 @@ short bond wire, not a characterized package.
 
 | Gap | Rows | What is missing | Proposed working position |
 |---|---|---|---|
-| G1 | SOA.2 (HV) | HV gate limit is published only at 27 °C, while wear-out is normally worse hot | 3.30 V; `VDDH` max 3.15 V puts DC bias 4.5 % below it. This margin is a judgement, **not** a derivation |
+| G1 | SOA.2 and SOA.3 (HV), and the rows resting on them: SUP.2, SUP.3, UVL.1–UVL.7, §1 transient ceiling | HV gate-oxide limit is published only at 27 °C, while wear-out is normally worse hot | 3.30 V; `VDDH` max 3.15 V puts DC bias 4.5 % below it. This margin is a judgement, **not** a derivation |
 | G2 | SOA.5 | no hot-carrier or conducting `VDS` limit | rail-class limit; 3.3 V is the foundry's characterization bias (A.b2), not a lifetime rating |
 | G3 | EM.1, EM.2 | current densities are for 105 °C; no peak or pulsed rule | 0.5 on RMS; peak held to the DC value. 0.5 comes from Black's equation assuming `n` = 2, `Ea` = 0.7 eV (105 → 125 °C gives 0.58); neither constant is from IHP |
+| G4 | DT.1, UVL.9 | no derivation for the 0.5–5 ns dead-time window or the 5 mA hold current | keep both as working values until a design estimate or sibling measurement supports or replaces them |
 
-These rows stay `proposed` until the EE review resolves them. If G1 is resolved
-with a hot limit below 3.30 V, SUP.2, the UVLO bands and §1's transient ceiling
-must be reopened.
+These rows stay `proposed` until the EE review resolves them. −40 to 125 °C
+(SUP.3) is the range G1 leaves open, and the supply window, UVLO bands and
+transient ceiling follow from the 3.30 V working value, so they are held with
+it. A hot limit below 3.30 V would change them.
 
 ## 6. Draft rows: kept, changed, added
 
@@ -87,7 +97,7 @@ must be reopened.
 |---|---|
 | `VDDL` 1.2 V ± 10 % | kept |
 | `VDDH` 3.0–3.3 V | **revised** to 2.85–3.15 V (§2) |
-| ≥ 150 / 200 mA peak at 27 °C | kept; corners and supply points now stated. A 2.52 V (80 % of 3.15 V) swing on 1 nF in 18 ns averages 140 mA, so these agree with the edge rows |
+| ≥ 150 / 200 mA peak at 27 °C | kept as floors; corners and supply points now stated. The edge rows bind: a 2.52 V (80 % of 3.15 V) swing on 1 nF in 18 ns *averages* 140 mA, and the peak of a CMOS stage into a capacitor exceeds that average (at an estimated ratio of 1.3 to 1.5, about 180–210 mA). A stage that only just reaches 150 mA can miss TIM.2 |
 | `t_pd` ≤ 20 ns, `t_r`/`t_f` ≤ 18 ns across PVT | kept |
 | UVLO held low, ≥ 120 mV hysteresis | kept; bands, ramps, delays and hold test added |
 | `I_Q` ≤ 60 µA / ≤ 10 µA at `IN` = 0, 27 °C | kept; **extended** to `IN` high, since a PWM driver rests in either state. Hot and cold values recorded only: the draft set no bound and there is no data to choose one |
@@ -95,10 +105,14 @@ must be reopened.
 | area ≤ 0.060 / 0.035 mm² | kept; the box's contents are defined. On-die decoupling counts against it |
 | (none) | added DT.1, ST.1, ST.2, TIM.4, `f_sw` ≤ 1 MHz, inductance and decoupling conditions |
 
-New numbers with no external source, for the reviews to accept or strike:
-DT.1 (0.5–5 ns), ST.1 (0.15 nC, 5 % of the ~3 nC load charge), ST.2 (50 mA),
-UVL.9 (5 mA), UVL.10 (500 ns), UVL.11 (10 µs), SUP.4, SUP.6, SUP.7 and the
-ramp rates.
+New numbers with no external source. They are design targets chosen by
+judgement: ST.1 (0.15 nC, 5 % of the ~3 nC load charge), ST.2 (50 mA), UVL.10
+(500 ns), UVL.11 and the release-completion deadline (10 µs), SUP.4, SUP.6,
+SUP.7 and the ramp rates. DT.1 and UVL.9 are also new and are held under G4.
+
+UVLO release is read where `OUT` leaves the 0.20 V low bound, so a finite
+output edge is not counted as an undervoltage violation. The completion
+deadline and the band on the release threshold still reject early pulses.
 
 ST.1 and ST.2 use the full input half-period (500 ns) for both charge and
 peak current. A 20 ns window can end at the TIM.1 deadline for the output
