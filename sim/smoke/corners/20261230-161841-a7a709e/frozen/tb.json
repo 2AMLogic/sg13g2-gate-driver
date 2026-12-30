@@ -1,0 +1,76 @@
+{
+  "name": "smoke",
+  "netlist": "smoke.spice",
+  "description": "HV output inverter charging/discharging 1.0 nF plus an LV inverter. Harness smoke bench, not the gate driver.",
+  "claim": "Single-point harness smoke (tt, 27 C, VDDH 3.0 V, VDDL 1.2 V): SG13G2 HV and LV MOS simulate, a 1.0 nF load charges and discharges, and no sample exceeds the declared VGS bounds. Not PVT coverage.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0,
+  "temperatures_c": [
+    27
+  ],
+  "corners": [
+    "tt"
+  ],
+  "params": {
+    "vddl_val": 1.2
+  },
+  "analyses": [
+    "tran 0.1n 200n 0 0.1n",
+    "meas tran v_start find v(out) at=5n",
+    "meas tran v_charged find v(out) at=99n",
+    "meas tran v_discharged find v(out) at=199n",
+    "meas tran v_lv_low find v(inb) at=50n"
+  ],
+  "measure": {
+    "vout_start": "v_start",
+    "vout_charged": "v_charged",
+    "vout_discharged": "v_discharged",
+    "lv_out_low": "v_lv_low"
+  },
+  "checks": {
+    "vout_start": {
+      "max": 0.1,
+      "description": "output starts discharged"
+    },
+    "vout_charged": {
+      "min": 2.85,
+      "description": "1.0 nF charged to >= 95 % of 3.0 V"
+    },
+    "vout_discharged": {
+      "max": 0.15,
+      "description": "1.0 nF discharged to <= 5 % of 3.0 V"
+    },
+    "lv_out_low": {
+      "max": 0.1,
+      "description": "LV inverter switches"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "IHP SG13G2 process spec rev. 1.2 (IHP-Open-PDK v0.3.0) s2.4: VGS <= 3.3 V maximum at 27 C for LG >= 0.6 um. Applies: simulated at 27 C, L = 0.6 um."
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "IHP SG13G2 process spec rev. 1.2 (IHP-Open-PDK v0.3.0) s2.5: VGS <= 3.3 V maximum at 27 C for LG >= 0.5 um. Applies: simulated at 27 C, L = 0.5 um."
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "IHP SG13G2 process spec rev. 1.2 (IHP-Open-PDK v0.3.0) s2.1: VGS <= 1.65 V at 125 C. Stated at 125 C, applied at 27 C as a smoke bound."
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "IHP SG13G2 process spec rev. 1.2 (IHP-Open-PDK v0.3.0) s2.2: VGS <= 1.65 V at 125 C. Stated at 125 C, applied at 27 C as a smoke bound."
+        }
+      }
+    }
+  }
+}
