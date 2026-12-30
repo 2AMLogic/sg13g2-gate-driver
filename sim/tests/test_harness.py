@@ -106,6 +106,12 @@ class VerdictTests(unittest.TestCase):
                 for text in (device, f"|{pair}|", f"{peak:g} V", f"> {bound:g} V"):
                     self.assertIn(text, result.message)
 
+    def test_bound_allows_roundoff_only(self):
+        for gate, status in ((3.3000000000000003, "ok"), (3.3000001, "failed")):
+            with self.subTest(gate=gate):
+                result = self.run_point(wave_text([CLEAN, {**CLEAN, "hg": gate}, CLEAN]))
+                self.assertEqual(result.status, status, result.message)
+
     def test_row_count_must_match_the_export(self):
         thinned = wave_text([CLEAN] * 2, times=(0.0, 2e-9))  # interior row lost
         for rows in (3, None):
@@ -113,6 +119,21 @@ class VerdictTests(unittest.TestCase):
                 result = self.run_point(thinned, rows=rows)
                 self.assertEqual(result.status, "failed")
                 self.assertIn("rows but ngspice reported", result.message)
+
+    def test_user_startup_files_are_not_read(self):
+        with mock.patch.dict(os.environ, {"SPICE_SCRIPTS": "/elsewhere"}):
+            argv, env = runner.batch_invocation("ngspice", "d.cir")
+        self.assertEqual(argv, ["ngspice", "-n", "-b", "d.cir"])
+        self.assertNotIn("SPICE_SCRIPTS", env)
+
+    def test_export_is_full_precision_whatever_the_testbench_sets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tb = make_tb(Path(tmp), analyses=["set numdgt=3", "tran 1n 2n"])
+            point = build_grid(resolve_corners(["tt"]), [27], [3.0])[0]
+            deck = runner.compose_deck(tb, fake_pdk(), point).splitlines()
+        export = next(i for i, line in enumerate(deck) if "wrdata" in line)
+        precision = [line for line in deck[:export] if "numdgt" in line]
+        self.assertEqual(precision[-1], "  set numdgt=17")
 
     def test_export_restores_the_measurement_plot(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -157,11 +178,20 @@ class ConfigTests(unittest.TestCase):
             (FRAGMENT + "X9 a b other\n", ["tran 1n 2n"], BOUNDS),
             (FRAGMENT + ".options interp\n", ["tran 1n 2n"], BOUNDS),
             (FRAGMENT, ["set interp", "tran 1n 2n"], BOUNDS),
+            (FRAGMENT + ".if (0)\n.endif\n", ["tran 1n 2n"], BOUNDS),
+            (FRAGMENT + ".tran 1n 2n\n", ["tran 1n 2n"], BOUNDS),
+            (FRAGMENT + "X9 a gnd 0 0 sg13_hv_nmos\n", ["tran 1n 2n"], BOUNDS),
+            (FRAGMENT, ["foreach v 1 2", "tran 1n 2n", "end"], BOUNDS),
+            (FRAGMENT, ["tran 1n 2n", "run"], BOUNDS),
         ]
         for text, analyses, bounds in cases:
             with self.subTest(text=text, analyses=analyses, bounds=bounds):
                 with self.assertRaises(soa.SoaError):
                     soa.plan(text, analyses, {"bounds": bounds})
+
+    def test_command_in_a_measure_is_refused(self):
+        with self.assertRaisesRegex(soa.SoaError, "measure"):
+            soa.plan(FRAGMENT, ["tran 1n 2n"], {"bounds": BOUNDS}, measures=["1; run"])
 
     def test_interp_option_is_refused(self):
         with self.assertRaisesRegex(soa.SoaError, "interp"):

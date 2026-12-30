@@ -78,6 +78,15 @@ class NgspiceMissing(RuntimeError):
     pass
 
 
+def batch_invocation(exe: str, deck: str) -> tuple[list[str], dict[str, str]]:
+    """argv and environment of a batch run that takes nothing from the user:
+    ``-n`` skips the local and home ``.spiceinit`` (which can load other OSDI
+    models or change how nets are read), and ``SPICE_SCRIPTS`` cannot swap in
+    another system ``spinit``."""
+    env = {k: v for k, v in os.environ.items() if k != "SPICE_SCRIPTS"}
+    return [exe, "-n", "-b", deck], env
+
+
 def ngspice_version() -> str:
     exe = shutil.which(NGSPICE)
     if not exe:
@@ -174,7 +183,8 @@ def compose_deck(
     plan = None
     if tb.soa is not None:
         plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
-                        tb.options)
+                        tb.options,
+                        tb.measure.values())
         lines.append("  unset interp")  # a user's spiceinit may have set it
     lines += [f"  {analysis}" for analysis in tb.analyses]
     if plan is not None:
@@ -306,9 +316,11 @@ def run_point(
     }
 
     started = time.monotonic()
+    argv, env = batch_invocation(NGSPICE, str(deck_path))
     try:
         proc = subprocess.run(
-            [NGSPICE, "-b", str(deck_path)],
+            argv,
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout_s,
@@ -346,7 +358,8 @@ def run_point(
     stress = None
     if tb.soa is not None:
         plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
-                        tb.options)
+                        tb.options,
+                        tb.measure.values())
         stress = soa.score(plan, wave_path, soa.reported_rows(output))
         if log_dir != workdir and wave_path.is_file():
             shutil.copyfile(wave_path, log_dir / wave_path.name)

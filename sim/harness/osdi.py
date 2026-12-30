@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import toolchain
 from .pdk import Pdk, find_pdk
+from .runner import batch_invocation
 
 _LOAD_ERROR = re.compile(r"couldn't be loaded|error opening osdi|cannot open|failed to load",
                          re.IGNORECASE)
@@ -40,7 +41,7 @@ def _diagnostic(output: str) -> str:
 def check(pdk: Pdk, ngspice: str = "ngspice") -> None:
     """Raise :class:`OsdiError` unless each required file loads and provides its
     model (:data:`EXPECTED_MODELS`). One ngspice launch per file, with only that
-    file loaded, so the diagnostic names the bad one."""
+    file loaded (no user startup file), so the diagnostic names the bad one."""
     for path in pdk.osdi_files:
         if not path.is_file():
             raise OsdiError(f"required OSDI model missing: {path}\n{_HINT}")
@@ -55,8 +56,9 @@ def check(pdk: Pdk, ngspice: str = "ngspice") -> None:
                 f"* OSDI load check\nV1 a 0 0\nN1 a a 0 0 probe\n.model probe {model}\n"
                 f".control\npre_osdi {path}\n"
                 "op\nprint v(a)\n.endc\n.end\n")
+            argv, env = batch_invocation(ngspice, "check.cir")
             try:
-                proc = subprocess.run([ngspice, "-b", "check.cir"], cwd=tmp, check=False,
+                proc = subprocess.run(argv, env=env, cwd=tmp, check=False,
                                       capture_output=True, text=True, timeout=60)
             except (OSError, subprocess.TimeoutExpired) as exc:
                 raise OsdiError(f"could not run ngspice to load {path}: {exc}") from exc

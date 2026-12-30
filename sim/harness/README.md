@@ -186,8 +186,14 @@ the point; so does a missing, malformed, non-finite or truncated waveform, or
 one whose row count differs from ngspice's own for the transient. `interp` is
 refused because it replaces the solver's samples. A
 pair without a bound is reported `UNCHECKED` with its peak. It needs exactly
-one `tran` analysis starting at 0, and refuses `.subckt` and raw
-semiconductor cards rather than skip the devices they hide. See `soa.py`.
+one `tran` analysis starting at 0, with no loops or other commands that could
+run it again, and a static flat fragment: it refuses `.if`, `.subckt`,
+analysis dot cards, raw semiconductor cards and a device net named `gnd`
+(write `0`). The waveform is exported at full precision; an excess of 1 nV or
+less is treated as solver round-off. See `soa.py`.
+
+ngspice is run with `-n`, so no `.spiceinit` affects a result or the OSDI
+preflight.
 
 ## Running it
 

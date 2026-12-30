@@ -2,7 +2,7 @@
 
 BLOCK LAYER on the generic core. A ``tb.json`` with an ``soa`` block has every
 MOS device of its netlist fragment monitored on all six terminal pairs over
-every transient sample:
+every transient sample (at full precision):
 
     "soa": {"bounds": {"sg13_hv_nmos": {"vgs": {"max_v": 3.3, "basis": "..."}}}}
 
@@ -10,7 +10,12 @@ every transient sample:
 ngspice write their node voltages, and :func:`score` checks the samples. A pair
 with no configured bound is reported ``UNCHECKED`` with its peak. Anything that
 would leave an enabled check without trustworthy data is an error, never a
-pass: a device the parser cannot see (``.subckt``, raw semiconductor cards), a
+pass. The devices are read statically and one transient is scored, so only
+what keeps both true is accepted: :data:`ALLOWED_CARDS` dot cards (no
+``.if``, ``.subckt`` or analysis cards), :data:`ALLOWED_COMMANDS` analyses (no
+loops or ``run``), no raw semiconductor cards and no device net named ``gnd``
+(whether that is ground depends on simulator settings; write ``0``). Also
+refused or failed: a
 bound naming a model the deck does not use, ``interp`` (which replaces the
 solver's samples), or a missing, malformed, non-finite, truncated or thinned
 waveform (its rows must match the row count ngspice reports for the transient).
@@ -26,7 +31,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .testbench import _logical_lines, directive_kind
+from .testbench import _logical_lines
 
 MODELS = ("sg13_hv_nmos", "sg13_hv_pmos", "sg13_lv_nmos", "sg13_lv_pmos")
 
@@ -36,7 +41,17 @@ PAIRS = {
     "vds": (0, 2), "vbs": (3, 2), "vbd": (3, 0),
 }
 
-_GROUND = ("0", "gnd")
+#: Fragment dot cards (as prefixes) that neither add, remove nor re-simulate
+#: a circuit.
+ALLOWED_CARDS = (".param", ".csparam", ".model", ".option", ".ic", ".nodeset",
+                 ".func", ".global")
+#: Analysis commands that cannot run the one ``tran`` a second time.
+ALLOWED_COMMANDS = ("tran", "op", "dc", "ac", "noise", "meas", "measure", "let",
+                    "print", "alter", "altermod", "set", "unset", "echo")
+_GROUND = "0"
+#: Excess over a bound that is solver round-off, not stress: a source set to
+#: exactly the bound may solve to one unit in the last place above it.
+_ROUNDOFF_V = 1e-9
 _SUFFIXES = {"": 1.0, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6,
              "n": 1e-9, "p": 1e-12, "f": 1e-15}
 _INTERP = re.compile(r"\binterp\b", re.IGNORECASE)
@@ -64,7 +79,7 @@ class Plan:
     @property
     def nodes(self) -> list[str]:
         """Non-ground nets to save, in a stable order."""
-        return sorted({n for d in self.devices for n in d.nets if n not in _GROUND})
+        return sorted({n for d in self.devices for n in d.nets if n != _GROUND})
 
 
 def validate_config(config: object) -> dict:
@@ -103,9 +118,10 @@ def devices_in(netlist_text: str) -> tuple[Device, ...]:
             continue
         first = tokens[0]
         if first.startswith("."):
-            if directive_kind(first) == ".subckt":
-                raise SoaError("the stress check reads flat fragments only: .subckt "
-                               "would hide devices from it")
+            if not first.startswith(ALLOWED_CARDS):
+                raise SoaError(f"the stress check reads static flat fragments only: "
+                               f"{first.split('(')[0]!r} could hide devices from it or "
+                               "run an unchecked analysis")
         elif first[0] in "mnqdjz":
             raise SoaError(f"the stress check cannot monitor the raw semiconductor card {first!r}")
         elif first[0] == "x":
@@ -117,15 +133,26 @@ def devices_in(netlist_text: str) -> tuple[Device, ...]:
             if len(words) != 5 or words[-1] not in MODELS:
                 raise SoaError(f"the stress check cannot monitor instance {first!r}: expected "
                                f"four nets and one of {', '.join(MODELS)}")
-            nets = tuple("0" if n in _GROUND else n for n in words[:4])
-            devices.append(Device(first, words[-1], nets))
+            if "gnd" in words[:4]:
+                raise SoaError(f"instance {first!r}: write ground as 0, not 'gnd' (the "
+                               "stress check cannot tell which the simulator will use)")
+            devices.append(Device(first, words[-1], tuple(words[:4])))
     return tuple(devices)
+
+
+def _commands(analyses) -> list[list[str]]:
+    split = (c.split() for a in analyses for c in re.split(r"[;\n]", a.lower()))
+    return [c for c in split if c]
 
 
 def stop_time(analyses) -> float:
     """The planned stop time of the one ``tran`` command among ``analyses``."""
-    commands = [c.split() for a in analyses for c in re.split(r"[;\n]", a.lower())]
-    trans = [c for c in commands if c and c[0] == "tran"]
+    commands = _commands(analyses)
+    for command in commands:
+        if command[0] not in ALLOWED_COMMANDS:
+            raise SoaError(f"the stress check scores one transient and cannot allow "
+                           f"{command[0]!r} (allowed: {', '.join(ALLOWED_COMMANDS)})")
+    trans = [c for c in commands if c[0] == "tran"]
     if len(trans) != 1:
         raise SoaError(f"the stress check needs exactly one 'tran' analysis, found {len(trans)}")
     values = [_TIME.fullmatch(word) for word in trans[0][1:] if word != "uic"]
@@ -149,7 +176,11 @@ def refuse_interp(netlist_text: str, analyses, options) -> None:
                            f"'interp' from {text.strip()!r}")
 
 
-def plan(netlist_text: str, analyses, config: object, options=()) -> Plan:
+def plan(netlist_text: str, analyses, config: object, options=(),
+         measures=()) -> Plan:
+    for expr in measures:  # these run after the export
+        if re.search(r"[;\n]", expr):
+            raise SoaError(f"the stress check cannot allow a command in measure {expr!r}")
     refuse_interp(netlist_text, analyses, options)
     bounds = validate_config(config)
     devices = devices_in(netlist_text)
@@ -164,10 +195,13 @@ def export_lines(filename: str, plan_: Plan) -> list[str]:
     """Control-block lines writing time and node voltages to ``filename`` (a
     bare name in ngspice's cwd; ``wrdata`` cannot quote a path) and printing
     the transient's row count. The current plot is restored, so measurements
-    still read the analysis they would read without the stress check."""
+    still read the analysis they would read without the stress check.
+    ``numdgt`` sets the precision ``wrdata`` writes: 17 digits round-trip a
+    double, whatever the testbench set it to."""
     vectors = " ".join(["time", *(f"v({node})" for node in plan_.nodes)])
-    return ["  set soa_return = $curplot", "  setplot tran1", "  print length(time)",
-            f"  wrdata {filename} {vectors}", "  setplot $soa_return"]
+    return ["  set soa_return = $curplot", "  setplot tran1", "  set numdgt=17",
+            "  print length(time)", f"  wrdata {filename} {vectors}",
+            "  set numdgt=10", "  setplot $soa_return"]
 
 
 def reported_rows(output: str) -> int | None:
@@ -221,7 +255,7 @@ def score(plan_: Plan, path: Path, rows: int | None) -> dict:
             va, vb = (voltages.get(device.nets[i], zero) for i in (a, b))
             peak, at = max((abs(x - y), t) for x, y, t in zip(va, vb, time))
             bound = plan_.bounds.get(device.model, {}).get(pair)
-            status = "UNCHECKED" if bound is None else "FAIL" if peak > bound["max_v"] else "PASS"
+            status = "UNCHECKED" if bound is None else "FAIL" if peak > bound["max_v"] + _ROUNDOFF_V else "PASS"
             results.append({
                 "device": device.name, "model": device.model, "pair": pair,
                 "peak_v": peak, "t_peak_s": at, "status": status,
