@@ -27,11 +27,12 @@ EXTENSION POINT -- ``sim/pdk.json`` (block-authored, not part of this core):
       "name": "gf180",                          // required; drives the
                                                   // <NAME>_PDK_PATH env var
       "default_variant": "gf180mcuD",            // required
-      "model_lib": "libs.tech/ngspice/sm141064.ngspice",   // required,
-                                                  // relative to the variant
-                                                  // dir -- the file
-                                                  // corners.py's ``.lib``
-                                                  // sections are read from
+      "model_libs": ["libs.tech/ngspice/a.lib"],  // required, relative to
+                                                  // the variant dir -- each
+                                                  // file gets one ``.lib``
+                                                  // line per corner section
+      "osdi": ["libs.tech/ngspice/osdi/a.osdi"],  // optional compiled
+                                                  // Verilog-A models
       "design_include": "libs.tech/ngspice/design.ngspice", // optional --
                                                   // global switches/params
                                                   // included ahead of the
@@ -53,6 +54,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -83,7 +85,7 @@ paths against, e.g.:
     {
       "name": "<pdk-name>",
       "default_variant": "<variant>",
-      "model_lib": "path/relative/to/the/variant/dir/models.ngspice"
+      "model_libs": ["path/relative/to/the/variant/dir/models.lib"]
     }
 
 Once configured, point the harness at an install with one of:
@@ -114,13 +116,18 @@ class Pdk:
     path: Path            # the resolved variant directory
     variant: str          # e.g. "gf180mcuD"
     source: str           # how it was found (for provenance)
-    model_lib_rel: str    # relative path to the model .lib file, from config
+    model_libs_rel: tuple[str, ...]  # model .lib files, from config
     design_include_rel: str | None = None
+    osdi_rel: tuple[str, ...] = ()
 
     @property
-    def model_lib(self) -> Path:
-        """Model ``.lib`` file. ``corners.py`` sections are read from here."""
-        return self.path / self.model_lib_rel
+    def model_libs(self) -> tuple[Path, ...]:
+        """Model ``.lib`` files; ``corners.py`` sections are read from each."""
+        return tuple(self.path / rel for rel in self.model_libs_rel)
+
+    @property
+    def osdi_files(self) -> tuple[Path, ...]:
+        return tuple(self.path / rel for rel in self.osdi_rel)
 
     @property
     def design_include(self) -> Path | None:
@@ -129,12 +136,25 @@ class Pdk:
 
     @property
     def version(self) -> str:
-        """Best-effort install revision, if the PDK records one in SOURCES."""
-        sources = self.path / "SOURCES"
-        if sources.is_file():
-            text = sources.read_text().strip()
-            if text:
-                return text.splitlines()[0].strip()
+        """Install revision: the first line of ``SOURCES`` or
+        ``.fetched-version``, else the exact git tag of an upstream checkout
+        holding this variant (``-dirty`` if tracked files were modified)."""
+        for marker in ("SOURCES", ".fetched-version"):
+            candidate = self.path / marker
+            if candidate.is_file():
+                text = candidate.read_text().strip()
+                if text:
+                    return text.splitlines()[0].strip()
+        if (self.path.parent / ".git").exists():
+            try:
+                proc = subprocess.run(
+                    ["git", "-C", str(self.path.parent), "describe", "--tags",
+                     "--exact-match", "--dirty"],
+                    capture_output=True, text=True, timeout=60, check=False)
+            except (OSError, subprocess.TimeoutExpired):
+                return "unknown"
+            if proc.returncode == 0:
+                return proc.stdout.strip().removeprefix("v")
         return "unknown"
 
     def provenance(self) -> dict:
@@ -180,8 +200,8 @@ def _require_config(config: dict, key: str, path_hint: Path) -> str:
     return value
 
 
-def _is_valid_variant_dir(path: Path, model_lib_rel: str) -> bool:
-    return (path / model_lib_rel).is_file()
+def _is_valid_variant_dir(path: Path, model_libs_rel: tuple[str, ...]) -> bool:
+    return all((path / rel).is_file() for rel in model_libs_rel)
 
 
 def find_pdk(sim_dir: Path | None = None) -> Pdk:
@@ -190,8 +210,15 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
     config = _load_config(sim_dir)
 
     name = _require_config(config, "name", sim_dir)
-    model_lib_rel = _require_config(config, "model_lib", sim_dir)
+    libs = _require_config(config, "model_libs", sim_dir)
+    osdi = config.get("osdi", [])
+    for key, value in (("model_libs", libs), ("osdi", osdi)):
+        if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
+            raise PdkConfigError(f"{sim_dir / CONFIG_FILENAME}: {key!r} must be a list of paths")
+    model_libs_rel = tuple(libs)
     design_include_rel = config.get("design_include")
+    extra = {"model_libs_rel": model_libs_rel, "design_include_rel": design_include_rel,
+             "osdi_rel": tuple(osdi)}
     variant = os.environ.get("PDK") or config.get("variant") or config.get("default_variant")
     if not variant:
         raise PdkConfigError(
@@ -202,14 +229,14 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
     direct = os.environ.get(env_var)
     if direct:
         path = _expand(direct)
-        if not _is_valid_variant_dir(path, model_lib_rel):
+        if not _is_valid_variant_dir(path, model_libs_rel):
             raise PdkNotFound(
                 f"${env_var}={direct} does not look like a {name} variant directory "
-                f"(expected {path / model_lib_rel}).\n\n" + INSTALL_HINT
+                f"(expected {', '.join(str(path / r) for r in model_libs_rel)}).\n\n" + INSTALL_HINT
             )
         return Pdk(
             name=name, path=path, variant=path.name, source=env_var,
-            model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+            **extra,
         )
 
     tried: list[str] = []
@@ -218,20 +245,20 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
     if pdk_root:
         path = _expand(pdk_root) / variant
         tried.append(str(path))
-        if _is_valid_variant_dir(path, model_lib_rel):
+        if _is_valid_variant_dir(path, model_libs_rel):
             return Pdk(
                 name=name, path=path, variant=variant, source="PDK_ROOT",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+                **extra,
             )
 
     roots = list(config.get("search_roots") or ()) + list(BUILTIN_SEARCH_ROOTS)
     for root in roots:
         path = _expand(root) / variant
         tried.append(str(path))
-        if _is_valid_variant_dir(path, model_lib_rel):
+        if _is_valid_variant_dir(path, model_libs_rel):
             return Pdk(
                 name=name, path=path, variant=variant, source=f"search_root:{root}",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+                **extra,
             )
 
     raise PdkNotFound(

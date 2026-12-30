@@ -1,0 +1,18 @@
+* HV output stage driving 1.0 nF, plus an LV input inverter (netlist fragment).
+* A harness smoke bench, not the gate driver: there is no level shifter
+* (issue #3 owns that), so the HV gates are driven by an ideal 0..VDDH source.
+Vddh vddh 0 dc 'vdd_val'
+Vddl vddl 0 dc 'vddl_val'
+
+* LV (1.2 V) inverter on the logic input.
+Vin in 0 pulse(0 'vddl_val' 10n 1n 1n 89n 1u)
+XLP inb in vddl vddl sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XLN inb in 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+Cinb inb 0 20f
+
+* HV (3.0 V) output inverter. Gate high = output low; it falls at 10 ns
+* (charge) and rises at 100 ns (discharge).
+Vg g 0 pulse('vdd_val' 0 10n 1n 1n 89n 1u)
+XHP out g vddh vddh sg13_hv_pmos w=10u l=0.5u ng=1 m=200
+XHN out g 0 0 sg13_hv_nmos w=10u l=0.6u ng=1 m=100
+Cload out 0 1.0n

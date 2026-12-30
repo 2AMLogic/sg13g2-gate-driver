@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from collections.abc import Callable
 
+from . import soa
 from .corners import PvtPoint, check_unique_artifact_ids
 from .pdk import Pdk
 from .testbench import (
@@ -75,6 +76,15 @@ def absolute_path(path: Path | str) -> Path:
 
 class NgspiceMissing(RuntimeError):
     pass
+
+
+def batch_invocation(exe: str, deck: str) -> tuple[list[str], dict[str, str]]:
+    """argv and environment of a batch run that takes nothing from the user:
+    ``-n`` skips the local and home ``.spiceinit`` (which can load other OSDI
+    models or change how nets are read), and ``SPICE_SCRIPTS`` cannot swap in
+    another system ``spinit``."""
+    env = {k: v for k, v in os.environ.items() if k != "SPICE_SCRIPTS"}
+    return [exe, "-n", "-b", deck], env
 
 
 def ngspice_version() -> str:
@@ -144,7 +154,8 @@ def compose_deck(
     if pdk.design_include is not None:
         lines.append(f'.include "{absolute_path(pdk.design_include)}"')
     for section in point.corner.sections:
-        lines.append(f'.lib "{absolute_path(pdk.model_lib)}" {section}')
+        for lib in pdk.model_libs:
+            lines.append(f'.lib "{absolute_path(lib)}" {section}')
 
     if extra_subckts is not None:
         lines += ["", *extra_subckts(pdk)]
@@ -168,7 +179,16 @@ def compose_deck(
     ]
     if num_threads:
         lines.append(f"set num_threads={num_threads}")
+    lines += [f"  pre_osdi {absolute_path(path)}" for path in pdk.osdi_files]
+    plan = None
+    if tb.soa is not None:
+        plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
+                        tb.options,
+                        tb.measure.values())
+        lines.append("  unset interp")  # a user's spiceinit may have set it
     lines += [f"  {analysis}" for analysis in tb.analyses]
+    if plan is not None:
+        lines += soa.export_lines(f"{point.corner_id}.wave", plan)
     for name, expr in tb.measure.items():
         lines.append(f"  let m_{name} = {expr}")
     for name in tb.measure:
@@ -187,6 +207,9 @@ class PointResult:
     deck: str = ""
     log: str = ""
     message: str = ""
+    #: Terminal-stress report (soa.score); ``None`` when the testbench has
+    #: no ``soa`` block.
+    soa: dict | None = None
     #: Absolute locations of the files named by ``deck`` / ``log`` (which stay
     #: bare basenames for backward compatibility). Not serialised as-is;
     #: :meth:`as_dict` turns them into ``base``-relative references.
@@ -222,6 +245,8 @@ class PointResult:
             record["missing_measurements"] = self.missing
         if self.message:
             record["message"] = self.message
+        if self.soa is not None:
+            record["soa"] = self.soa
         return record
 
 
@@ -279,6 +304,8 @@ def run_point(
         tb, pdk, point, num_threads=num_threads, extra_subckts=extra_subckts
     )
     deck_path.write_text(deck_text)
+    wave_path = workdir / f"{point.corner_id}.wave"
+    wave_path.unlink(missing_ok=True)  # never score an earlier run's samples
     kept_deck = deck_path
     if log_dir != workdir:
         kept_deck = log_dir / deck_path.name
@@ -289,9 +316,11 @@ def run_point(
     }
 
     started = time.monotonic()
+    argv, env = batch_invocation(NGSPICE, str(deck_path))
     try:
         proc = subprocess.run(
-            [NGSPICE, "-b", str(deck_path)],
+            argv,
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout_s,
@@ -320,9 +349,20 @@ def run_point(
             seconds=elapsed,
             **refs,
             message=f"ngspice timed out after {timeout_s}s",
+            soa=None if tb.soa is None else {
+                "verdict": "ERROR", "reason": "simulation timed out", "results": []},
         )
     elapsed = time.monotonic() - started
     log_path.write_text(output)
+
+    stress = None
+    if tb.soa is not None:
+        plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
+                        tb.options,
+                        tb.measure.values())
+        stress = soa.score(plan, wave_path, soa.reported_rows(output))
+        if log_dir != workdir and wave_path.is_file():
+            shutil.copyfile(wave_path, log_dir / wave_path.name)
 
     measurements = parse_measurements(output)
     missing = [name for name in tb.measure if name not in measurements]
@@ -362,6 +402,13 @@ def run_point(
             seconds=elapsed,
             **refs,
             message=message,
+            soa=stress,
+        )
+
+    if stress is not None and stress["verdict"] != "PASS":
+        return PointResult(
+            point=point, status="failed", measurements=measurements,
+            seconds=elapsed, **refs, message=soa.failure_message(stress), soa=stress,
         )
 
     return PointResult(
@@ -370,6 +417,7 @@ def run_point(
         measurements=measurements,
         seconds=elapsed,
         **refs,
+        soa=stress,
     )
 
 

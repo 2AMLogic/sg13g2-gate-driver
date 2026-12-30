@@ -766,6 +766,7 @@ def build_record(
     if raw_evidence == RAW_EVIDENCE_LOCAL:
         for record in point_records:
             record.pop("message", None)
+            record.pop("soa", None)  # simulator output too
 
     return {
         "record_id": record_id,
@@ -1022,6 +1023,11 @@ def render_markdown(record: dict) -> str:
                 line += f" — {point['message']}"
             lines.append(line)
 
+    if not local_raw:
+        for point in record.get("points", []):
+            if point.get("soa"):
+                lines += _soa_lines(point["corner_id"], point["soa"])
+
     lines += ["", "## Summary"]
     for name, stats in record["summary"].items():
         if stats.get("n", 0) == 0:
@@ -1051,6 +1057,32 @@ def render_markdown(record: dict) -> str:
         lines.append(f"- Toolchain pins: **{state}**")
     lines.append("")
     return "\n".join(lines)
+
+
+def _soa_lines(corner_id: str, stress: dict) -> list[str]:
+    """The terminal-stress table of one point, applied and unchecked alike."""
+    lines = ["", f"## Terminal stress: `{corner_id}` -- {stress['verdict']}"]
+    if stress.get("reason"):
+        return lines + [stress["reason"]]
+    results = stress["results"]
+    count = {s: sum(r["status"] == s for r in results) for s in ("PASS", "FAIL", "UNCHECKED")}
+    lines += [
+        f"{stress['samples']} samples over {stress['stop_time_s']:g} s: {count['PASS']} within "
+        f"bound, {count['FAIL']} violation(s), {count['UNCHECKED']} unchecked (no applicable "
+        "bound). The verdict covers bounded pairs only.",
+        "",
+        "| Device | Model | Pair | Peak abs V | At (s) | Bound V | Status |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        bound = "none" if r["max_v"] is None else f"{r['max_v']:g}"
+        lines.append(f"| {r['device']} | {r['model']} | {r['pair']} | {r['peak_v']:.6g} | "
+                     f"{r['t_peak_s']:.4g} | {bound} | {r['status']} |")
+    bases = sorted({(r["model"], r["pair"], r["max_v"], r["basis"])
+                    for r in results if r["max_v"] is not None})
+    lines += ["", "Applied bounds:"]
+    lines += [f"- `{m}` |{p}| <= {v:g} V: {basis}" for m, p, v, basis in bases]
+    return lines
 
 
 def write_record(record: dict, experiment_dir: Path) -> Path:

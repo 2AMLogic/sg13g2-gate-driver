@@ -58,6 +58,7 @@ import tempfile
 from pathlib import Path
 
 from . import HARNESS_VERSION
+from . import osdi as osdi_mod
 from . import toolchain as toolchain_mod
 from .corners import (
     Corner,
@@ -262,6 +263,11 @@ def _toolchain_preflight(
               "drift below.", file=sys.stderr)
         for drift in drifts:
             print(f"  - {drift}", file=sys.stderr)
+    try:  # not covered by --allow-toolchain-drift: without them nothing runs
+        osdi_mod.check(pdk)
+    except osdi_mod.OsdiError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     return ngspice, toolchain_mod.summary(drifts, pins, allowed=allow_drift)
 
 
@@ -376,6 +382,11 @@ def _simulate_and_record(
     results = run_grid(
         tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
     )
+
+    if raw_evidence == RAW_EVIDENCE_COMMITTED:
+        for result in results:  # why a point failed, e.g. an SOA violation
+            if result.status != "ok":
+                print(f"FAIL: {result.point.corner_id}: {result.message}", file=sys.stderr)
 
     if record_id is None:
         # Disposable run: the same shared analysis the record builder runs

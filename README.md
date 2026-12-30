@@ -33,7 +33,7 @@ Design stage: spec
 **Just opened, specification phase.** Nothing is designed yet, nothing has been
 taped out, and nothing has been measured.
 
-**What does not exist yet:** no schematic, no testbench, no simulation, no layout. `sim/harness/` has not run IHP SG13G2 models yet (issue #2).
+**What does not exist yet:** no schematic, no design testbench, no layout. The only simulation is a single-point harness smoke bench ([`sim/smoke/`](sim/smoke/)), which is not the gate driver and supports no spec row.
 
 **Not being built yet, and what it waits on:**
 
