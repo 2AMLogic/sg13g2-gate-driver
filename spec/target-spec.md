@@ -1,6 +1,12 @@
 # sg13g2-gate-driver — target specification
 
-**Status: proposed**
+**Status: RATIFIED (partial)** — takes effect only when this head is merged with
+the EE and market reviews and operator ratification (`CLAUDE.md`).
+
+| Rows | Status |
+|---|---|
+| SUP.1–SUP.7, §1–§3 (including UVL.1–UVL.11), all §4 rows, SOA.1, SOA.3, SOA.4, SOA.6–SOA.8, the `sg13_lv` half of SOA.2 | **RATIFIED** |
+| `sg13_hv` half of SOA.2 (gap G1), SOA.5 (G2), EM.1 and EM.2 (G3) | **proposed**, pending EE resolution. Designs still check against the working values |
 
 Every value is a design target or a future verification condition, not a
 measured result. Nothing has been designed or simulated. Reasons, trade-offs and
@@ -73,7 +79,7 @@ A missing or unevaluable measurement is a failure.
 | UVL.5 | `VDDL` falling assert `V_LF` | 0.70 … 0.88 V | P45 and MC |
 | UVL.6 | `VDDL` hysteresis `V_LR − V_LF` | 120 … 250 mV | each point and MC sample |
 | UVL.7 | Low-line release margin | `VDDH` = 2.85 V releases (≥ 150 mV above `V_HR` max); `VDDL` = 1.08 V releases (≥ 80 mV above `V_LR` max); `OUT` then follows `IN` | P75 and MC |
-| UVL.8 | Output low under UVLO | `V(OUT)` ≤ 0.20 V at every sample while either rail is undervoltage, for any allowed `IN` | ramps and sequences below |
+| UVL.8 | Output low under UVLO | `V(OUT)` ≤ 0.20 V at every sample while either rail is undervoltage, for any allowed `IN`; after a falling crossing, from the end of the UVL.10 window | ramps and sequences below |
 | UVL.9 | Active hold strength | with `VDDH` ≥ 1.8 V and either rail undervoltage, 5 mA forced into `OUT` gives `V(OUT)` ≤ 0.20 V | P45, DC |
 | UVL.10 | Assertion delay | ≤ 500 ns from the rail crossing the measured falling threshold to `V(OUT)` ≤ 0.20 V | P45 |
 | UVL.11 | Release delay | `OUT` follows `IN` within 10 µs of both rails reaching their supply-point values | P45 |

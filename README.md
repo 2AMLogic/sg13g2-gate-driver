@@ -52,12 +52,14 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (proposed)
+## Target specification (partially ratified)
 
 The full rows, verification conditions and ratification status are in
 [`spec/target-spec.md`](spec/target-spec.md), with reasons and open gaps in
 [DR-0001](spec/decision-records/DR-0001-target-spec.md). The spec governs; this
-is a summary. Nothing here has been measured.
+is a summary. Nothing here has been measured. The `sg13_hv` gate limit away from
+27 °C, the conducting `VDS` limit and the electromigration factors are still
+proposed; the ratification takes effect when its PR merges.
 
 | Parameter | Target | Stretch |
 |---|---|---|

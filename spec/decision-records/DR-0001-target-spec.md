@@ -1,6 +1,8 @@
 # DR-0001: target specification
 
-**Status: proposed**
+**Status: RATIFIED (partial)** — the rows marked in the spec's status table;
+SOA.2 (`sg13_hv`), SOA.5, EM.1 and EM.2 remain proposed (§5). Takes effect only
+on merge after the EE and market reviews and operator ratification.
 
 Issue: #1. Spec: [`../target-spec.md`](../target-spec.md). Classification: spec
 change, so it needs an EE review and a market review, then operator
