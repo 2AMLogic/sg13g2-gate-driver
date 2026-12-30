@@ -4,18 +4,30 @@
 reviewers both approve the PR's current head. See the
 [ratification rules](../CLAUDE.md).
 
-| Rows | Status |
-|---|---|
-| SUP.1, SUP.4–SUP.7; the §1 input ratings and internal-rail requirements; UVL.8; TIM.1–TIM.4, IQ.1–IQ.2, LT.1, AREA.1; SOA.1, SOA.4; the `sg13_lv` halves of SOA.2 and SOA.3 | **RATIFIED** |
-| SUP.2, SUP.3, UVL.1–UVL.7, the §1 transient ceiling, the §2 verification grid and the `sg13_hv` halves of SOA.2 and SOA.3 (G1); SOA.5 (G2); EM.1–EM.2 (G3); UVL.9–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 (G4); SOA.6–SOA.8 (G5) | **proposed** |
+| Rows | Status on merge | Evidence gap |
+|---|---|---|
+| SUP.1, SUP.4–SUP.7, the §1 input ratings and internal-rail requirements, SOA.1 at its stated temperatures and gate lengths | **RATIFIED** | — |
+| SUP.2–SUP.3, UVL.1–UVL.7, SOA.2–SOA.3, the §1 transient ceiling and the §2 verification grid | **proposed** | G1 |
+| SOA.4–SOA.5 | **proposed** | G2 |
+| EM.1–EM.2 | **proposed** | G3 |
+| UVL.8–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | **proposed** | G4 |
+| SOA.6–SOA.8, LT.1 | **proposed** | G5 |
+| TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | **proposed** | G6 |
 
-Test procedures and bench examples inherit the status of each bound they
-exercise. In §3 the release-completion rule and rising-threshold examples
-follow UVL.1 and UVL.4. The ratified UVL.8 clamp uses the proposed UVL.10
-settling interval after assertion. Use proposed values as working limits until
-the evidence described in [DR-0001 §5](decision-records/DR-0001-target-spec.md#5-evidence-needed-for-ratification)
-supports a decision record. These are design targets and verification
-conditions. Gate-driver simulations and measurements are pending.
+The ratified supply, input, load and package conditions specify what the
+application provides. SOA.1 constrains the design at the published device
+conditions. Use proposed bounds and their stretch values as design targets.
+Timing and quiescent current depend on the G1 supply points and verification
+grid. Area also depends on drive
+sizing, metal and via requirements, and guard-ring geometry. G6 calls for
+checking those bounds again if their inputs change.
+
+On a rising threshold ramp, leaving the 0.20 V clamp defines release. Grade
+early or incomplete release against the proposed UVL.1/UVL.4 threshold bands
+and completion deadline. UVL.8 checks the clamp independently when a
+rail is held at zero, and applies after UVL.10 on a falling crossing.
+The evidence required for each gap is in [DR-0001 §5](decision-records/DR-0001-target-spec.md#5-evidence-needed-for-ratification).
+Gate-driver simulations and measurements are pending.
 
 ## 1. Function, ports and rated conditions
 
@@ -36,7 +48,7 @@ voltage limits in the application.
 | ID | Rating | Min | Nom | Max |
 |---|---|---|---|---|
 | SUP.1 | `VDDL` (1.2 V ± 10 %) | 1.08 V | 1.20 V | 1.32 V |
-| SUP.2 | `VDDH` (3.0 V ± 5 %), at the pin, **including** DC error, ripple and load transients | 2.85 V | 3.00 V | 3.15 V |
+| SUP.2 | `VDDH` (3.0 V ± 5 %) across the external supply and return pins, **including** DC error, ripple and load transients | 2.85 V | 3.00 V | 3.15 V |
 | SUP.3 | Junction temperature | −40 °C | 27 °C | 125 °C |
 | SUP.4 | Switching frequency | 0 | — | 1 MHz |
 | SUP.5 | Rated switching load `C_LOAD`, `OUT` to `GND` | 1.0 nF | 1.0 nF | 1.0 nF |
@@ -87,7 +99,8 @@ the applicable rows, including timing and shoot-through. Both swings use 1 ns
 edges, 1 MHz, 50 % duty and the SUP.5 load with zero added series resistance.
 Use a maximum time step of 100 ps and measure on the third cycle or later.
 Run with inductance 0 and with 2 nH in all three SUP.6 paths, with 100 nF
-board decoupling and 1 nH ESL in the latter. `VDDH`(t) is the on-die rail.
+board decoupling and 1 nH ESL in the latter. Measure `VDDH`(t) and the
+output excursion at the macro relative to on-die `GND`.
 
 A missing or unevaluable measurement is a failure.
 
@@ -109,9 +122,9 @@ A missing or unevaluable measurement is a failure.
 
 **Definitions.** A rail is *undervoltage* from power-off until it first reaches
 its measured rising threshold, and again from the time it falls through its
-measured falling threshold until it next reaches the rising one. Threshold
-measurement uses a 0 → supply-point value → 0 ramp at 1 V/ms, with the other
-rail held at its supply-point value. Run once with `IN` at `VDDL`(t) and once
+measured falling threshold until it next reaches the rising one. Ramp the
+swept rail from 0 to its supply-point value and back to 0 at 1 V/ms. Hold the
+other rail at its supply-point value. Run once with `IN` at `VDDL`(t) and once
 at 0.7 `VDDL`(t). Grade each trace separately.
 `V_HR`/`V_LR` is the swept rail at the **release event**: the first sample of
 the rising ramp with `V(OUT)` > 0.20 V. `V_HF`/`V_LF` is the swept rail at the
@@ -178,7 +191,7 @@ not left floating. UVL.8 and every §5 check apply; `VIL`/`VIH` do not.
 | ST.2 | Shoot-through peak current | ≤ 50 mA | — | P75 and MC |
 | IQ.1 | Static `VDDH` current, `IN` = 0 and `IN` = `VDDL` | ≤ 60 µA | ≤ 30 µA | 27 °C: five corners × LL/NOM/HH |
 | IQ.2 | Static `VDDL` current, both `IN` states | ≤ 10 µA | — | as IQ.1 |
-| LT.1 | Latch-up | a double guard ring (one `ptap`, one `ntap`, continuous) around each HV output device; DRC and LVS clean | — | layout review of the GDS |
+| LT.1 | Latch-up protection | continuous P+ and N-well guard rings around each HV output device, tied to `GND` and `VDDH` respectively. Maximum active-to-well-tie spacing 20 µm (LU.a, LU.b). Apply the layout and injection checks below | — | DRC-clean, LVS-matched GDS and G5 injection evidence |
 | AREA.1 | Macro bounding-box area, guard rings, power metal and on-die decoupling included; pads and sealring excluded | ≤ 0.060 mm² | ≤ 0.035 mm² | DRC-clean, LVS-matched layout |
 
 **How each is measured** (switching stimulus of §2):
@@ -219,9 +232,24 @@ one trace and at 2.85 V through the 0.324 V input low in a second trace.
 Each trace must fail TIM.1 (missing output crossing) and TIM.4 (wrong settled
 level).
 
+**LT.1 layout check.** Apply SG13G2 Layout Rules rev. 0.4, §7.2.1, to the
+output pair and its boundary with the internal circuitry. Under §7.2.2,
+measure the worst distance from any part of P+ active in an N-well to an N+
+tie in that well (LU.a). Repeat for N+ active in a P-well to a P+ tie in
+that well (LU.b). Both maxima must be ≤ 20 µm. Check the 6 µm maximum
+tie extension beyond contact where LU.c, LU.c1, LU.d or LU.d1 applies, and ring
+connectivity. Record dimensions from the GDS or an explicitly enabled
+latch-up rule check. Ordinary DRC leaves these checks off by default.
+[IHP layout rules, pp. 67–68](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_layout_rules.pdf#page=68)
+
+For example, a continuous ring providing the only matching tie 50 µm from
+part of an output diffusion fails the 20 µm check even with clean LVS. At
+20 µm that distance passes. LT.1 still needs the ring dimensions and the
+SOA.7 injection evidence in G5 before it can be ratified.
+
 ## 5. Device stress (SOA)
 
-Source: IHP SG13G2 Process Specification rev. 1.2, PDK v0.3.0 (PDF SHA-256
+Source: [IHP SG13G2 Process Specification rev. 1.2, PDK v0.3.0](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_process_spec.pdf) (PDF SHA-256
 `974d505886ee62932a50c52c22fbc290db4a70d8a7ce129c0ca8d7934aee160e`).
 
 **Geometry required for the published HV gate limit:** every `sg13_hv` NMOS
@@ -235,13 +263,23 @@ MOS capacitors built from these devices.
 | ID | Pair | `sg13_lv` | `sg13_hv` | Basis |
 |---|---|---|---|---|
 | SOA.1 | `VGS` | ≤ 1.65 V (§§2.1–2.3, at 125 °C) | ≤ 3.30 V (§§2.4–2.6, at 27 °C, `L` as above) | P: LV; HV at 27 °C |
-| SOA.2 | `VGS` of HV at −40 and 125 °C; LV below 125 °C | ≤ 1.65 V | ≤ 3.30 V working limit | LV: D. **HV: G** |
-| SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V working limit | D: same oxide as `VGS`. **HV: G** away from 27 °C |
-| SOA.4 | `VDS`, device off at zero bias (abs(`VGS`) and abs(`VBS`) ≤ 10 mV) | ≤ 1.65 V | ≤ 3.30 V | D: minimum breakdown 2.0 V (LV NMOS), 2.2 V (LV PMOS), 5.3 V (HV NMOS and PMOS), 5.2 V (isolated HV NMOS); characterization only, at `VGS` = `VBS` = 0 (A.f1, A.f2) |
+| SOA.2 | `VGS` at temperatures in SUP.3 outside SOA.1's stated condition | ≤ 1.65 V | ≤ 3.30 V | D, G1: temperature extrapolation |
+| SOA.3 | `VGD`, `VGB` | ≤ 1.65 V | ≤ 3.30 V | D, G1: same oxide as `VGS` |
+| SOA.4 | `VDS`, device off at zero bias (abs(`VGS`) and abs(`VBS`) ≤ 10 mV) | ≤ 1.65 V | ≤ 3.30 V | D, G2: minimum breakdown 2.0 V (LV NMOS), 2.2 V (LV PMOS), 5.3 V (HV NMOS and PMOS), 5.2 V (isolated HV NMOS); characterization only, at `VGS` = `VBS` = 0 (A.f1, A.f2) |
 | SOA.5 | `VDS`, every other bias (conducting, hot carrier, or off with gate or body bias) | ≤ 1.65 V | ≤ 3.30 V working limit | **G:** no published limit |
 | SOA.6 | `VSB`, `VDB` reverse | ≤ 1.65 V | ≤ 3.30 V | **G:** junction breakdown ±12 V typical only (A.f3) |
 | SOA.7 | `VSB`, `VDB` forward | ≤ 0.30 V | ≤ 0.30 V | **G:** no injection-current limit |
 | SOA.8 | Isolated-device n-well to p-well and to substrate | ≤ 3.30 V reverse, ≤ 0.30 V forward | same | **G:** no published limit |
+
+**Model warnings.** The v0.3.0 PSP103 cards set `VGS_MAX`, `VGD_MAX`,
+`VGB_MAX` and `VDS_MAX` to 3.0 V for HV and 1.6 V for LV. Both families
+use 1.6 V for `VDB_MAX` and `VSB_MAX`. The libraries default to `SWSOA=0`.
+Record the setting, flag sampled terminal peaks above these thresholds and
+retain any model warnings with their instance, pair and operating point.
+Grade SOA.1–SOA.8 independently on the terminal waveforms. For example, a
+3.15 V `|VGS|` on a 0.6 µm HV NMOS at 27 °C exceeds the model threshold
+and meets SOA.1. At 3.31 V it fails SOA.1 even if the model is silent.
+[HV card](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moshv_parm.lib#L189-L191) · [LV card](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib#L185-L187) · [PSP103 warning probe](https://github.com/2AMLogic/sg13g2-charge-pump/blob/47f4b74834d291d5afa2c8001988451e6e9ff6fe/spec/decision-records/DR-0002-stress-limits.md#model-warning-thresholds)
 
 **Checks.** Evaluate SOA.1–SOA.8 on every device at every time sample,
 including samples during startup initial conditions, and name the device and

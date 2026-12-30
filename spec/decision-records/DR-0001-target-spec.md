@@ -1,7 +1,7 @@
 # DR-0001: target specification
 
 **Status: RATIFIED (partial)** — applies to the rows marked in the spec's
-status table. The rows that depend on gaps G1–G5 (§5) remain proposed.
+status table. The rows that depend on gaps G1–G6 (§5) remain proposed.
 Ratification takes effect on merge after the EE and market reviewers both
 approve the PR's current head.
 
@@ -33,22 +33,38 @@ path at or below 2 nH and provide the SUP.7 board decoupling. A regulated
 version would need a separate decision record with a regulator, supply
 transient and area budget.
 
-The design has 150 mV for bounce and ringing at high line. A 0.3 A current
-change in 3 ns through even one 2 nH lead gives 0.2 V. The 2 nH bound is a
-design assumption for a short bond wire. A 1.0 nF load at 3.15 V takes
-3.15 nC per rising edge. A reservoir supplying that entire charge within a
+At the proposed high line the device-terminal budget is 3.30 − 3.15 = 0.15 V,
+or 4.5 % of the working ceiling. The 2 nH assumption represents a short package lead.
+For initial sizing, allow 40 mV each for the `OUT`, `VDDH` and `GND` leads
+and 30 mV for residual local ripple and ringing. The allocations add to
+150 mV even if all three lead drops add in the adverse direction. Include
+board-capacitor ripple and ESL at the external supply pins in SUP.2.
+
+At 2 nH, 40 mV allows 20 mA/ns in that lead (`V = L di/dt`). A 300 mA
+change in 3 ns produces 200 mV on one lead alone. Reaching 300 mA from zero
+within its 40 mV share takes at least 15 ns. As a sizing check, a triangular
+load current rising and falling at 20 mA/ns delivers 3.15 nC in 25.1 ns,
+peaks at 251 mA and crosses 10–90 % charge in 13.9 ns. That ideal edge fits
+the 18 ns target but misses the 10 ns stretch. The 300 mA goal is measured
+with zero lead inductance. Claim either stretch only with waveforms at its
+specified loads and inductances.
+
+A 1.0 nF load at 3.15 V takes 3.15 nC per rising edge. A reservoir supplying
+that entire charge within a
 150 mV droop budget would require 21 nF, or 350 fF/µm² if spread over the
 entire AREA.1 macro. A regulated option would have to account for how much
 charge the regulator can deliver during the edge and allocate the remaining
 droop and area.
 
-The output stage must control slew and provide enough damping with the rated
-1.0 nF and SUP.7 board decoupling. On-die series resistance is an option.
-Both slew control and series resistance affect peak drive and transition
-times, so size them against the DRV and TIM rows together and grade the
-terminal waveforms in spec §5. The ringing check covers the 1.0 nF reference
-point only. A lighter load reduces damping for a given driver resistance and
-lead inductance. Any local on-die decoupling counts toward AREA.1.
+Size gate slew and any on-die series resistance against the `OUT` allocation,
+DRV and TIM together. Local on-die decoupling can reduce supply and return
+lead slew. Budget its droop (`ΔQ_local / C_local`) and residual ringing
+within the remaining 30 mV. Measure the charge it supplies in the transient
+and count its area in AREA.1. Check actual terminal voltages with the SUP.7
+board decoupler in the spec §5 single-lead and combined-lead runs. The
+allocations are sizing estimates. The §1 excursion and §5 terminal limits
+grade the design at the 1.0 nF rated point. A lighter load reduces damping
+at the same driver resistance and lead inductance.
 
 ## 3. UVLO windows
 
@@ -97,20 +113,34 @@ lead inductance. Any local on-die decoupling counts toward AREA.1.
 - LV `VGS` below 125 °C: the 125 °C value is applied; oxide wear-out is
   normally worse hot.
 
+The SG13G2 charge pump uses the same process-spec PDF. Both projects have a published `VGS` limit
+only at the SOA.1 conditions. We keep the temperature extrapolation,
+other gate pairs, drain biases and junctions proposed. The working numbers
+differ for LV `VDS`. The charge pump screens it at 1.5 V from the model
+header. This driver uses 1.65 V from the rail-class argument above.
+Neither derivation establishes a drain operating lifetime. The PSP103 warning
+thresholds have no stated reliability basis. Spec §5 records those flags
+alongside the independently graded terminal voltages. [Charge-pump DR-0002](https://github.com/2AMLogic/sg13g2-charge-pump/blob/47f4b74834d291d5afa2c8001988451e6e9ff6fe/spec/decision-records/DR-0002-stress-limits.md)
+
 ## 5. Evidence needed for ratification
 
 | Gap | Rows | What is missing | Working position and evidence needed |
 |---|---|---|---|
-| G1 | SOA.2 and SOA.3 (HV), SUP.2, SUP.3, UVL.1–UVL.7, §1 transient ceiling, §2 verification grid | published HV gate-oxide maximum covers 27 °C | Use 3.30 V as a working limit. High-line DC bias is 4.5 % below it. Qualify the terminal limits across temperature and bias with foundry reliability data or a documented derivation from applicable data. Then set the supply and temperature windows, UVLO bands, transient ceiling and grid from those limits. |
-| G2 | SOA.5 | no operating `VDS` limit for conducting or other nonzero gate/body bias | Use the rail-class limit. The 3.3 V characterization bias (A.b2) needs supporting lifetime data for the relevant device biases. |
+| G1 | SOA.2–SOA.3, SUP.2–SUP.3, UVL.1–UVL.7, §1 transient ceiling, §2 verification grid | gate-to-source limits at one temperature per family | Qualify the LV and HV terminal limits across temperature and bias with applicable reliability data or a documented derivation. Set the supply and temperature windows, UVLO bands, transient ceiling and grid from those limits. |
+| G2 | SOA.4–SOA.5 | operating `VDS` limits at zero bias and under other gate/body biases | Use the rail-class screens. Qualify them with lifetime data for the relevant drain, gate and body biases. Breakdown data and the 3.3 V characterization bias (A.b2) have different test conditions. |
 | G3 | EM.1–EM.2 | 105 °C current-density data and no published peak or pulsed rule | Use 0.5 on RMS and hold peak to the DC value. Black's equation gives 0.58 from 105 to 125 °C with assumed `n` = 2 and `Ea` = 0.7 eV. Qualify the factors with applicable hot DC and pulsed-current reliability data. |
-| G4 | UVL.9–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | UVLO hold and response budget, rationale for the peak-current floors, and achievable output-stage overlap | Use the working values in the spec. Support the application budgets with circuit estimates and verify them with DC hold, rail-sequence and switching waveforms over the specified grids, including mismatch where specified. |
-| G5 | SOA.6–SOA.8 | reverse operating limits for each junction over temperature, including isolation wells, and admissible forward injection current | Use the rail-class reverse and 0.30 V forward limits. Cite applicable ratings and check injection for the junction areas, biases and temperatures used. |
+| G4 | UVL.8–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | UVLO hold and response budget, rationale for the peak-current floors, and achievable output-stage overlap | Support the budgets with circuit estimates and verify them with DC hold, rail-absent, sequencing and switching waveforms on the qualified G1 grid, including mismatch where specified. Use the G1 threshold bands and release-completion test to grade rising ramps. |
+| G5 | SOA.6–SOA.8, LT.1 | junction ratings, admissible forward injection and guard-ring effectiveness in the chosen layout | Cite the applicable reverse and injection ratings over temperature. Compare worst injected current and duration with the allowed values for the actual junction areas. Justify the ring widths and contact density for that injection. Verify them, tie spacing and rail connections on the GDS per spec §4. |
+| G6 | TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | performance on the qualified G1 envelope and area of a layout that meets the current and latch-up rules | Grade both input swings for timing and output swing on the qualified grid (currently P75), and both static input states for current at 27 °C across all MOS corners and supply points specified for IQ. Measure the bounding box of a DRC-clean, LVS-matched layout including the sized output stage (G4), metal and cuts (G3), rings (G5) and local decoupling. |
 
 Keep these rows proposed until a later decision record cites the supporting
 limits or circuit evidence and completes the applicable reviews. If the
 qualified HV ceiling changes, re-derive the G1 operating limits and rebuild
-the verification grid from them.
+the verification grid from them. Before ratifying G6, re-evaluate the timing
+and current bounds and repeat their tests on the revised grid. If
+drive sizing, current-density rules, guard rings or decoupling change, update
+the physical implementation and remeasure AREA.1. A result on the old grid
+or for the old layout cannot close the corresponding G6 row.
 
 ## 6. Draft rows: kept, changed, added
 
@@ -122,7 +152,7 @@ the verification grid from them.
 | `t_pd` ≤ 20 ns, `t_r`/`t_f` ≤ 18 ns across PVT | kept |
 | UVLO held low, ≥ 120 mV hysteresis | kept; bands, ramps, delays and hold test added |
 | `I_Q` ≤ 60 µA / ≤ 10 µA at `IN` = 0, 27 °C | kept; **extended** to `IN` high, since a PWM driver rests in either state. Hot and cold values recorded only: the draft set no bound and there is no data to choose one |
-| guard rings, DRC/LVS, EM | split into LT.1 and EM.1/EM.2. `klt` has no latch-up check known to this record, so LT.1 is a layout review |
+| guard rings, DRC/LVS, EM | split into LT.1 (layout and injection evidence, G5) and EM.1/EM.2 (G3) |
 | area ≤ 0.060 / 0.035 mm² | kept; the box's contents are defined. On-die decoupling counts against it |
 | (none) | added DT.1, ST.1, ST.2, TIM.4, `f_sw` ≤ 1 MHz, inductance and decoupling conditions |
 
@@ -133,6 +163,13 @@ a lower bound on the corresponding peak. The actual peaks depend on the
 waveform. The symmetric edge targets give no basis for different source and
 sink floors. G4 retains the draft peak floors until sizing and waveforms
 support the chosen values.
+
+The driver targets MOSFETs specified for low-voltage gate drive. As a
+higher-voltage comparison, TI lists 1.3 A source and 7.6 A sink peaks for
+the LM5114. At the same 1 nF load it gives typical 8 ns rise and 3.2 ns
+fall times at 10 V. Its supply range starts at 4 V. This driver's proposed
+150/200 mA floors apply at 27 °C and its 18 ns limits across P75, on a
+2.85–3.15 V rail. [LM5114 datasheet, §§1, 7.3 and 7.6](https://www.ti.com/lit/ds/symlink/lm5114.pdf)
 
 SUP.4, SUP.6, SUP.7 and the ramp rates are verification and application
 assumptions. The new UVLO delay and output-stage overlap bounds are working

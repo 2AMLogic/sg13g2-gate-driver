@@ -23,8 +23,8 @@ Design stage: spec
      Area (measured, post-layout): the as-built area of a DRC-clean,
      LVS-matched layout, as a number with units (e.g. 1.059 mm²), taken from
      this repo's own committed measurement. Never a target, a plan, or an
-     estimate — the ratified bound is the AREA row of the target-specification
-     table below. Until a layout exists, the literal "not yet measured".
+     estimate. The Macro area row below gives the target and its status.
+     Until a layout exists, the literal "not yet measured".
 
      Design stage: exactly one token, from this ladder, in order —
      spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
@@ -58,8 +58,9 @@ using IHP SG13G2, not just this repo.
 The [target specification](spec/target-spec.md) gives the full verification
 conditions and identifies the rows that take effect on merge.
 [DR-0001](spec/decision-records/DR-0001-target-spec.md) describes the evidence
-still needed for the proposed operating envelope, verification grid,
-device limits and circuit-dependent bounds.
+still needed for the proposed bounds, including their stretch values.
+The proposed driver rail needs an external supply regulated to 2.85–3.15 V
+at the pins under load. A direct 3.3 V supply exceeds that range.
 
 | Parameter | Target | Stretch |
 |---|---|---|
@@ -69,13 +70,14 @@ device limits and circuit-dependent bounds.
 | Board and package | ≤ 2 nH in each of `OUT`, `VDDH` and `GND`; ≥ 100 nF board decoupling with ESL ≤ 1 nH | — |
 | Junction temperature and switching frequency | Proposed −40 to 125 °C. Switching ≤ 1 MHz | — |
 | Peak source / sink current (1.0 nF, 27 °C) | Proposed ≥ 150 mA / ≥ 200 mA | ≥ 300 mA |
-| Propagation delay; 10–90 % edge times (1.0 nF, PVT) | ≤ 20 ns; ≤ 18 ns | ≤ 12 ns; ≤ 10 ns |
+| Propagation delay and 10–90 % edge times (1.0 nF, PVT) | Proposed ≤ 20 ns delay, ≤ 18 ns rise and fall | ≤ 12 ns delay, ≤ 10 ns rise and fall |
 | Dead-time and shoot-through per edge | Proposed 0.5–5 ns, ≤ 0.15 nC and ≤ 50 mA | ≤ 0.05 nC |
 | UVLO trip points | Proposed rising/falling bands of 2.40–2.70 V / 2.20–2.55 V on `VDDH` and 0.85–1.00 V / 0.70–0.88 V on `VDDL`. Proposed hysteresis ≥ 120 mV | — |
-| UVLO output clamp | `OUT` ≤ 0.20 V while either rail is undervoltage (spec UVL.8) | — |
-| Static current (27 °C, either input state) | ≤ 60 µA on `VDDH`, ≤ 10 µA on `VDDL` | ≤ 30 µA on `VDDH` |
-| Latch-up, stress, electromigration | double guard rings on HV output devices; terminal and current-density limits of spec §5–§6 | — |
-| Macro area | ≤ 0.060 mm² | ≤ 0.035 mm² |
+| UVLO output clamp | Proposed `OUT` ≤ 0.20 V while either rail is undervoltage, after the assertion interval on a falling crossing (UVL.8, UVL.10) | — |
+| Static current (27 °C, either input state) | Proposed ≤ 60 µA on `VDDH`, ≤ 10 µA on `VDDL` | ≤ 30 µA on `VDDH` |
+| Latch-up and electromigration | Proposed double guard rings, well ties within 20 µm and an injection-current check (LT.1). Proposed peak and RMS current-density limits (EM.1–EM.2) | — |
+| Device stress | Published gate-source limits at the temperatures and gate lengths in SOA.1. Other terminal and temperature limits are proposed | — |
+| Macro area | Proposed ≤ 0.060 mm² | ≤ 0.035 mm² |
 
 An EE reviewer and a market reviewer follow centrally pinned instructions and
 must both approve the PR's current head before it can merge. The reviewers must
