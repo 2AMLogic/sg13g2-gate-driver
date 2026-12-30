@@ -1,0 +1,214 @@
+"""Instantaneous terminal-pair stress check for SG13G2 MOS devices.
+
+BLOCK LAYER on the generic core. A ``tb.json`` with an ``soa`` block has every
+MOS device of its netlist fragment monitored on all six terminal pairs over
+every transient sample:
+
+    "soa": {"bounds": {"sg13_hv_nmos": {"vgs": {"max_v": 3.3, "basis": "..."}}}}
+
+:func:`plan` reads the devices out of the fragment, :func:`export_lines` makes
+ngspice write their node voltages, and :func:`score` checks the samples. A pair
+with no configured bound is reported ``UNCHECKED`` with its peak. Anything that
+would leave an enabled check without trustworthy data is an error, never a
+pass: a device the parser cannot see (``.subckt``, raw semiconductor cards), a
+bound naming a model the deck does not use, or a missing, malformed,
+non-finite or truncated waveform.
+
+Peaks are taken over the solver's own timesteps; an excursion between two of
+them is not seen. This table of bounds ratifies nothing (issue #1 does).
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from .testbench import _logical_lines, directive_kind
+
+MODELS = ("sg13_hv_nmos", "sg13_hv_pmos", "sg13_lv_nmos", "sg13_lv_pmos")
+
+#: pair -> indices into a device's (drain, gate, source, body) nets.
+PAIRS = {
+    "vgs": (1, 2), "vgd": (1, 0), "vgb": (1, 3),
+    "vds": (0, 2), "vbs": (3, 2), "vbd": (3, 0),
+}
+
+_GROUND = ("0", "gnd")
+_SUFFIXES = {"": 1.0, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6,
+             "n": 1e-9, "p": 1e-12, "f": 1e-15}
+_TIME = re.compile(r"((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(meg|[kmunpf])?s?")
+
+
+class SoaError(ValueError):
+    """A stress check that cannot be set up or trusted."""
+
+
+@dataclass(frozen=True)
+class Device:
+    name: str
+    model: str
+    nets: tuple[str, str, str, str]  # drain, gate, source, body
+
+
+@dataclass(frozen=True)
+class Plan:
+    devices: tuple[Device, ...]
+    bounds: dict  # model -> pair -> {"max_v": float, "basis": str}
+    stop_time_s: float
+
+    @property
+    def nodes(self) -> list[str]:
+        """Non-ground nets to save, in a stable order."""
+        return sorted({n for d in self.devices for n in d.nets if n not in _GROUND})
+
+
+def validate_config(config: object) -> dict:
+    """Check the shape of a manifest's ``soa`` block; return its bounds."""
+    if not isinstance(config, dict) or set(config) - {"bounds"} or "bounds" not in config:
+        raise SoaError("'soa' must be an object holding only 'bounds'")
+    bounds = config["bounds"]
+    if not isinstance(bounds, dict) or not bounds:
+        raise SoaError("'soa.bounds' must be a non-empty object")
+    for model, pairs in bounds.items():
+        if model not in MODELS:
+            raise SoaError(f"'soa.bounds': unknown model {model!r} (known: {', '.join(MODELS)})")
+        if not isinstance(pairs, dict) or not pairs:
+            raise SoaError(f"'soa.bounds.{model}' must be a non-empty object")
+        for pair, bound in pairs.items():
+            where = f"'soa.bounds.{model}.{pair}'"
+            if pair not in PAIRS:
+                raise SoaError(f"{where}: unknown terminal pair (known: {', '.join(PAIRS)})")
+            if not isinstance(bound, dict) or set(bound) != {"max_v", "basis"}:
+                raise SoaError(f"{where} must hold exactly 'max_v' and 'basis'")
+            volts = bound["max_v"]
+            if (isinstance(volts, bool) or not isinstance(volts, (int, float))
+                    or not math.isfinite(volts) or volts <= 0):
+                raise SoaError(f"{where}: max_v must be a positive finite number, got {volts!r}")
+            if not isinstance(bound["basis"], str) or not bound["basis"].strip():
+                raise SoaError(f"{where}: basis must be a non-blank string")
+    return bounds
+
+
+def devices_in(netlist_text: str) -> tuple[Device, ...]:
+    """Every MOS instance of a flat netlist fragment."""
+    devices: list[Device] = []
+    for _, card in _logical_lines(netlist_text):
+        tokens = re.sub(r"\s*=\s*", "=", card).lower().split()
+        if not tokens:
+            continue
+        first = tokens[0]
+        if first.startswith("."):
+            if directive_kind(first) == ".subckt":
+                raise SoaError("the stress check reads flat fragments only: .subckt "
+                               "would hide devices from it")
+        elif first[0] in "mnqdjz":
+            raise SoaError(f"the stress check cannot monitor the raw semiconductor card {first!r}")
+        elif first[0] == "x":
+            words = []
+            for token in tokens[1:]:
+                if "=" in token:
+                    break
+                words.append(token)
+            if len(words) != 5 or words[-1] not in MODELS:
+                raise SoaError(f"the stress check cannot monitor instance {first!r}: expected "
+                               f"four nets and one of {', '.join(MODELS)}")
+            nets = tuple("0" if n in _GROUND else n for n in words[:4])
+            devices.append(Device(first, words[-1], nets))
+    return tuple(devices)
+
+
+def stop_time(analyses) -> float:
+    """The planned stop time of the one ``tran`` command among ``analyses``."""
+    commands = [c.split() for a in analyses for c in re.split(r"[;\n]", a.lower())]
+    trans = [c for c in commands if c and c[0] == "tran"]
+    if len(trans) != 1:
+        raise SoaError(f"the stress check needs exactly one 'tran' analysis, found {len(trans)}")
+    values = [_TIME.fullmatch(word) for word in trans[0][1:] if word != "uic"]
+    if len(values) < 2 or not all(values):
+        raise SoaError(f"cannot read the times of {' '.join(trans[0])!r}")
+    seconds = [float(m[1]) * _SUFFIXES[m[2] or ""] for m in values]
+    if len(seconds) > 2 and seconds[2] != 0:
+        raise SoaError("the stress check needs the whole transient: tstart must be 0")
+    if seconds[1] <= 0:
+        raise SoaError("tran stop time must be positive")
+    return seconds[1]
+
+
+def plan(netlist_text: str, analyses, config: object) -> Plan:
+    bounds = validate_config(config)
+    devices = devices_in(netlist_text)
+    unused = sorted(set(bounds) - {d.model for d in devices})
+    if unused:
+        raise SoaError(f"'soa.bounds' enables checks for {', '.join(unused)} but the "
+                       "fragment has no such device")
+    return Plan(devices, bounds, stop_time(analyses))
+
+
+def export_lines(filename: str, plan_: Plan) -> list[str]:
+    """Control-block lines writing time and node voltages to ``filename`` (a
+    bare name in ngspice's cwd; ``wrdata`` cannot quote a path)."""
+    vectors = " ".join(["time", *(f"v({node})" for node in plan_.nodes)])
+    return ["  setplot tran1", f"  wrdata {filename} {vectors}"]
+
+
+def read_waveforms(path: Path, nodes: list[str]) -> tuple[list[float], dict[str, list[float]]]:
+    """Parse a ``wrdata`` file: a ``(scale, value)`` column pair per vector,
+    ``time`` first."""
+    try:
+        rows = [[float(t) for t in line.split()]
+                for line in path.read_text().splitlines() if line.strip()]
+    except (OSError, ValueError) as exc:
+        raise SoaError(f"waveform {path.name} missing or unreadable: {exc}") from exc
+    width = 2 * (len(nodes) + 1)
+    if not rows or any(len(row) != width for row in rows):
+        raise SoaError(f"waveform {path.name}: expected rows of {width} columns")
+    if not all(math.isfinite(v) for row in rows for v in row):
+        raise SoaError(f"waveform {path.name}: non-finite sample")
+    if any(len({row[1], *row[0::2]}) != 1 for row in rows):
+        raise SoaError(f"waveform {path.name}: scale columns disagree with time")
+    time = [row[0] for row in rows]
+    return time, {node: [row[2 * i + 3] for row in rows] for i, node in enumerate(nodes)}
+
+
+def score(plan_: Plan, path: Path) -> dict:
+    """The stress report of one point: verdict ``PASS``, ``FAIL`` (a sample
+    over a bound) or ``ERROR`` (no trustworthy data; ``reason`` says why).
+    ``PASS`` covers the enabled checks only."""
+    try:
+        time, voltages = read_waveforms(path, plan_.nodes)
+        slack = plan_.stop_time_s * 1e-6
+        if time[0] > slack or time[-1] < plan_.stop_time_s - slack:
+            raise SoaError(f"waveform covers {time[0]:g}..{time[-1]:g} s, "
+                           f"not 0..{plan_.stop_time_s:g} s")
+        if any(b <= a for a, b in zip(time, time[1:])):
+            raise SoaError("waveform time is not increasing")
+    except SoaError as exc:
+        return {"verdict": "ERROR", "reason": str(exc), "results": []}
+    zero = [0.0] * len(time)
+    results = []
+    for device in plan_.devices:
+        for pair, (a, b) in PAIRS.items():
+            va, vb = (voltages.get(device.nets[i], zero) for i in (a, b))
+            peak, at = max((abs(x - y), t) for x, y, t in zip(va, vb, time))
+            bound = plan_.bounds.get(device.model, {}).get(pair)
+            status = "UNCHECKED" if bound is None else "FAIL" if peak > bound["max_v"] else "PASS"
+            results.append({
+                "device": device.name, "model": device.model, "pair": pair,
+                "peak_v": peak, "t_peak_s": at, "status": status,
+                "max_v": bound and bound["max_v"], "basis": bound and bound["basis"],
+            })
+    verdict = "FAIL" if any(r["status"] == "FAIL" for r in results) else "PASS"
+    return {"verdict": verdict, "samples": len(time), "stop_time_s": plan_.stop_time_s,
+            "results": results}
+
+
+def failure_message(report: dict) -> str:
+    """Why a non-``PASS`` report fails its point."""
+    if report["verdict"] == "ERROR":
+        return f"SOA data invalid: {report['reason']}"
+    return "SOA violation: " + "; ".join(
+        f"{r['device']} ({r['model']}) |{r['pair']}| peak {r['peak_v']:.6g} V "
+        f"> {r['max_v']:g} V"
+        for r in report["results"] if r["status"] == "FAIL")

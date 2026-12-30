@@ -1,0 +1,13 @@
+{
+  "_comment": "IHP-Open-PDK v0.3.0; the revision is enforced by sim/toolchain.json. Paths are relative to the variant directory.",
+  "name": "sg13g2",
+  "default_variant": "ihp-sg13g2",
+  "model_libs": [
+    "libs.tech/ngspice/models/cornerMOShv.lib",
+    "libs.tech/ngspice/models/cornerMOSlv.lib"
+  ],
+  "osdi": [
+    "libs.tech/ngspice/osdi/psp103.osdi",
+    "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+  ]
+}

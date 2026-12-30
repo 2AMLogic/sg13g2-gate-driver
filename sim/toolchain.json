@@ -1,0 +1,6 @@
+{
+  "_comment": "Checked before any point is simulated. pdk_version: IHP-Open-PDK v0.3.0 (.fetched-version / SOURCES marker, or the git tag of an upstream checkout). ngspice_min_major: floor, the OSDI toolchain floor of the sibling SG13G2 repos.",
+  "pdk_version": "0.3.0",
+  "ngspice_min_major": 46,
+  "python_min": "3.10"
+}

@@ -225,6 +225,7 @@ MANIFEST_KEYS = (
     "checks",
     "options",
     "evidence",
+    "soa",
 )
 
 #: Parameter names the harness itself defines per PVT point. Manifest
@@ -459,6 +460,8 @@ class Testbench:
     checks: dict[str, dict] = field(default_factory=dict)
     options: tuple[str, ...] = ()
     evidence: evidence_mod.BaseExtensions = field(default_factory=evidence_mod.BaseExtensions)
+    #: Terminal-stress bounds (see soa.py); ``None`` disables the check.
+    soa: dict | None = None
     #: The exact bytes of ``tb.json`` / the netlist fragment that :func:`load`
     #: parsed and validated. Every hash, snapshot and frozen
     #: copy derives from these, never from a later read of the live files.
@@ -834,10 +837,17 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
         checks=checks,
         options=options,
         evidence=extensions,
+        soa=manifest.get("soa"),
         manifest_bytes=manifest_bytes,
         netlist_bytes=netlist_bytes,
     )
     validate_netlist(tb)
+    if "soa" in manifest:  # present but null is invalid, not "disabled"
+        from . import soa  # soa imports this module
+        try:
+            soa.plan(netlist_bytes.decode("utf-8"), analyses, tb.soa)
+        except soa.SoaError as exc:
+            raise ValueError(f"{manifest_path}: {exc}") from exc
     return tb
 
 

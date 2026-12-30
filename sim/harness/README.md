@@ -90,8 +90,8 @@ stderr and exits 1. A recorded run still writes its error record first.
 ## Configuration this core reads (block-authored, not shipped here)
 
 - `sim/pdk.json` — required. `{"name": ..., "default_variant": ...,
-  "model_lib": "path/relative/to/variant/dir", "design_include": "...",
-  "search_roots": [...]}`. See `pdk.py`'s module docstring for the full
+  "model_libs": ["path/relative/to/variant/dir"], "osdi": [...],
+  "design_include": "...", "search_roots": [...]}`. See `pdk.py`'s module docstring for the full
   shape. Discovered install dirs (env var, `PDK_ROOT`, `search_roots`) are
   anchored to an absolute, lexically normalized path (`os.path.abspath`; no
   symlink resolution) against the cwd at discovery time, so a relative root
@@ -176,6 +176,16 @@ stderr and exits 1. A recorded run still writes its error record first.
   measurement-only experiment declares `"evidence": {"record_kind":
   "characterization", "data_provenance": "..."}`; its successful report reads
   `CHARACTERIZED` (status `characterized`), never "all spec checks satisfied".
+
+## Terminal-stress check (`soa` block)
+
+A `tb.json` with `"soa": {"bounds": {model: {pair: {"max_v", "basis"}}}}`
+has every MOS device of its (flat) fragment monitored on `vgs`, `vgd`, `vgb`,
+`vds`, `vbs`, `vbd` at every transient timestep. A sample over a bound fails
+the point; so does a missing, malformed, non-finite or truncated waveform. A
+pair without a bound is reported `UNCHECKED` with its peak. It needs exactly
+one `tran` analysis starting at 0, and refuses `.subckt` and raw
+semiconductor cards rather than skip the devices they hide. See `soa.py`.
 
 ## Running it
 

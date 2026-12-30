@@ -1,0 +1,22 @@
+name: sim-tests
+
+# PDK-free: no PDK, OSDI binaries or ngspice. The simulated smoke evidence is
+# produced by hand (sim/README.md) and committed under sim/smoke/.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m unittest discover -s sim/tests -t sim -v
