@@ -6,25 +6,31 @@ reviewers both approve the PR's current head. See the
 
 | Rows | Status |
 |---|---|
-| SUP.1, SUP.4–SUP.7; the §1 port table and the paragraph on internal and 3.3 V rails; §2; §3 except UVL.1–UVL.7 and UVL.9; §4 except DT.1; SOA.1, SOA.4; the `sg13_lv` halves of SOA.2 and SOA.3 | **RATIFIED** |
-| SUP.2, SUP.3, UVL.1–UVL.7, the §1 transient ceiling and the `sg13_hv` halves of SOA.2 and SOA.3 (all gap G1); SOA.5 (G2); EM.1 and EM.2 (G3); DT.1 and UVL.9 (G4); SOA.6–SOA.8 (G5) | **proposed**, pending EE resolution. Designs still check against the working values, and §2 builds its grid from them |
+| SUP.1, SUP.4–SUP.7; the §1 input ratings and internal-rail requirements; UVL.8; TIM.1–TIM.4, IQ.1–IQ.2, LT.1, AREA.1; SOA.1, SOA.4; the `sg13_lv` halves of SOA.2 and SOA.3 | **RATIFIED** |
+| SUP.2, SUP.3, UVL.1–UVL.7, the §1 transient ceiling, the §2 verification grid and the `sg13_hv` halves of SOA.2 and SOA.3 (G1); SOA.5 (G2); EM.1–EM.2 (G3); UVL.9–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 (G4); SOA.6–SOA.8 (G5) | **proposed** |
 
-Every value is a design target or a future verification condition, not a
-measured result. Nothing has been designed or simulated. Reasons, trade-offs and
-open gaps are in
-[DR-0001](decision-records/DR-0001-target-spec.md).
+Test procedures and bench examples inherit the status of each bound they
+exercise. In §3 the release-completion rule and rising-threshold examples
+follow UVL.1 and UVL.4. The ratified UVL.8 clamp uses the proposed UVL.10
+settling interval after assertion. Use proposed values as working limits until
+the evidence described in [DR-0001 §5](decision-records/DR-0001-target-spec.md#5-evidence-needed-for-ratification)
+supports a decision record. These are design targets and verification
+conditions. Gate-driver simulations and measurements are pending.
 
 ## 1. Function, ports and rated conditions
 
-Single-channel, non-inverting low-side gate driver: a 1.2 V PWM input drives a
-3.0 V class CMOS output into a capacitive gate load, with UVLO on both rails.
+This single-channel, non-inverting low-side driver accepts 1.2 V PWM and drives
+a 3.0 V class CMOS output, with UVLO on both rails. The intended loads are
+power MOSFETs characterized for low-voltage gate drive, such as devices with
+`RDS(on)` specified at `VGS` = 1.8 V. Check the actual gate load and FET
+voltage limits in the application.
 
 | Port | Meaning |
 |---|---|
-| `VDDH` | 3.0 V driver supply, referenced to `GND` |
+| `VDDH` | driver supply, referenced to `GND` |
 | `VDDL` | 1.2 V logic supply |
-| `GND` | single ground and substrate |
-| `IN` | logic input; `VIL` ≤ 0.3 `VDDL`, `VIH` ≥ 0.7 `VDDL`. Absolute range 0 to 1.32 V **independent of `VDDL`**, including `VDDL` = 0 V (powered-off tolerant) |
+| `GND` | shared return for logic, output stage and substrate |
+| `IN` | 1.2 V logic input. Valid low is 0 to `VIL` = 0.3 `VDDL`, and valid high is `VIH` = 0.7 `VDDL` to 1.32 V. Absolute range 0 to 1.32 V **independent of `VDDL`**, including `VDDL` = 0 V |
 | `OUT` | gate-drive output |
 
 | ID | Rating | Min | Nom | Max |
@@ -33,13 +39,23 @@ Single-channel, non-inverting low-side gate driver: a 1.2 V PWM input drives a
 | SUP.2 | `VDDH` (3.0 V ± 5 %), at the pin, **including** DC error, ripple and load transients | 2.85 V | 3.00 V | 3.15 V |
 | SUP.3 | Junction temperature | −40 °C | 27 °C | 125 °C |
 | SUP.4 | Switching frequency | 0 | — | 1 MHz |
-| SUP.5 | Load `C_LOAD`, `OUT` to `GND` | — | 1.0 nF | 1.0 nF |
+| SUP.5 | Rated switching load `C_LOAD`, `OUT` to `GND` | 1.0 nF | 1.0 nF | 1.0 nF |
 | SUP.6 | Series inductance in each of `OUT`, `VDDH`, `GND` | 0 | — | 2 nH |
 | SUP.7 | Board decoupling on `VDDH` to `GND` | 100 nF, ESL ≤ 1 nH | — | — |
 
-No internally regulated or clamped rail is required. A 3.3 V rail is **outside
-the rating**. A design that adds an internal rail must first amend this spec
-with its range and ceiling.
+The switching and ringing ratings apply at the 1.0 nF reference load only.
+Lighter loads, an open output during switching, and heavier loads require
+separate characterization. The open-output test in §4 applies to static
+current. The integrator owns HBM and CDM protection and qualification at the
+pad ring.
+
+Measure the input levels and `VDDL` relative to the macro's `GND`. A
+board-referenced controller must allow enough margin for shared-return bounce
+to keep `IN` within its pin limits.
+
+The design uses the external `VDDH` rail within SUP.2, which excludes a 3.3 V
+supply. A design that adds an internal regulated or clamped rail must first
+amend this spec with its range and ceiling.
 
 **Transient ceiling.** At the device terminals, every sample must satisfy §5,
 including `|VGS|` ≤ 3.30 V on every `sg13_hv` device. That leaves 150 mV above
@@ -48,25 +64,30 @@ including `|VGS|` ≤ 3.30 V on every `sg13_hv` device. That leaves 150 mV above
 
 ## 2. Verification conditions
 
-**Grid P45:** process {`tt`, `ff`, `ss`, `fs`, `sf`} (the `mos_*` sections of
-both the LV and HV libraries) × temperature {−40, 27, 125} °C × supply point
-{LL: `VDDH` 2.85 V, `VDDL` 1.08 V; NOM: 3.00 V, 1.20 V; HH: 3.15 V, 1.32 V}.
+**Working grid P45 (G1):** process {`tt`, `ff`, `ss`, `fs`, `sf`} (the `mos_*`
+sections of both the LV and HV libraries) × temperature {−40, 27, 125} °C ×
+supply point {LL: `VDDH` 2.85 V, `VDDL` 1.08 V; NOM: 3.00 V, 1.20 V;
+HH: 3.15 V, 1.32 V}.
 **Cross points:** (2.85 V, 1.32 V) and (3.15 V, 1.08 V) at all five process
 corners and three temperatures (30 points). **P75** = P45 + cross points.
 Resistor and capacitor model corners, where the design uses such devices, are
-run at their min and max with `tt` MOS over the three temperatures and supply
-points.
+run at their min and max with `tt` MOS over the three temperatures and the three
+P45 supply points.
 
-**Mismatch Monte Carlo** (UVLO thresholds, dead-time, shoot-through): 200 runs
-per P45 point, recorded seed, with a mismatch-off run that reproduces nominal.
-Plan a batch sweep of 9 000 mismatch runs per test (45 points × 200 runs).
-No sample may violate a bound. If the models provide no mismatch for a device
-family in use, the record says so.
+**Mismatch Monte Carlo (MC):** rows marked MC use 200 runs at each P45 point
+in addition to the row's deterministic grid. Record the seeds and compare
+with a mismatch-off run at each point. Plan 9 000 mismatch runs per stimulus
+configuration (45 points × 200 runs), reusing the seeds where both input
+swings are required. Every sample must pass. Record the device families
+varied by the models and any families without mismatch coverage.
 
-**Switching stimulus:** `IN` 0 ↔ `VDDL`, 1 ns edges, 1 MHz, 50 % duty,
-`C_LOAD` = 1.0 nF with no series resistance, maximum time step 100 ps. Measure
-on the third cycle or later. Run with inductance 0 and with 2 nH (SUP.6), with
-the SUP.7 decoupling in the latter. `VDDH`(t) is the on-die rail.
+**Switching stimulus:** at every point run both full swing (`IN` 0 ↔ `VDDL`)
+and logic-limit swing (`IN` 0.3 `VDDL` ↔ 0.7 `VDDL`). Grade each run against
+the applicable rows, including timing and shoot-through. Both swings use 1 ns
+edges, 1 MHz, 50 % duty and the SUP.5 load with zero added series resistance.
+Use a maximum time step of 100 ps and measure on the third cycle or later.
+Run with inductance 0 and with 2 nH in all three SUP.6 paths, with 100 nF
+board decoupling and 1 nH ESL in the latter. `VDDH`(t) is the on-die rail.
 
 A missing or unevaluable measurement is a failure.
 
@@ -80,7 +101,7 @@ A missing or unevaluable measurement is a failure.
 | UVL.4 | `VDDL` rising release `V_LR` | 0.85 … 1.00 V | P45 and MC |
 | UVL.5 | `VDDL` falling assert `V_LF` | 0.70 … 0.88 V | P45 and MC |
 | UVL.6 | `VDDL` hysteresis `V_LR − V_LF` | 120 … 250 mV | each point and MC sample |
-| UVL.7 | Low-line release margin | `VDDH` = 2.85 V releases (≥ 150 mV above `V_HR` max); `VDDL` = 1.08 V releases (≥ 80 mV above `V_LR` max); `OUT` then follows `IN` | P75 and MC |
+| UVL.7 | Low-line release margin | `VDDH` = 2.85 V releases (≥ 150 mV above `V_HR` max); `VDDL` = 1.08 V releases (≥ 80 mV above `V_LR` max); `OUT` then follows both §2 input swings | P75 and MC |
 | UVL.8 | Output low under UVLO | `V(OUT)` ≤ 0.20 V at every sample while either rail is undervoltage, for any allowed `IN`; after a falling crossing, from the end of the UVL.10 window | ramps and sequences below |
 | UVL.9 | Active hold strength | with `VDDH` ≥ 1.8 V and either rail undervoltage, 5 mA forced into `OUT` gives `V(OUT)` ≤ 0.20 V | P45, DC |
 | UVL.10 | Assertion delay | ≤ 500 ns from the rail crossing the measured falling threshold to `V(OUT)` ≤ 0.20 V | P45 |
@@ -89,15 +110,15 @@ A missing or unevaluable measurement is a failure.
 **Definitions.** A rail is *undervoltage* from power-off until it first reaches
 its measured rising threshold, and again from the time it falls through its
 measured falling threshold until it next reaches the rising one. Threshold
-measurement: the swept rail ramps 0 → supply-point value → 0 at 1 V/ms, the
-other rail held at its supply-point value, `IN` tied to `VDDL`(t).
+measurement uses a 0 → supply-point value → 0 ramp at 1 V/ms, with the other
+rail held at its supply-point value. Run once with `IN` at `VDDL`(t) and once
+at 0.7 `VDDL`(t). Grade each trace separately.
 `V_HR`/`V_LR` is the swept rail at the **release event**: the first sample of
 the rising ramp with `V(OUT)` > 0.20 V. `V_HF`/`V_LF` is the swept rail at the
 **assertion event**: the first sample of the falling ramp with `V(OUT)` <
-0.5 `VDDH`(t). Later output transitions do not move it. From 500 ns after the
-assertion event, UVL.8 applies until a release event on a later rising ramp;
-no release can occur on the rest of the falling ramp. Below `VDDH` = 1.8 V, UVL.8 applies
-with `C_LOAD` as the only external load.
+0.5 `VDDH`(t). Later output transitions do not move it. From the end of the
+UVL.10 window, UVL.8 applies until a release event on a later rising ramp.
+Below `VDDH` = 1.8 V, UVL.8 applies with `C_LOAD` as the only external load.
 
 **Release completion** (part of UVL.1 and UVL.4, both rails). Within 10 µs of
 the release event `V(OUT)` must reach 0.5 `VDDH`(t), and it must then stay at or
@@ -117,8 +138,15 @@ ramp:
 | `VDDL` | releases to 3.00 V at `VDDL` = 0.98 V; falling: to 0 V at 0.850 V, back to 3.00 V at 0.820 V, to 0 V at 0.800 V | fail UVL.8: `V_LF` = 0.850 V, output high after the assertion window |
 | `VDDH` | releases to `VDDH`(t) at `VDDH` = 2.55 V; falling: to 0 V at 2.40 V, back to `VDDH`(t) at 2.37 V, to 0 V at 2.34 V | fail UVL.8: `V_HF` = 2.40 V, output high after the assertion window |
 
+**Tracking after release:** once both rails reach the supply point, check
+low and high output levels against TIM.4 while alternating `IN` at each of
+the two swings in §2. Grade UVL.7 and UVL.11 on both swings, at their specified
+grids. For UVL.11, observe both levels within 10 µs after the later rail
+reaches its supply-point value.
+
 **Assertion delay stimulus:** after release, step one rail at 1 V/µs from its
-supply-point value to 0.3 V below the measured falling threshold, `IN` high.
+supply-point value to 0.3 V below the measured falling threshold. Run with
+each high input level and use the falling threshold from its matching ramp.
 
 **Ramp and sequencing matrix** (P45; each rail 0 ↔ supply-point value at both
 1 V/ms and 1 V/µs; second rail starts 100 µs after the first reaches its final
@@ -126,7 +154,7 @@ value, or first reaches zero):
 
 | Phase | Orders | `IN` |
 |---|---|---|
-| Startup | `VDDH` first; `VDDL` first; together | low; tied to `VDDL`(t); toggling 0 ↔ `VDDL`(t) at 1 MHz (1 V/µs only) |
+| Startup | `VDDH` first; `VDDL` first; together | each low and high level defined in §2, tracking `VDDL`(t); toggle at each swing (1 V/µs ramps only) |
 | Shutdown | `VDDH` falls first; `VDDL` falls first; together | as above |
 | Rail absent | `VDDH` cycles with `VDDL` = 0 V; `VDDL` cycles with `VDDH` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz |
 
@@ -144,7 +172,7 @@ not left floating. UVL.8 and every §5 check apply; `VIL`/`VIH` do not.
 | TIM.1 | Propagation delay, rising and falling | ≤ 20 ns | ≤ 12 ns | P75 |
 | TIM.2 | Rise time 10–90 % | ≤ 18 ns | ≤ 10 ns | P75 |
 | TIM.3 | Fall time 90–10 % | ≤ 18 ns | ≤ 10 ns | P75 |
-| TIM.4 | Output swing | settles to ≥ `VDDH` − 50 mV and ≤ 50 mV within each half period | — | P75 |
+| TIM.4 | Output swing | settles to ≥ `VDDH` − 50 mV during each high half-cycle and ≤ 50 mV during each low half-cycle | — | P75 |
 | DT.1 | Break-before-make dead-time, each edge | 0.5 … 5 ns | — | P75 and MC |
 | ST.1 | Shoot-through charge per edge | ≤ 0.15 nC | ≤ 0.05 nC | P75 and MC |
 | ST.2 | Shoot-through peak current | ≤ 50 mA | — | P75 and MC |
@@ -160,8 +188,9 @@ not left floating. UVL.8 and every §5 check apply; `VIL`/`VIH` do not.
 - *Peak current:* maximum magnitude of the current in a 0 V source in series
   with `C_LOAD`, positive for source, negative for sink, inductance 0.
   Ringing runs report it but do not grade it.
-- *Propagation delay:* `IN` crossing 0.5 `VDDL` to `OUT` crossing 0.5 `VDDH`,
-  first crossing after the input edge.
+- *Propagation delay:* from `IN` crossing 0.5 `VDDL` (the midpoint of either
+  swing) to the first following `OUT` crossing of 0.5 `VDDH` in the same
+  direction, before the next input edge.
 - *Edge times:* first 10 % to first following 90 % of `VDDH` (rise), and 90 %
   to 10 % (fall).
 - *Dead-time:* between the two output devices' `|VGS|`, from the turning-off
@@ -181,6 +210,14 @@ not left floating. UVL.8 and every §5 check apply; `VIL`/`VIH` do not.
   24 ns after either input crossing must fail both rows (0.18 nC, 60 mA).
 - *Static current:* mean over the last 1 µs after at least 10 µs settling,
   `OUT` open, UVLO released. Values at −40 and 125 °C are recorded, not graded.
+
+**Logic-limit bench check:** use LL (`VDDL` = 1.08 V, `VDDH` = 2.85 V) and a
+synthetic `OUT` that ramps between 0 and 2.85 V from 5 to 15 ns after each
+full-swing input crossing, then holds. This passes TIM.1 (10 ns) and TIM.4.
+On the logic-limit run, keep `OUT` at 0 V through the 0.756 V input high in
+one trace and at 2.85 V through the 0.324 V input low in a second trace.
+Each trace must fail TIM.1 (missing output crossing) and TIM.4 (wrong settled
+level).
 
 ## 5. Device stress (SOA)
 
@@ -211,11 +248,13 @@ including samples during startup initial conditions, and name the device and
 pair of each worst value. Level shifters and output buffers are listed
 explicitly in the record. Run:
 
-1. **Supply extremes, switching:** P75, inductance 0 and 2 nH.
-2. **Ringing:** 2 nH in each of `OUT`, `VDDH`, `GND` individually and all
-   together, and 1 nH all together, with `C_LOAD` = 1.0 nF and zero added
-   resistance, at P75. `OUT` also obeys the §1 excursion bounds.
-3. **Sequencing:** the whole §3 matrix and both threshold ramps, at P45.
+1. **Switching and ringing:** run §2 at P75 with both input swings. In
+   addition to the §2 inductance setups, run with 2 nH separately in each of
+   `OUT`, `VDDH` and `GND` (0 nH in the other paths) and 1 nH in all three.
+   Use the same load and the §2 board decoupling in every inductive run.
+   Check the §1 output excursion bounds in every switching run.
+2. **Sequencing:** the whole §3 matrix and the threshold ramps for each rail
+   and each high input level, at P45.
 
 ## 6. Current density (electromigration)
 

@@ -5,7 +5,8 @@ designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
 flow — xschem + ngspice, with layout, DRC, and LVS through klayout-tools.
 
-It level-shifts a 1.2 V core PWM logic input to a high-current 3.0 V CMOS gate-drive output stage with under-voltage lockout (UVLO) and dead-time protection, charging and discharging 1.0 nF power-switch loads cleanly while clamping the output low whenever either rail is under-voltage.
+The design targets a 1.2 V PWM input and a high-current 3.0 V CMOS output at a
+1.0 nF reference load, with undervoltage lockout (UVLO) on both rails.
 
 ## Status
 
@@ -54,24 +55,24 @@ using IHP SG13G2, not just this repo.
 
 ## Target specification (partially ratified)
 
-The full rows, verification conditions and ratification status are in
-[`spec/target-spec.md`](spec/target-spec.md), with reasons and open gaps in
-[DR-0001](spec/decision-records/DR-0001-target-spec.md). The spec governs; this
-is a summary. Nothing here has been measured. Still proposed: the `sg13_hv`
-gate limit away from 27 °C and the rows resting on it (`VDDH` window, junction
-temperature, UVLO bands, transient ceiling), the conducting `VDS` limit, the
-electromigration factors, dead-time, the UVLO hold current and the junction
-limits. The ratification
-of the other rows takes effect when its PR merges.
+The [target specification](spec/target-spec.md) gives the full verification
+conditions and identifies the rows that take effect on merge.
+[DR-0001](spec/decision-records/DR-0001-target-spec.md) describes the evidence
+still needed for the proposed operating envelope, verification grid,
+device limits and circuit-dependent bounds.
 
 | Parameter | Target | Stretch |
 |---|---|---|
-| Supplies | `VDDL` 1.2 V ± 10 %; `VDDH` 3.0 V ± 5 % (2.85–3.15 V). Not rated for a 3.3 V rail | — |
-| Junction temperature, switching frequency | −40 to 125 °C; ≤ 1 MHz | — |
-| Peak source / sink current (1.0 nF, 27 °C) | ≥ 150 mA / ≥ 200 mA | ≥ 300 mA |
+| Supplies | `VDDL` 1.2 V ± 10 %. Proposed `VDDH` range 2.85–3.15 V, including ripple and transients | — |
+| Logic input | 1.2 V logic, 0–1.32 V absolute input range including power-off | — |
+| Output load | 1.0 nF reference load only for switching and ringing | — |
+| Board and package | ≤ 2 nH in each of `OUT`, `VDDH` and `GND`; ≥ 100 nF board decoupling with ESL ≤ 1 nH | — |
+| Junction temperature and switching frequency | Proposed −40 to 125 °C. Switching ≤ 1 MHz | — |
+| Peak source / sink current (1.0 nF, 27 °C) | Proposed ≥ 150 mA / ≥ 200 mA | ≥ 300 mA |
 | Propagation delay; 10–90 % edge times (1.0 nF, PVT) | ≤ 20 ns; ≤ 18 ns | ≤ 12 ns; ≤ 10 ns |
-| Dead-time; shoot-through per edge | 0.5–5 ns; ≤ 0.15 nC and ≤ 50 mA | ≤ 0.05 nC |
-| UVLO | `VDDH` rising 2.40–2.70 V, falling 2.20–2.55 V; `VDDL` rising 0.85–1.00 V, falling 0.70–0.88 V; hysteresis ≥ 120 mV; `OUT` ≤ 0.20 V under either | — |
+| Dead-time and shoot-through per edge | Proposed 0.5–5 ns, ≤ 0.15 nC and ≤ 50 mA | ≤ 0.05 nC |
+| UVLO trip points | Proposed rising/falling bands of 2.40–2.70 V / 2.20–2.55 V on `VDDH` and 0.85–1.00 V / 0.70–0.88 V on `VDDL`. Proposed hysteresis ≥ 120 mV | — |
+| UVLO output clamp | `OUT` ≤ 0.20 V while either rail is undervoltage (spec UVL.8) | — |
 | Static current (27 °C, either input state) | ≤ 60 µA on `VDDH`, ≤ 10 µA on `VDDL` | ≤ 30 µA on `VDDH` |
 | Latch-up, stress, electromigration | double guard rings on HV output devices; terminal and current-density limits of spec §5–§6 | — |
 | Macro area | ≤ 0.060 mm² | ≤ 0.035 mm² |
