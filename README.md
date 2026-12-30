@@ -75,10 +75,11 @@ of the other rows takes effect when its PR merges.
 | Latch-up, stress, electromigration | double guard rings on HV output devices; terminal and current-density limits of spec §5–§6 | — |
 | Macro area | ≤ 0.060 mm² | ≤ 0.035 mm² |
 
-A separate EE reviewer and a separate market reviewer, neither the author of the
-PR or of the design, record reviews against the PR's current head; the operator
-then ratifies and `2am/ratification` turns green. A new push restarts the
-reviews.
+An EE reviewer and a market reviewer follow centrally pinned instructions and
+must both approve the PR's current head before it can merge. The reviewers must
+be distinct, and neither may have authored the PR or the design. A new push
+restarts both reviews. The operator can veto within 24 hours after the merge.
+See the [ratification rules](CLAUDE.md).
 
 ## Repo layout
 

@@ -1,12 +1,12 @@
 # DR-0001: target specification
 
-**Status: RATIFIED (partial)** — the rows marked in the spec's status table;
-the rows that depend on gaps G1–G4 (§5) remain proposed. Takes effect only on
-merge after the EE and market reviews and operator ratification.
+**Status: RATIFIED (partial)** — applies to the rows marked in the spec's
+status table. The rows that depend on gaps G1–G4 (§5) remain proposed.
+Ratification takes effect on merge after the EE and market reviewers both
+approve the PR's current head.
 
-Issue: #1. Spec: [`../target-spec.md`](../target-spec.md). Classification: spec
-change, so it needs an EE review and a market review, then operator
-ratification (`CLAUDE.md`).
+This spec change for issue #1 follows the [ratification rules](../../CLAUDE.md).
+See the [target specification](../target-spec.md).
 
 Nothing here rests on simulation. Feasibility statements are hand estimates.
 

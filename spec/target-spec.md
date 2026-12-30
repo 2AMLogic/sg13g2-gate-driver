@@ -1,7 +1,8 @@
 # sg13g2-gate-driver — target specification
 
-**Status: RATIFIED (partial)** — takes effect only when this head is merged with
-the EE and market reviews and operator ratification (`CLAUDE.md`).
+**Status: RATIFIED (partial)** — takes effect on merge after the EE and market
+reviewers both approve the PR's current head. See the
+[ratification rules](../CLAUDE.md).
 
 | Rows | Status |
 |---|---|
