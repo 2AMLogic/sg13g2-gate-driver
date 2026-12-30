@@ -6,16 +6,18 @@ reviewers both approve the PR's current head. See the
 
 | Rows | Status on merge | Evidence gap |
 |---|---|---|
-| SUP.1, SUP.4–SUP.7, the §1 input ratings and internal-rail requirements, SOA.1 at its stated temperatures and gate lengths | **RATIFIED** | — |
+| SUP.1, SUP.4–SUP.7, the §1 internal-rail requirements, SOA.1 at its stated temperatures and gate lengths | **RATIFIED** | — |
 | SUP.2–SUP.3, UVL.1–UVL.7, SOA.2–SOA.3, the §1 transient ceiling and the §2 verification grid | **proposed** | G1 |
 | SOA.4–SOA.5 | **proposed** | G2 |
 | EM.1–EM.2 | **proposed** | G3 |
 | UVL.8–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | **proposed** | G4 |
 | SOA.6–SOA.8, LT.1 | **proposed** | G5 |
 | TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | **proposed** | G6 |
+| IN.1–IN.2 | **proposed** | G7 |
 
-The ratified supply, input, load and package conditions specify what the
-application provides. SOA.1 constrains the design at the published device
+The ratified supply, load and package conditions specify what the
+application provides. The `IN` acceptance and power-off tolerance ratings
+(IN.1–IN.2) remain proposed. SOA.1 constrains the design at the published device
 conditions. Use proposed bounds and their stretch values as design targets.
 Timing and quiescent current depend on the G1 supply points and verification
 grid. Area also depends on drive
@@ -42,8 +44,17 @@ voltage limits in the application.
 | `VDDH` | driver supply, referenced to `GND` |
 | `VDDL` | 1.2 V logic supply |
 | `GND` | shared return for logic, output stage and substrate |
-| `IN` | 1.2 V logic input. Valid low is 0 to `VIL` = 0.3 `VDDL`, and valid high is `VIH` = 0.7 `VDDL` to 1.32 V. Absolute range 0 to 1.32 V **independent of `VDDL`**, including `VDDL` = 0 V |
+| `IN` | 1.2 V logic input, rated by IN.1–IN.2 |
 | `OUT` | gate-drive output |
+
+| ID | Input rating (proposed, G7) | Requirement |
+|---|---|---|
+| IN.1 | Powered input levels | with `VDDL` within SUP.1, recognize 0 to `VIL` = 0.3 `VDDL` as low and `VIH` = 0.7 `VDDL` to 1.32 V as high, meeting §5. This includes 1.32 V at `VDDL` = 1.08 V |
+| IN.2 | Power-off tolerance | 0 to 1.32 V with `VDDL` = 0 V, meeting §5 and an allowable injection current that G7 has yet to set |
+
+These are design requirements and stimulus levels. No receiver circuit or
+current-path evidence supports them as ratings yet, so an application must not
+rely on over-rail or power-off tolerance.
 
 | ID | Rating | Min | Nom | Max |
 |---|---|---|---|---|
@@ -101,6 +112,12 @@ Use a maximum time step of 100 ps and measure on the third cycle or later.
 Run with inductance 0 and with 2 nH in all three SUP.6 paths, with 100 nF
 board decoupling and 1 nH ESL in the latter. Measure `VDDH`(t) and the
 output excursion at the macro relative to on-die `GND`.
+
+**Input rating checks (IN.1, G7):** the switching swings above peak at `VDDL`
+and 0.7 `VDDL`, so they do not exercise an input above its rail. Also run `IN`
+0 ↔ 1.32 V over P75, which includes 1.32 V at `VDDL` = 1.08 V. `OUT` must
+follow `IN` to the TIM.4 levels, and every §5 check applies. The receiver bench
+must pin its netlist and model revision.
 
 A missing or unevaluable measurement is a failure.
 
@@ -171,10 +188,13 @@ value, or first reaches zero):
 | Shutdown | `VDDH` falls first; `VDDL` falls first; together | as above |
 | Rail absent | `VDDH` cycles with `VDDL` = 0 V; `VDDL` cycles with `VDDH` = 0 V | low; driven 0 ↔ 1.32 V at 1 MHz |
 
-**Rail-absent conditions** are a rated powered-off test of `IN` (§1), so a
-failure is a product failure. `IN` is an ideal voltage source with no series
-resistance and 1 ns edges. The absent rail is held at 0 V by an ideal source,
-not left floating. UVL.8 and every §5 check apply; `VIL`/`VIH` do not.
+**Rail-absent conditions** test the proposed power-off tolerance (IN.2). `IN`
+is an ideal voltage source with no series resistance and 1 ns edges. The absent
+rail is held at 0 V by an ideal source, not left floating. UVL.8 and every §5
+check apply; `VIL`/`VIH` do not. With `VDDL` absent, also record the
+instantaneous current into `IN` and out of the macro into the `VDDL` source.
+An ideal source holds the rail at exactly 0 V while absorbing any clamp
+current, so passing voltage checks alone do not establish IN.2.
 
 ## 4. Drive, timing and static rows
 

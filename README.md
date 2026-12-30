@@ -65,7 +65,7 @@ at the pins under load. A direct 3.3 V supply exceeds that range.
 | Parameter | Target | Stretch |
 |---|---|---|
 | Supplies | `VDDL` 1.2 V ± 10 %. Proposed `VDDH` range 2.85–3.15 V, including ripple and transients | — |
-| Logic input | 1.2 V logic, 0–1.32 V absolute input range including power-off | — |
+| Logic input | 1.2 V logic. Proposed 0–1.32 V input range, including above `VDDL` and with power off (IN.1–IN.2) | — |
 | Output load | 1.0 nF reference load only for switching and ringing | — |
 | Board and package | ≤ 2 nH in each of `OUT`, `VDDH` and `GND`; ≥ 100 nF board decoupling with ESL ≤ 1 nH | — |
 | Junction temperature and switching frequency | Proposed −40 to 125 °C. Switching ≤ 1 MHz | — |

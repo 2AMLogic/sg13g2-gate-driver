@@ -1,7 +1,7 @@
 # DR-0001: target specification
 
 **Status: RATIFIED (partial)** — applies to the rows marked in the spec's
-status table. The rows that depend on gaps G1–G6 (§5) remain proposed.
+status table. The rows that depend on gaps G1–G7 (§5) remain proposed.
 Ratification takes effect on merge after the EE and market reviewers both
 approve the PR's current head.
 
@@ -132,6 +132,7 @@ alongside the independently graded terminal voltages. [Charge-pump DR-0002](http
 | G4 | UVL.8–UVL.11, DRV.1–DRV.2, DT.1, ST.1–ST.2 | UVLO hold and response budget, rationale for the peak-current floors, and achievable output-stage overlap | Support the budgets with circuit estimates and verify them with DC hold, rail-absent, sequencing and switching waveforms on the qualified G1 grid, including mismatch where specified. Use the G1 threshold bands and release-completion test to grade rising ramps. |
 | G5 | SOA.6–SOA.8, LT.1 | junction ratings, admissible forward injection and guard-ring effectiveness in the chosen layout | Cite the applicable reverse and injection ratings over temperature. Compare worst injected current and duration with the allowed values for the actual junction areas. Justify the ring widths and contact density for that injection. Verify them, tie spacing and rail connections on the GDS per spec §4. |
 | G6 | TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | performance on the qualified G1 envelope and area of a layout that meets the current and latch-up rules | Grade both input swings for timing and output swing on the qualified grid (currently P75), and both static input states for current at 27 °C across all MOS corners and supply points specified for IQ. Measure the bounding box of a DRC-clean, LVS-matched layout including the sized output stage (G4), metal and cuts (G3), rings (G5) and local decoupling. |
+| G7 | IN.1–IN.2 | a receiver circuit, evidence of logic recognition and terminal stress over the claimed input range, and the power-off current paths with an allowable injection current | Keep the levels as design requirements and stimulus. For IN.1, run the spec §2 input rating checks on a pinned receiver netlist across P75, including 1.32 V at `VDDL` = 1.08 V. For IN.2, identify every current path from `IN` in the macro and the pad ring, including input clamps to `VDDL`; state an allowable injection current and duration with its source; and grade the spec §3 rail-absent currents and §5 terminal voltages against them. |
 
 Keep these rows proposed until a later decision record cites the supporting
 limits or circuit evidence and completes the applicable reviews. If the
