@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from subprocess import CompletedProcess
@@ -266,6 +267,28 @@ class CompositionTests(unittest.TestCase):
                 seen.add((point.corner.name, point.temp_c, point.vdd))
         self.assertEqual(seen, set(itertools.product(corners, temps, supplies)))
         self.assertEqual(len(seen), 45)
+
+
+class RunGridTests(unittest.TestCase):
+    def test_results_keep_grid_order_when_points_finish_out_of_order(self):
+        points = build_grid(resolve_corners(["tt", "ff"]), [27.0], [3.3])
+        second_done = threading.Event()
+        finished = []
+
+        def run_point(tb, pdk, point, workdir, **kwargs):
+            if point is points[0]:
+                self.assertTrue(second_done.wait(timeout=10))
+            return point.corner.name
+
+        def on_result(result):
+            finished.append(result)
+            second_done.set()
+
+        with mock.patch.object(runner, "run_point", run_point):
+            results = runner.run_grid(
+                None, None, points, Path("work"), jobs=2, on_result=on_result)
+        self.assertEqual(results, ["tt", "ff"])
+        self.assertEqual(finished, ["ff", "tt"])
 
 
 if __name__ == "__main__":
