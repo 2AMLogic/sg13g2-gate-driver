@@ -503,16 +503,13 @@ def _tuple_coverage(tuples: set, expected: set) -> dict:
     ``absent_samples`` is the first COVERAGE_SAMPLE_LIMIT absent tuples in
     sorted order; ``absent`` is the exact total.
     """
-    absent = sorted(expected - tuples)
+    absent = expected - tuples
     return {
         "complete": not absent,
         "expected": len(expected),
         "observed": len(tuples & expected),
         "absent": len(absent),
-        "absent_samples": [
-            {"corner": c, "temp_c": t, "vdd": v}
-            for c, t, v in absent[:COVERAGE_SAMPLE_LIMIT]
-        ],
+        "absent_samples": _key_samples(absent),
     }
 
 
