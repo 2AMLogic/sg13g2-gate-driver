@@ -6,7 +6,7 @@ reviewers both approve the PR's current head. See the
 
 | Rows | Status on merge | Evidence gap |
 |---|---|---|
-| SUP.1, SUP.4–SUP.7, the §1 internal-rail requirements, SOA.1 at its stated polarities, temperatures and gate lengths | **RATIFIED** | — |
+| SUP.1, SUP.4, SUP.6–SUP.7, the §1 internal-rail requirements, SOA.1 at its stated polarities, temperatures and gate lengths | **RATIFIED** | — |
 | SUP.2–SUP.3, UVL.1–UVL.7, SOA.2–SOA.3, SOA.9, the §1 transient ceiling and the §2 verification grid | **proposed** | G1 |
 | SOA.4–SOA.5 | **proposed** | G2 |
 | EM.1–EM.2 | **proposed** | G3 |
@@ -14,8 +14,9 @@ reviewers both approve the PR's current head. See the
 | SOA.6–SOA.8, LT.1 | **proposed** | G5 |
 | TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | **proposed** | G6 |
 | IN.1–IN.2 | **proposed** | G7 |
+| SUP.5 load interval | **proposed** | G8 |
 
-The ratified supply, load and package conditions specify what the
+The ratified supply, frequency and package conditions specify what the
 application provides. The `IN` acceptance and power-off tolerance ratings
 (IN.1–IN.2) remain proposed. SOA.1 constrains the design at the published device
 conditions. Use proposed bounds and their stretch values as design targets.
@@ -50,7 +51,7 @@ voltage limits in the application.
 | ID | Input rating (proposed, G7) | Requirement |
 |---|---|---|
 | IN.1 | Powered input levels | with `VDDL` within SUP.1, recognize 0 to `VIL` = 0.3 `VDDL` as low and `VIH` = 0.7 `VDDL` to 1.32 V as high, meeting §5. This includes 1.32 V at `VDDL` = 1.08 V |
-| IN.2 | Power-off tolerance | 0 to 1.32 V with `VDDL` = 0 V, including a sustained high. Meet §5 and the pulsed and continuous injection limits to be qualified under G7 |
+| IN.2 | Power-off tolerance | 0 to 1.32 V with `VDDL` = 0 V, including a sustained high. Meet §5 and the pulsed and continuous injection limits to be qualified under G7, and the §3 backfeed limits |
 
 These are design requirements and stimulus levels. No receiver circuit or
 current-path evidence supports them as ratings yet, so an application must not
@@ -62,13 +63,14 @@ rely on over-rail or power-off tolerance.
 | SUP.2 | `VDDH` (3.0 V ± 5 %) across the external supply and return pins, **including** DC error, ripple and load transients | 2.85 V | 3.00 V | 3.15 V |
 | SUP.3 | Junction temperature | −40 °C | 27 °C | 125 °C |
 | SUP.4 | Switching frequency | 0 | — | 1 MHz |
-| SUP.5 | Rated switching load `C_LOAD`, `OUT` to `GND` | 1.0 nF | 1.0 nF | 1.0 nF |
+| SUP.5 | Rated switching load `C_LOAD`, `OUT` to `GND` (proposed, G8) | 0.8 nF | 1.0 nF (reference) | 1.5 nF |
 | SUP.6 | Series inductance in each of `OUT`, `VDDH`, `GND` | 0 | — | 2 nH |
 | SUP.7 | Board decoupling on `VDDH` to `GND` | 100 nF, ESL ≤ 1 nH | — | — |
 
-The switching and ringing ratings apply at the 1.0 nF reference load only.
-Lighter loads, an open output during switching, and heavier loads require
-separate characterization. The open-output test in §4 applies to static
+The proposed switching and ringing rating covers 0.8 to 1.5 nF. Timing, drive
+and static bounds are stated at the 1.0 nF reference load; §2 says what is
+graded at the interval ends. Loads outside the interval, including an open
+output during switching, require separate characterization. The open-output test in §4 applies to static
 current. The integrator owns HBM and CDM protection and qualification at the
 pad ring.
 
@@ -84,6 +86,21 @@ amend this spec with its range and ceiling.
 including `|VGS|` ≤ 3.30 V on every `sg13_hv` device. That leaves 150 mV above
 `VDDH` maximum for bounce and ringing. `OUT` must stay within
 −0.15 V … `VDDH`(t) + 0.15 V and never above 3.30 V.
+
+**Loaded pin extrema.** The limits an integrator may assume once the rows
+behind them are ratified. Each circuit record must publish the measured minimum
+and maximum of every pin beside these, over the SUP.5 interval and the
+named-FET bench of §2.
+
+| Pin, relative to `GND` | Minimum | Maximum | From | Measured |
+|---|---|---|---|---|
+| `OUT` | −0.15 V | `VDDH`(t) + 0.15 V, never above 3.30 V | §1 ceiling (G1) | not yet measured |
+| `IN` (applied by the application) | 0 V | 1.32 V | IN.1–IN.2 (G7) | not yet measured |
+| `VDDH` (applied) | 2.85 V | 3.15 V | SUP.2 (G1) | not yet measured |
+| `VDDL` (applied) | 1.08 V | 1.32 V | SUP.1 | not yet measured |
+
+The `VDDH` and `VDDL` rows describe powered operation; §3 covers ramps and
+absent rails.
 
 ## 2. Verification conditions
 
@@ -113,6 +130,27 @@ Run with inductance 0 and with 2 nH in all three SUP.6 paths, with 100 nF
 board decoupling and 1 nH ESL in the latter. Measure `VDDH`(t) and the
 output excursion at the macro relative to on-die `GND`.
 
+**Load interval (SUP.5, G8):** repeat the switching and ringing runs above,
+with the §5 single-lead and combined-lead setups, at `C_LOAD` = 0.8 nF and
+1.5 nF over P75. Grade TIM.4, DT.1, ST.1, ST.2, every §5 row and the §1 output
+excursion at both ends. Run the §3 assertion delay stimulus at 1.5 nF and grade
+UVL.8 and UVL.10. Record TIM.1–TIM.3 and peak currents at both ends; their
+bounds apply at 1.0 nF.
+
+**Named-FET bench (SUP.5, G8):** replace `C_LOAD` with the TI CSD13202Q2,
+a 12 V N-channel FET with `RDS(on)` specified at `VGS` = 2.5 V
+([datasheet SLPS313A](https://www.ti.com/lit/ds/symlink/csd13202q2.pdf),
+PDF SHA-256 `a697353ef6ef980c8d5b70aac79b070537bf14fdbd9145e81a8b6529355094db`).
+Source to `GND`; drain through a 1.2 Ω resistor to an ideal 6 V source, about
+5 A when on. Pin the manufacturer's model by hash. Run both input swings over
+P75 with the §5 inductance setups. Grade TIM.4 at the gate pin, every §5 row
+and the §1 output excursion. Record gate and drain waveforms through both
+edges, delays, edge times, peak gate currents and the ringing extrema. The
+datasheet gives `Qg` = 5.1 nC typical and 6.6 nC maximum at 4.5 V. The charge at
+3.0 V is read from no table: a hand estimate of 3.4 nC (about 1.1 nF
+equivalent, 1.5 nF at the maximum ratio) places the FET inside SUP.5. The
+record must report the charge the bench measures.
+
 **Input rating checks (IN.1, G7):** the switching swings above peak at `VDDL`
 and 0.7 `VDDL`, so they do not exercise an input above its rail. Also run `IN`
 0 ↔ 1.32 V over P75, which includes 1.32 V at `VDDL` = 1.08 V. `OUT` must
@@ -136,6 +174,15 @@ A missing or unevaluable measurement is a failure.
 | UVL.9 | Active hold strength | with `VDDH` ≥ 1.8 V and either rail undervoltage, 5 mA forced into `OUT` gives `V(OUT)` ≤ 0.20 V | P45, DC |
 | UVL.10 | Assertion delay | ≤ 500 ns from the rail crossing the measured falling threshold to `V(OUT)` ≤ 0.20 V | P45 |
 | UVL.11 | Release delay | `OUT` follows `IN` within 10 µs of both rails reaching their supply-point values | P45 |
+
+**Independent grading (UVL.8–UVL.11).** Report each case separately; a pass
+in one does not stand in for another. Apply UVL.8, UVL.10 and UVL.11 to each
+rail order in the matrix below, with each rail as the first and as the later
+one. Run the assertion delay stimulus on `VDDH` and on `VDDL` separately.
+UVL.9 forces its 5 mA in each of these states, with `IN` low and high where
+`VDDL` is present and low and 1.32 V where it is 0 V: `VDDL` = 0 V and 0.65 V
+with `VDDH` at 1.8 V and at each supply point; `VDDH` = 1.8 V and 2.15 V with
+`VDDL` at each supply point; `VDDH` = 1.8 V with `VDDL` = 0 V.
 
 **Definitions.** A rail is *undervoltage* from power-off until it first reaches
 its measured rising threshold, and again from the time it falls through its
@@ -203,6 +250,22 @@ even when the toggling run meets the pulsed limits. The ideal `VDDL` source
 can absorb clamp current while holding the rail at 0 V, so also grade the
 currents when all voltage checks pass.
 
+**Backfeed limits (IN.2, proposed, G7).** These apply over P45 at every
+rail-absent run above, including the ramps of the powered rail. Currents are
+magnitudes.
+
+| Current | Sustained (settled) | Pulse peak | Time above the sustained limit, per `IN` edge |
+|---|---|---|---|
+| into or out of `IN`, with `VDDL` = 0 V or `VDDH` = 0 V | ≤ 5 µA | ≤ 1 mA | ≤ 5 ns for an `IN` edge |
+| out of the macro into the absent `VDDL` source | ≤ 5 µA | ≤ 1 mA | ≤ 5 ns for an `IN` edge |
+| out of the macro into the absent `VDDH` source | ≤ 5 µA | ≤ 1 mA | ≤ 5 ns for an `IN` edge |
+
+No `IN` edge occurs during a held-level ramp, so the sustained limit applies
+throughout that ramp. These are design
+targets set here, not foundry ratings. The sourced injection limits that G7
+requires apply as well, and the tighter limit governs. A source driving `OUT`
+while `VDDH` is absent is not rated.
+
 ## 4. Drive, timing and static rows
 
 | ID | Parameter | Bound | Stretch | Over |
@@ -219,10 +282,13 @@ currents when all voltage checks pass.
 | IQ.1 | Static `VDDH` current, `IN` = 0 and `IN` = `VDDL` | ≤ 60 µA | ≤ 30 µA | 27 °C: five corners × LL/NOM/HH |
 | IQ.2 | Static `VDDL` current, both `IN` states | ≤ 10 µA | — | as IQ.1 |
 | LT.1 | Latch-up protection | continuous P+ and N-well guard rings around each HV output device, tied to `GND` and `VDDH` respectively. Maximum active-to-well-tie spacing 20 µm (LU.a, LU.b). Apply the layout and injection checks below | — | DRC-clean, LVS-matched GDS and G5 injection evidence |
-| AREA.1 | Macro bounding-box area, guard rings, power metal and on-die decoupling included; pads and sealring excluded | ≤ 0.060 mm² | ≤ 0.035 mm² | DRC-clean, LVS-matched layout |
+| AREA.1 | Macro bounding-box area, guard rings, power metal and on-die decoupling included; pads and sealring excluded. Publish the box width × height in µm and the pin edge positions | ≤ 0.060 mm² | ≤ 0.035 mm² | DRC-clean, LVS-matched layout |
 
 **How each is measured** (switching stimulus of §2):
 
+- *Ratification evidence:* DRV.1–DRV.2 and TIM.1–TIM.3 stay proposed until a
+  record shows, at `VDDH` = 3.00 V as well as over each row's stated grid,
+  both peak currents (source and sink), both propagation delays and both edges.
 - *Drive rows:* TIM.2 and TIM.3 are the binding drive requirements. DRV.1 and
   DRV.2 are floors, and meeting them alone does not meet the edge rows.
 - *Peak current:* maximum magnitude of the current in a 0 V source in series
@@ -350,9 +416,9 @@ Poly resistors: `rppd` 1.2 mA/µm, `rhigh` 0.6 mA/µm (§§2.8–2.9), under the
 same two factors.
 
 **Check.** Assumed life: 11 years continuous at 125 °C junction, switching at
-1 MHz, 50 % duty, 1.0 nF, 100 % of the time. `I_RMS` is taken over one full
+1 MHz, 50 % duty, the SUP.5 maximum load of 1.5 nF, 100 % of the time. `I_RMS` is taken over one full
 period and `I_peak` over the same period, from the P75 switching runs
-(inductance 0 and 2 nH), worst point. Each shared conductor carries the sum of
+(inductance 0 and 2 nH) at 0.8, 1.0 and 1.5 nF, worst point. Each shared conductor carries the sum of
 its branches. Current is assigned to drawn widths and cut counts from the
 layout with the split between parallel paths stated; no uniform sharing is
 assumed without extraction or a geometric argument. RMS bounds the average, so

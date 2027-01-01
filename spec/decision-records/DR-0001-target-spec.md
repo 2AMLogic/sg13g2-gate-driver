@@ -1,7 +1,7 @@
 # DR-0001: target specification
 
 **Status: RATIFIED (partial)** — applies to the rows marked in the spec's
-status table. The rows that depend on gaps G1–G7 (§5) remain proposed.
+status table. The rows that depend on gaps G1–G8 (§5) remain proposed.
 Ratification takes effect on merge after the EE and market reviewers both
 approve the PR's current head.
 
@@ -63,8 +63,9 @@ within the remaining 30 mV. Measure the charge it supplies in the transient
 and count its area in AREA.1. Check actual terminal voltages with the SUP.7
 board decoupler in the spec §5 single-lead and combined-lead runs. The
 allocations are sizing estimates. The §1 excursion and §5 terminal limits
-grade the design at the 1.0 nF rated point. A lighter load reduces damping
-at the same driver resistance and lead inductance.
+grade the design over the SUP.5 interval. A lighter load reduces damping
+at the same driver resistance and lead inductance, so the 0.8 nF end is the
+harder ringing case. The 1.5 nF end sets the current for EM.
 
 ## 3. UVLO windows
 
@@ -142,6 +143,13 @@ alongside the independently graded terminal voltages. [Charge-pump DR-0002](http
 | G5 | SOA.6–SOA.8, LT.1 | junction ratings, admissible forward injection and guard-ring effectiveness in the chosen layout | Cite the applicable reverse and injection ratings over temperature. Compare worst injected current and duration with the allowed values for the actual junction areas. Justify the ring widths and contact density for that injection. Verify them, tie spacing and rail connections on the GDS per spec §4. |
 | G6 | TIM.1–TIM.4, IQ.1–IQ.2, AREA.1 | performance on the qualified G1 envelope and area of a layout that meets the current and latch-up rules | Grade both input swings for timing and output swing on the qualified grid (currently P75), and both static input states for current at 27 °C across all MOS corners and supply points specified for IQ. Measure the bounding box of a DRC-clean, LVS-matched layout including the sized output stage (G4), metal and cuts (G3), rings (G5) and local decoupling. |
 | G7 | IN.1–IN.2 | a receiver circuit, evidence of logic recognition and terminal stress over the claimed input range, and the power-off current paths with allowable pulsed and continuous injection | Keep the levels as design requirements and stimulus. For IN.1, run the spec §2 input rating checks on a pinned receiver netlist across P75, including 1.32 V at `VDDL` = 1.08 V. For IN.2, identify every current path from `IN` through the macro and pad ring, including clamps to `VDDL`. Cite allowable pulsed currents and durations and allowable continuous currents. Grade the §3 transient currents and the settled `IN` and absent-rail currents with `IN` held at 1.32 V. Apply §5 to the terminal voltages in each run. |
+| G8 | SUP.5 | switching and ringing waveforms over the load interval and on a named low-voltage FET | 0.8–1.5 nF is a design target: it allows for load tolerance around the 1.0 nF reference and covers the hand-estimated CSD13202Q2 gate charge. Run the spec §2 load-interval and named-FET benches with a pinned vendor model, and report the measured gate charge. Whether the vendor model runs in ngspice is untested. |
+
+G4 and G6 also require both source and sink peaks, both delays and both edges
+at `VDDH` = 3.00 V. The IN.2 backfeed limits in spec §3 are targets under G7:
+5 µA sustained sits below the 7.5 µA `Ioff` maximum that the market review
+cites for the TI SN74AXC1T45; 1 mA and 5 ns bound the capacitive pulse of a 1 ns
+edge. None of the three is derived from a foundry injection rating.
 
 Keep these rows proposed until a later decision record cites the supporting
 limits or circuit evidence and completes the applicable reviews. If the
@@ -176,8 +184,8 @@ support the chosen values.
 
 The driver targets MOSFETs specified for low-voltage gate drive. As a
 higher-voltage comparison, TI lists 1.3 A source and 7.6 A sink peaks for
-the LM5114. At the same 1 nF load it gives typical 8 ns rise and 3.2 ns
-fall times at 10 V. Its supply range starts at 4 V. This driver's proposed
+the LM5114, specified with a 10 nF load. At 1 nF it gives typical 8 ns rise
+and 3.2 ns fall times at 10 V. Its supply range starts at 4 V. This driver's proposed
 150/200 mA floors apply at 27 °C and its 18 ns limits across P75, on a
 2.85–3.15 V rail. [LM5114 datasheet, §§1, 7.3 and 7.6](https://www.ti.com/lit/ds/symlink/lm5114.pdf)
 

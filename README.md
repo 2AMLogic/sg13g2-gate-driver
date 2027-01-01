@@ -6,7 +6,7 @@ designed by AI agents driving
 flow — xschem + ngspice, with layout, DRC, and LVS through klayout-tools.
 
 The design targets a 1.2 V PWM input and a high-current 3.0 V CMOS output at a
-1.0 nF reference load, with undervoltage lockout (UVLO) on both rails.
+1.0 nF reference load (proposed switching interval 0.8–1.5 nF), with undervoltage lockout (UVLO) on both rails.
 
 ## Status
 
@@ -66,7 +66,7 @@ at the pins under load. A direct 3.3 V supply exceeds that range.
 |---|---|---|
 | Supplies | `VDDL` 1.2 V ± 10 %. Proposed `VDDH` range 2.85–3.15 V, including ripple and transients | — |
 | Logic input | 1.2 V logic. Proposed 0–1.32 V input range, including above `VDDL` and with power off (IN.1–IN.2) | — |
-| Output load | 1.0 nF reference load only for switching and ringing | — |
+| Output load | Proposed 0.8–1.5 nF for switching and ringing, 1.0 nF reference, plus a CSD13202Q2 FET bench (SUP.5) | — |
 | Board and package | ≤ 2 nH in each of `OUT`, `VDDH` and `GND`; ≥ 100 nF board decoupling with ESL ≤ 1 nH | — |
 | Junction temperature and switching frequency | Proposed −40 to 125 °C. Switching ≤ 1 MHz | — |
 | Peak source / sink current (1.0 nF, 27 °C) | Proposed ≥ 150 mA / ≥ 200 mA | ≥ 300 mA |
