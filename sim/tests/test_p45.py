@@ -11,7 +11,7 @@ from unittest import mock
 
 from harness import batch, cli, fleet, pdk, report, runner, soa, tables, testbench, traces
 from tools import build_benches as benches
-from tools import current_convergence, fleet_points, ramp_convergence, summarize
+from tools import current_convergence, fleet_points, ramp_convergence, sequence_convergence, summarize
 
 SIM = Path(__file__).resolve().parents[1]
 
@@ -168,6 +168,18 @@ class TraceTests(unittest.TestCase):
                     for k in ("i_in_dc_on", "i_in_dc_off", rail + "_dc_on"):
                         self.assertGreaterEqual(values[k], 0)
                     self.assertLessEqual(values[f"signed_{rail[2]}_on_min"], values[f"signed_{rail[2]}_on_max"])
+
+    def test_sequence_comparison_matches_its_cases_and_rejects_stale_rows(self):
+        sc = sequence_convergence
+        self.assertEqual(sc.render(sc.CSV.read_text()), sc.REPORT.read_text())
+        with sc.CSV.open() as f:
+            rows = list(csv.DictReader(f))
+        with self.assertRaisesRegex(ValueError, "missing 1 cases"):
+            sc.validate(rows[:-1])
+        with self.assertRaisesRegex(fleet.FleetError, "scoring code or limits"):
+            sc.validate([dict(rows[0], scoring_sha256="0" * 64)])
+        with self.assertRaisesRegex(ValueError, "baseline mismatch"):
+            sc.validate([dict(rows[0], **{"SOA.5": "1"})])
 
     def test_current_comparison_rejects_missing_stale_and_disagreeing_cases(self):
         cc = current_convergence

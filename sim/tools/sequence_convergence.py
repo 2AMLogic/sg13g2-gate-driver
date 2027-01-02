@@ -160,17 +160,19 @@ def render(data):
     groups = validate(rows)
     compared = [g for g in groups.values() if len(g) > 1]
     agree = sum(len({frozenset(failed) for _, failed in g.values()}) == 1 for g in compared)
+    completed = sum(map(len, groups.values()))
+    stopped = ("" if completed == len(rows) else
+               " The others stopped with \"Timestep too small\" and contribute no reading.")
     lines = ["# Power-sequence, step and hold convergence", "",
-             f"Runs agree on every functional and stress grade at {agree} of the {len(compared)} points with "
-             f"at least two completed runs. {len(groups) - len(compared)} points have only the P45 run. "
-             f"Of {len(rows)} [solver cases](sequence-convergence.csv), {sum(map(len, groups.values()))} completed. "
-             "The others stopped with \"Timestep too small\" and contribute no reading.", "",
+             f"Runs agree on every functional and stress grade at {agree} of the {len(compared)} compared points. "
+             f"Of {len(rows)} [solver cases](sequence-convergence.csv), {completed} completed.{stopped}", "",
              "The P45 deck uses Gear. `trap` repeats it with trapezoidal integration. `gear-fine` halves the "
              "step ceiling and reltol, and lowers trtol from 1 to 0.3 at 1 V/ms and from 7 to 2 elsewhere. "
              "Peaks are the largest HV magnitudes in each stress row. SOA.1 (ratified) applies at 27 °C and "
              "SOA.2 elsewhere. Ranges cover the completed runs.", "",
              "| Bench | Point | Completed | `t_assert` (ns) | SOA.1 or SOA.2 (V) | SOA.5 (V) | SOA.7 (V) | Grades differ |",
              "|" + "---|" * 8]
+    detail = []
     for (bench, cid), group in groups.items():
         def span(name, scale=1, digits=5):
             found = [v[name] * scale for v, _ in group.values() if name in v]
@@ -181,6 +183,13 @@ def render(data):
         lines.append(f"| `{bench}` | `{cid}` | {', '.join(group)} | {span('t_assert', 1e9, 2)} | "
                      f"{gate}: {span(gate)} | {span('SOA.5')} | {span('SOA.7')} | "
                      f"{', '.join(sorted(differ)) or 'no'} |")
+        detail += [f"| `{bench}` | `{cid}` | {name} | "
+                   + " | ".join(f"{v[name]:.5f}" if name in v else "—" for v in
+                                (group.get(k, ({}, ()))[0] for k in ("gear", "gear-fine", "trap"))) + " |"
+                   for name in sorted(differ)]
+    if detail:
+        lines += ["", "## Grades that differ", "", "| Bench | Point | Row | gear (P45) | gear-fine | trap |",
+                  "|---|---|---|---|---|---|", *detail]
     return "\n".join(lines) + "\n"
 
 

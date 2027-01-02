@@ -1,5 +1,37 @@
 # Gate-driver run notes
 
+## Assertion clock corrected, 2027-01-02 UTC
+
+The sequence scorer treated a rail as undervoltage only 2 mV below its
+falling threshold. At 1 V/ms that started the UVL.10 clock and the UVL.8
+window 2 µs late, four times the 500 ns limit. An output 1.9 µs late would
+have read 0 ns and passed. The clock now starts at the exact stored threshold,
+interpolated between solver samples. A 0.1 mV guard remains on the rising
+threshold only. Stored thresholds are rounded to 0.1 mV, so a delay at
+1 V/ms carries up to 50 ns of error.
+
+New records supersede all 30 `pwr_*` grids, twelve of them at
+1 V/ms. The circuit and decks are unchanged. Stress results, UVL.7 and UVL.11
+readings equal the superseded ones exactly. When one rail falls alone at
+1 V/ms, OUT is low within 54.7 ns of the threshold at all 45 points
+(`pwr_lfirst_ms_hi7`, fs, −40 °C, 2.85 V). When both fall together the delay is
+21.4–61.2 µs, where the superseded records gave 18.4–58.6 µs. No grade changed.
+At 1 V/µs the largest delay moves from 431 to 436 ns.
+
+Only `traces.sequence` and its helper changed. The switching, ramp,
+absent-rail, step and hold records keep their grades. `SAME_SCORING` in
+`harness/fleet.py` names their earlier scoring hashes.
+
+The [sequence comparison](sequence-convergence.md) repeats 20 points of the
+sequence, step and hold benches with trapezoidal integration and with tighter
+Gear settings. All 40 extra runs completed. The functional
+grades agree everywhere and SOA.1 passes in every run, at most 3.2861 V. Stress
+grades differ at two points, where only the trapezoidal run fails: SOA.5 and
+SOA.7 in `pwr_lfirst_ms_hi` at ff, 125 °C, 3.15 V (3.399 and 0.338 V against
+3.218 and 0.097 V) and SOA.7 in `pwr_both_ms_hi` at fs, 125 °C, 3.15 V (0.362
+against 0.125 V). Both Gear runs agree within 0.4 mV there. The cause of the
+trapezoidal peaks is not established, so these two grades stay open.
+
 ## Redesign for SOA.1, latch release and sequencing, 2027-01-02 UTC
 
 The records of this pass supersede every earlier gate-driver grid. They use
@@ -42,13 +74,14 @@ Several first records of this pass are superseded for bench reasons:
   peak by 2.5 mV and changes no verdict, so the 1 V/µs benches keep the default.
 
 These trials are single-point diagnostics and have no records of their own.
+The recorded [sequence comparison](sequence-convergence.md) came later.
 
-**Both rails falling at 1 V/ms.** With IN high, OUT falls 18–59 µs after VDDL
+**Both rails falling at 1 V/ms.** With IN high, OUT falls 21–61 µs after VDDL
 passes the threshold of its matching ramp, so UVL.8 and UVL.10 miss at all 45
 points. That ramp holds VDDH constant. Here VDDH has already dropped by about
 0.4 V when VDDL trips, and the VDDL threshold moves with VDDH by 0.07–0.10 V/V
-over the three supplies of the ramp records. That slope alone predicts each
-measured delay to within 7 %. At 1 V/µs the same shift costs well under 0.1 µs.
+over the three supplies of the ramp records. That slope alone predicts
+delays 4–12 % shorter than measured. At 1 V/µs the same shift costs well under 0.1 µs.
 
 **Fleet runs.** The grids ran on the Spot batch fleet and import scored JSON
 through `--results`. Record wall times measure import. `chain` jobs repeat

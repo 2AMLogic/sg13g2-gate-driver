@@ -16,10 +16,10 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 
 | Bench | Measurement | Proposed row | Limit | Worst measured (point) | Verdict |
 |---|---|---|---|---|---|
-| `pwr_both_ms_hi` | `vout_uv` | UVL.8 | ≤ 0.2 V | 2.721 V (`ss_-40c_3.15v`) | FAIL at 45 / 45 |
-| `pwr_both_ms_hi` | `t_assert` | UVL.10 | ≤ 500 ns | 58572 ns (`fs_125c_3.15v`) | FAIL at 45 / 45 |
-| `pwr_both_ms_hi7` | `vout_uv` | UVL.8 | ≤ 0.2 V | 2.721 V (`ss_-40c_3.15v`) | FAIL at 45 / 45 |
-| `pwr_both_ms_hi7` | `t_assert` | UVL.10 | ≤ 500 ns | 58358 ns (`fs_125c_3.15v`) | FAIL at 45 / 45 |
+| `pwr_both_ms_hi` | `vout_uv` | UVL.8 | ≤ 0.2 V | 2.725 V (`ss_-40c_3.15v`) | FAIL at 45 / 45 |
+| `pwr_both_ms_hi` | `t_assert` | UVL.10 | ≤ 500 ns | 61222 ns (`fs_125c_3.15v`) | FAIL at 45 / 45 |
+| `pwr_both_ms_hi7` | `vout_uv` | UVL.8 | ≤ 0.2 V | 2.725 V (`ss_-40c_3.15v`) | FAIL at 45 / 45 |
+| `pwr_both_ms_hi7` | `t_assert` | UVL.10 | ≤ 500 ns | 61222 ns (`fs_125c_3.15v`) | FAIL at 45 / 45 |
 | `sw_full_l1` | `dt_f` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.49246 ns (`ff_-40c_3.15v`) | FAIL at 1 / 45 |
 | `sw_full_l2` | `out_min` | §1 excursion (G1) | ≥ -0.15 V | -0.15537 V (`fs_-40c_3.15v`) | FAIL at 1 / 45 |
 | `sw_lim_l1` | `dt_f` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.4924 ns (`ff_-40c_3.15v`) | FAIL at 1 / 45 |
@@ -192,9 +192,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_both_ms_hi` — Startup and shutdown at 1 V/ms, both rails together, IN = 1 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_ms_hi/records/20270102-111031-bbc8f56.md) · [Measurements](pwr_both_ms_hi/corners/20270102-111031-bbc8f56/points.json)
+[Record](pwr_both_ms_hi/records/20270102-114326-5f99ce5.md) · [Measurements](pwr_both_ms_hi/corners/20270102-114326-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_ms_hi/corners/20270102-111031-bbc8f56/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4707 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_ms_hi/corners/20270102-114326-5f99ce5/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4707 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -209,16 +209,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `vout_uv` | UVL.8 | ≤ 0.2 V | 2.721 V (`ss_-40c_3.15v`) | 0 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 58572 ns (`fs_125c_3.15v`) | 0 / 45 | 0 |
+| `vout_uv` | UVL.8 | ≤ 0.2 V | 2.725 V (`ss_-40c_3.15v`) | 0 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 61222 ns (`fs_125c_3.15v`) | 0 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_both_ms_hi7` — Startup and shutdown at 1 V/ms, both rails together, IN = 0.7 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_ms_hi7/records/20270102-111032-bbc8f56.md) · [Measurements](pwr_both_ms_hi7/corners/20270102-111032-bbc8f56/points.json)
+[Record](pwr_both_ms_hi7/records/20270102-114327-5f99ce5.md) · [Measurements](pwr_both_ms_hi7/corners/20270102-114327-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_ms_hi7/corners/20270102-111032-bbc8f56/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4708 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_ms_hi7/corners/20270102-114327-5f99ce5/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4708 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -233,16 +233,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `vout_uv` | UVL.8 | ≤ 0.2 V | 2.721 V (`ss_-40c_3.15v`) | 0 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 58358 ns (`fs_125c_3.15v`) | 0 / 45 | 0 |
+| `vout_uv` | UVL.8 | ≤ 0.2 V | 2.725 V (`ss_-40c_3.15v`) | 0 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 61222 ns (`fs_125c_3.15v`) | 0 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_both_ms_lo` — Startup and shutdown at 1 V/ms, both rails together, IN = 0 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_ms_lo/records/20270102-111033-bbc8f56.md) · [Measurements](pwr_both_ms_lo/corners/20270102-111033-bbc8f56/points.json)
+[Record](pwr_both_ms_lo/records/20270102-114327-5f99ce5.md) · [Measurements](pwr_both_ms_lo/corners/20270102-114327-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_ms_lo/corners/20270102-111033-bbc8f56/stress.csv) passes at 22/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 3372 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_ms_lo/corners/20270102-114327-5f99ce5/stress.csv) passes at 22/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 3372 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -264,9 +264,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_both_ms_lo3` — Startup and shutdown at 1 V/ms, both rails together, IN = 0.3 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_ms_lo3/records/20270102-111034-bbc8f56.md) · [Measurements](pwr_both_ms_lo3/corners/20270102-111034-bbc8f56/points.json)
+[Record](pwr_both_ms_lo3/records/20270102-114328-5f99ce5.md) · [Measurements](pwr_both_ms_lo3/corners/20270102-114328-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_ms_lo3/corners/20270102-111034-bbc8f56/stress.csv) passes at 22/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 3372 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_ms_lo3/corners/20270102-114328-5f99ce5/stress.csv) passes at 22/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 3372 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -288,9 +288,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_both_us_hi` — Startup and shutdown at 1 V/us, both rails together, IN = 1 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_us_hi/records/20270102-104029-01df47d.md) · [Measurements](pwr_both_us_hi/corners/20270102-104029-01df47d/points.json)
+[Record](pwr_both_us_hi/records/20270102-114339-5f99ce5.md) · [Measurements](pwr_both_us_hi/corners/20270102-114339-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_us_hi/corners/20270102-104029-01df47d/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5799 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_us_hi/corners/20270102-114339-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5799 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -306,15 +306,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.016552 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 158.82 ns (`ss_125c_3.15v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 164.54 ns (`ss_125c_3.15v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 69.45 ns (`ss_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_both_us_hi7` — Startup and shutdown at 1 V/us, both rails together, IN = 0.7 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_us_hi7/records/20270102-104031-01df47d.md) · [Measurements](pwr_both_us_hi7/corners/20270102-104031-01df47d/points.json)
+[Record](pwr_both_us_hi7/records/20270102-114340-5f99ce5.md) · [Measurements](pwr_both_us_hi7/corners/20270102-114340-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_us_hi7/corners/20270102-104031-01df47d/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5777 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_us_hi7/corners/20270102-114340-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5777 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -330,15 +330,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.016239 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 161.15 ns (`ss_125c_3.15v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 164.33 ns (`ss_125c_3.15v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 69.116 ns (`ss_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_both_us_lo` — Startup and shutdown at 1 V/us, both rails together, IN = 0 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_us_lo/records/20270102-104033-01df47d.md) · [Measurements](pwr_both_us_lo/corners/20270102-104033-01df47d/points.json)
+[Record](pwr_both_us_lo/records/20270102-114341-5f99ce5.md) · [Measurements](pwr_both_us_lo/corners/20270102-114341-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_us_lo/corners/20270102-104033-01df47d/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4561 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_us_lo/corners/20270102-114341-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4561 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -360,9 +360,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_both_us_lo3` — Startup and shutdown at 1 V/us, both rails together, IN = 0.3 VDDL(t), 1.0 nF load.
 
-[Record](pwr_both_us_lo3/records/20270102-104035-01df47d.md) · [Measurements](pwr_both_us_lo3/corners/20270102-104035-01df47d/points.json)
+[Record](pwr_both_us_lo3/records/20270102-114342-5f99ce5.md) · [Measurements](pwr_both_us_lo3/corners/20270102-114342-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_us_lo3/corners/20270102-104035-01df47d/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4558 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_us_lo3/corners/20270102-114342-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 4558 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -384,9 +384,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_both_us_tog` — Startup and shutdown at 1 V/us, both rails together, IN = 0 <-> 1 VDDL(t) at 1 MHz, 1.0 nF load.
 
-[Record](pwr_both_us_tog/records/20270102-105227-1307b53.md) · [Measurements](pwr_both_us_tog/corners/20270102-105227-1307b53/points.json)
+[Record](pwr_both_us_tog/records/20270102-114930-5f99ce5.md) · [Measurements](pwr_both_us_tog/corners/20270102-114930-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_us_tog/corners/20270102-105227-1307b53/stress.csv) passes at 14/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8221 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_us_tog/corners/20270102-114930-5f99ce5/stress.csv) passes at 14/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8221 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -402,16 +402,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0016471 V (`ss_-40c_3.15v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 147.95 ns (`ss_125c_3.00v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 153.72 ns (`ss_125c_3.00v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 1350.5 ns (`ff_27c_3.15v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4286e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 | `v_lo` | UVL.7 | ≤ 0.05 V | 9.026e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_both_us_tog37` — Startup and shutdown at 1 V/us, both rails together, IN = 0.3 <-> 0.7 VDDL(t) at 1 MHz, 1.0 nF load.
 
-[Record](pwr_both_us_tog37/records/20270102-105228-1307b53.md) · [Measurements](pwr_both_us_tog37/corners/20270102-105228-1307b53/points.json)
+[Record](pwr_both_us_tog37/records/20270102-114338-5f99ce5.md) · [Measurements](pwr_both_us_tog37/corners/20270102-114338-5f99ce5/points.json)
 
-[Terminal stress](pwr_both_us_tog37/corners/20270102-105228-1307b53/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8238 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_both_us_tog37/corners/20270102-114338-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8238 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -427,16 +427,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0016485 V (`ss_-40c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 144.28 ns (`sf_125c_3.00v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 154.26 ns (`ss_125c_3.00v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 1350.5 ns (`tt_125c_3.15v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4255e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 | `v_lo` | UVL.7 | ≤ 0.05 V | 9.0295e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_hfirst_ms_hi` — Startup and shutdown at 1 V/ms, VDDH rises and falls first, IN = 1 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_ms_hi/records/20270102-111035-bbc8f56.md) · [Measurements](pwr_hfirst_ms_hi/corners/20270102-111035-bbc8f56/points.json)
+[Record](pwr_hfirst_ms_hi/records/20270102-114248-5f99ce5.md) · [Measurements](pwr_hfirst_ms_hi/corners/20270102-114248-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_ms_hi/corners/20270102-111035-bbc8f56/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7930 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_ms_hi/corners/20270102-114248-5f99ce5/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7930 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -452,15 +452,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.015519 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 14.338 ns (`fs_27c_3.15v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_hfirst_ms_hi7` — Startup and shutdown at 1 V/ms, VDDH rises and falls first, IN = 0.7 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_ms_hi7/records/20270102-111036-bbc8f56.md) · [Measurements](pwr_hfirst_ms_hi7/corners/20270102-111036-bbc8f56/points.json)
+[Record](pwr_hfirst_ms_hi7/records/20270102-114250-5f99ce5.md) · [Measurements](pwr_hfirst_ms_hi7/corners/20270102-114250-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_ms_hi7/corners/20270102-111036-bbc8f56/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7934 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_ms_hi7/corners/20270102-114250-5f99ce5/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7934 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -476,15 +476,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.015519 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 14.422 ns (`fs_27c_3.15v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_hfirst_ms_lo` — Startup and shutdown at 1 V/ms, VDDH rises and falls first, IN = 0 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_ms_lo/records/20270102-111037-bbc8f56.md) · [Measurements](pwr_hfirst_ms_lo/corners/20270102-111037-bbc8f56/points.json)
+[Record](pwr_hfirst_ms_lo/records/20270102-114251-5f99ce5.md) · [Measurements](pwr_hfirst_ms_lo/corners/20270102-114251-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_ms_lo/corners/20270102-111037-bbc8f56/stress.csv) passes at 30/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5342 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_ms_lo/corners/20270102-114251-5f99ce5/stress.csv) passes at 30/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5342 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -506,9 +506,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_hfirst_ms_lo3` — Startup and shutdown at 1 V/ms, VDDH rises and falls first, IN = 0.3 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_ms_lo3/records/20270102-111038-bbc8f56.md) · [Measurements](pwr_hfirst_ms_lo3/corners/20270102-111038-bbc8f56/points.json)
+[Record](pwr_hfirst_ms_lo3/records/20270102-114252-5f99ce5.md) · [Measurements](pwr_hfirst_ms_lo3/corners/20270102-114252-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_ms_lo3/corners/20270102-111038-bbc8f56/stress.csv) passes at 30/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5347 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_ms_lo3/corners/20270102-114252-5f99ce5/stress.csv) passes at 30/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5347 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -530,9 +530,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_hfirst_us_hi` — Startup and shutdown at 1 V/us, VDDH rises and falls first, IN = 1 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_us_hi/records/20270102-104047-01df47d.md) · [Measurements](pwr_hfirst_us_hi/corners/20270102-104047-01df47d/points.json)
+[Record](pwr_hfirst_us_hi/records/20270102-114253-5f99ce5.md) · [Measurements](pwr_hfirst_us_hi/corners/20270102-114253-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_us_hi/corners/20270102-104047-01df47d/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8482 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_us_hi/corners/20270102-114253-5f99ce5/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8482 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -548,15 +548,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0016113 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 430.56 ns (`fs_125c_3.15v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 435.93 ns (`fs_125c_3.00v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_hfirst_us_hi7` — Startup and shutdown at 1 V/us, VDDH rises and falls first, IN = 0.7 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_us_hi7/records/20270102-104050-01df47d.md) · [Measurements](pwr_hfirst_us_hi7/corners/20270102-104050-01df47d/points.json)
+[Record](pwr_hfirst_us_hi7/records/20270102-114254-5f99ce5.md) · [Measurements](pwr_hfirst_us_hi7/corners/20270102-114254-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_us_hi7/corners/20270102-104050-01df47d/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8471 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_us_hi7/corners/20270102-114254-5f99ce5/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8471 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -572,15 +572,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0016113 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 430.94 ns (`fs_125c_3.15v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 436.08 ns (`fs_125c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_hfirst_us_lo` — Startup and shutdown at 1 V/us, VDDH rises and falls first, IN = 0 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_us_lo/records/20270102-104052-01df47d.md) · [Measurements](pwr_hfirst_us_lo/corners/20270102-104052-01df47d/points.json)
+[Record](pwr_hfirst_us_lo/records/20270102-114254-5f99ce5.md) · [Measurements](pwr_hfirst_us_lo/corners/20270102-114254-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_us_lo/corners/20270102-104052-01df47d/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5607 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_us_lo/corners/20270102-114254-5f99ce5/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5607 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -602,9 +602,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_hfirst_us_lo3` — Startup and shutdown at 1 V/us, VDDH rises and falls first, IN = 0.3 VDDL(t), 1.0 nF load.
 
-[Record](pwr_hfirst_us_lo3/records/20270102-104055-01df47d.md) · [Measurements](pwr_hfirst_us_lo3/corners/20270102-104055-01df47d/points.json)
+[Record](pwr_hfirst_us_lo3/records/20270102-114255-5f99ce5.md) · [Measurements](pwr_hfirst_us_lo3/corners/20270102-114255-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_us_lo3/corners/20270102-104055-01df47d/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5611 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_us_lo3/corners/20270102-114255-5f99ce5/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5611 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -626,9 +626,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_hfirst_us_tog` — Startup and shutdown at 1 V/us, VDDH rises and falls first, IN = 0 <-> 1 VDDL(t) at 1 MHz, 1.0 nF load.
 
-[Record](pwr_hfirst_us_tog/records/20270102-105229-1307b53.md) · [Measurements](pwr_hfirst_us_tog/corners/20270102-105229-1307b53/points.json)
+[Record](pwr_hfirst_us_tog/records/20270102-114541-5f99ce5.md) · [Measurements](pwr_hfirst_us_tog/corners/20270102-114541-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_us_tog/corners/20270102-105229-1307b53/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 9069 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_us_tog/corners/20270102-114541-5f99ce5/stress.csv) passes at 12/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 9069 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -644,16 +644,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0016111 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 403.37 ns (`fs_27c_3.00v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 408.67 ns (`fs_27c_3.00v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 1300.5 ns (`tt_-40c_3.00v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4286e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 | `v_lo` | UVL.7 | ≤ 0.05 V | 9.0281e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_hfirst_us_tog37` — Startup and shutdown at 1 V/us, VDDH rises and falls first, IN = 0.3 <-> 0.7 VDDL(t) at 1 MHz, 1.0 nF load.
 
-[Record](pwr_hfirst_us_tog37/records/20270102-105230-1307b53.md) · [Measurements](pwr_hfirst_us_tog37/corners/20270102-105230-1307b53/points.json)
+[Record](pwr_hfirst_us_tog37/records/20270102-114533-5f99ce5.md) · [Measurements](pwr_hfirst_us_tog37/corners/20270102-114533-5f99ce5/points.json)
 
-[Terminal stress](pwr_hfirst_us_tog37/corners/20270102-105230-1307b53/stress.csv) passes at 13/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 9052 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_hfirst_us_tog37/corners/20270102-114533-5f99ce5/stress.csv) passes at 13/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 9052 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -669,16 +669,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0016111 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 402.16 ns (`fs_27c_3.00v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 407.71 ns (`fs_27c_3.00v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 1300.5 ns (`ff_125c_3.00v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4256e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 | `v_lo` | UVL.7 | ≤ 0.05 V | 9.0295e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_lfirst_ms_hi` — Startup and shutdown at 1 V/ms, VDDL rises and falls first, IN = 1 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_ms_hi/records/20270102-111040-bbc8f56.md) · [Measurements](pwr_lfirst_ms_hi/corners/20270102-111040-bbc8f56/points.json)
+[Record](pwr_lfirst_ms_hi/records/20270102-114322-5f99ce5.md) · [Measurements](pwr_lfirst_ms_hi/corners/20270102-114322-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_ms_hi/corners/20270102-111040-bbc8f56/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7945 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_ms_hi/corners/20270102-114322-5f99ce5/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7945 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -694,15 +694,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.015696 V (`sf_125c_3.15v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 54.655 ns (`fs_-40c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_lfirst_ms_hi7` — Startup and shutdown at 1 V/ms, VDDL rises and falls first, IN = 0.7 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_ms_hi7/records/20270102-111041-bbc8f56.md) · [Measurements](pwr_lfirst_ms_hi7/corners/20270102-111041-bbc8f56/points.json)
+[Record](pwr_lfirst_ms_hi7/records/20270102-114323-5f99ce5.md) · [Measurements](pwr_lfirst_ms_hi7/corners/20270102-114323-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_ms_hi7/corners/20270102-111041-bbc8f56/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7962 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_ms_hi7/corners/20270102-114323-5f99ce5/stress.csv) passes at 39/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 7962 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -718,15 +718,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.015692 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 54.656 ns (`fs_-40c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 0 ns (`tt_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_lfirst_ms_lo` — Startup and shutdown at 1 V/ms, VDDL rises and falls first, IN = 0 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_ms_lo/records/20270102-111042-bbc8f56.md) · [Measurements](pwr_lfirst_ms_lo/corners/20270102-111042-bbc8f56/points.json)
+[Record](pwr_lfirst_ms_lo/records/20270102-114324-5f99ce5.md) · [Measurements](pwr_lfirst_ms_lo/corners/20270102-114324-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_ms_lo/corners/20270102-111042-bbc8f56/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5101 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_ms_lo/corners/20270102-114324-5f99ce5/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5101 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -748,9 +748,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_lfirst_ms_lo3` — Startup and shutdown at 1 V/ms, VDDL rises and falls first, IN = 0.3 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_ms_lo3/records/20270102-111043-bbc8f56.md) · [Measurements](pwr_lfirst_ms_lo3/corners/20270102-111043-bbc8f56/points.json)
+[Record](pwr_lfirst_ms_lo3/records/20270102-114325-5f99ce5.md) · [Measurements](pwr_lfirst_ms_lo3/corners/20270102-114325-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_ms_lo3/corners/20270102-111043-bbc8f56/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5101 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_ms_lo3/corners/20270102-114325-5f99ce5/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5101 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 45 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -772,9 +772,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_lfirst_us_hi` — Startup and shutdown at 1 V/us, VDDL rises and falls first, IN = 1 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_us_hi/records/20270102-104107-01df47d.md) · [Measurements](pwr_lfirst_us_hi/corners/20270102-104107-01df47d/points.json)
+[Record](pwr_lfirst_us_hi/records/20270102-114635-5f99ce5.md) · [Measurements](pwr_lfirst_us_hi/corners/20270102-114635-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_us_hi/corners/20270102-104107-01df47d/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8292 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_us_hi/corners/20270102-114635-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8292 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -790,15 +790,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.026211 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 94.341 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 97.283 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 69.443 ns (`ss_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_lfirst_us_hi7` — Startup and shutdown at 1 V/us, VDDL rises and falls first, IN = 0.7 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_us_hi7/records/20270102-104109-01df47d.md) · [Measurements](pwr_lfirst_us_hi7/corners/20270102-104109-01df47d/points.json)
+[Record](pwr_lfirst_us_hi7/records/20270102-114636-5f99ce5.md) · [Measurements](pwr_lfirst_us_hi7/corners/20270102-114636-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_us_hi7/corners/20270102-104109-01df47d/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8307 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_us_hi7/corners/20270102-114636-5f99ce5/stress.csv) passes at 15/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8307 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -814,15 +814,15 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.026168 V (`sf_125c_2.85v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 93.63 ns (`sf_125c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 97.3 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 69.101 ns (`ss_-40c_2.85v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4409e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_lfirst_us_lo` — Startup and shutdown at 1 V/us, VDDL rises and falls first, IN = 0 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_us_lo/records/20270102-104112-01df47d.md) · [Measurements](pwr_lfirst_us_lo/corners/20270102-104112-01df47d/points.json)
+[Record](pwr_lfirst_us_lo/records/20270102-114637-5f99ce5.md) · [Measurements](pwr_lfirst_us_lo/corners/20270102-114637-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_us_lo/corners/20270102-104112-01df47d/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5389 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_us_lo/corners/20270102-114637-5f99ce5/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5389 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -844,9 +844,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_lfirst_us_lo3` — Startup and shutdown at 1 V/us, VDDL rises and falls first, IN = 0.3 VDDL(t), 1.0 nF load.
 
-[Record](pwr_lfirst_us_lo3/records/20270102-104115-01df47d.md) · [Measurements](pwr_lfirst_us_lo3/corners/20270102-104115-01df47d/points.json)
+[Record](pwr_lfirst_us_lo3/records/20270102-114638-5f99ce5.md) · [Measurements](pwr_lfirst_us_lo3/corners/20270102-114638-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_us_lo3/corners/20270102-104115-01df47d/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5380 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_us_lo3/corners/20270102-114638-5f99ce5/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 5380 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -868,9 +868,9 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 
 ## `pwr_lfirst_us_tog` — Startup and shutdown at 1 V/us, VDDL rises and falls first, IN = 0 <-> 1 VDDL(t) at 1 MHz, 1.0 nF load.
 
-[Record](pwr_lfirst_us_tog/records/20270102-105231-1307b53.md) · [Measurements](pwr_lfirst_us_tog/corners/20270102-105231-1307b53/points.json)
+[Record](pwr_lfirst_us_tog/records/20270102-114534-5f99ce5.md) · [Measurements](pwr_lfirst_us_tog/corners/20270102-114534-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_us_tog/corners/20270102-105231-1307b53/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 9008 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_us_tog/corners/20270102-114534-5f99ce5/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 9008 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -886,16 +886,16 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.001599 V (`ss_-40c_3.15v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 89.791 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 96.552 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 1300.5 ns (`tt_-40c_3.00v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4286e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 | `v_lo` | UVL.7 | ≤ 0.05 V | 9.0281e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 
 ## `pwr_lfirst_us_tog37` — Startup and shutdown at 1 V/us, VDDL rises and falls first, IN = 0.3 <-> 0.7 VDDL(t) at 1 MHz, 1.0 nF load.
 
-[Record](pwr_lfirst_us_tog37/records/20270102-105232-1307b53.md) · [Measurements](pwr_lfirst_us_tog37/corners/20270102-105232-1307b53/points.json)
+[Record](pwr_lfirst_us_tog37/records/20270102-114536-5f99ce5.md) · [Measurements](pwr_lfirst_us_tog37/corners/20270102-114536-5f99ce5/points.json)
 
-[Terminal stress](pwr_lfirst_us_tog37/corners/20270102-105232-1307b53/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8932 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
+[Terminal stress](pwr_lfirst_us_tog37/corners/20270102-114536-5f99ce5/stress.csv) passes at 10/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Separately, 8932 peaks exceed the PSP103 warning thresholds and the simulator log holds warnings at 0 points.
 
 | Stress row | Status | Worst signed case | Limit | Points failing |
 |---|---|---|---|---|
@@ -911,7 +911,7 @@ Each VDDL ramp runs twice, with the latch forced to opposite states at the start
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `vout_uv` | UVL.8 | ≤ 0.2 V | 0.0015988 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
-| `t_assert` | UVL.10 | ≤ 500 ns | 92.577 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_assert` | UVL.10 | ≤ 500 ns | 96.605 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
 | `t_follow` | UVL.11 | ≤ 10000 ns | 1300.5 ns (`ff_125c_3.00v`) | 45 / 45 | 0 |
 | `v_hi_gap` | UVL.7 | ≥ -0.05 V | -1.4256e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
 | `v_lo` | UVL.7 | ≤ 0.05 V | 9.0295e-07 V (`ff_125c_3.15v`) | 45 / 45 | 0 |

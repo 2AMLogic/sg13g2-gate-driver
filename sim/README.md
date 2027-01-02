@@ -8,7 +8,8 @@ harness bring-up bench, not the gate driver and not PVT coverage.
 
 [Summary](p45-summary.md) · [Point table](p45-points.csv) ·
 [Switching and backfeed convergence](current-convergence.md) ·
-[Ramp convergence](ramp-convergence.md) · [Run notes and ringing diagnosis](run-notes.md)
+[Ramp convergence](ramp-convergence.md) ·
+[Sequence convergence](sequence-convergence.md) · [Run notes and ringing diagnosis](run-notes.md)
 
 The renderer embeds [the netlisted schematic](../design/gate_driver.spice)
 in each flat bench. The five `mos_*` corners apply to both MOS libraries.
@@ -86,10 +87,13 @@ The `step_*` and `pwr_*` benches need the measured thresholds of each point.
 `build_benches.py` reads them from the newest ramp records of the current
 netlist, rounded to 0.1 mV, and writes them as `point_params`. Until those
 records exist it renders the other benches only and `--check` fails. A rail
-counts as released from 2 mV below its rising threshold and as undervoltage
-from 2 mV below its falling one. This guard covers the small spread of the same
-threshold between runs. With both rails ramping, UVL.10 starts at the first
-falling threshold. `t_assert` is zero when OUT was already low. UVL.11
+counts as released from 0.1 mV below its rising threshold, which covers the
+rounding and the spread of the same threshold between runs. It counts as
+undervoltage from exactly its falling threshold, interpolated between solver
+samples, and the UVL.8 and UVL.10 window starts there. With both rails ramping
+it starts at the first falling threshold. The rounding moves `t_assert` by at
+most 50 ns at 1 V/ms and 0.05 ns at 1 V/µs. `t_assert` is zero when OUT was
+already low. UVL.11
 requires every later settled level to follow IN within 50 mV.
 The hold, step and sequence benches use the inductive solver settings because
 the ramp settings stop ngspice at corners with a rail at zero. The 1 V/ms
@@ -153,6 +157,9 @@ python3 sim/tools/ramp_convergence.py --check
 python3 sim/tools/fleet_points.py current sw_{full,lim}_{l0,l2} seq_vddl_absent_{toggle,hi} seq_vddh_absent_toggle --jobs 4
 python3 sim/tools/current_convergence.py --collect sim/_fleet/current
 python3 sim/tools/current_convergence.py --check
+python3 sim/tools/fleet_points.py sequence pwr_lfirst_us_tog hold_5ma --jobs 4   # every bench in its POINTS
+python3 sim/tools/sequence_convergence.py --collect sim/_fleet/sequence
+python3 sim/tools/sequence_convergence.py --check
 python3 sim/tools/fleet_points.py grid uvl_track --jobs 4
 python3 sim/tools/fleet_points.py chain step_vddl_hi pwr_both_us_hi --jobs 4   # ramps, then these
 cd sim
@@ -163,7 +170,9 @@ python3 -m harness.cli run uvl_track --results _fleet/uvl_track \
 Both local runs and `--results` imports write a `scoring` entry in each
 point of `points.json`. It carries the source commit, simulator version and
 hashes of the portable deck and scoring inputs. Both importers reject changed decks,
-measurements, stress limits or trace scoring code. The convergence checks
+measurements, stress limits or trace scoring code. `SAME_SCORING` in
+`harness/fleet.py` lists the earlier scoring hashes that remain valid because
+the later scorer change did not touch the code those benches use. The convergence checks
 reconstruct expected decks from the committed PDK metadata without
 opening model files. Both require complete case lists without duplicates.
 The ramp check requires every simulation to finish. The switching and

@@ -44,7 +44,8 @@ resistors, layout and extraction remain open.
 The [summary](sim/p45-summary.md) and [per-point table](sim/p45-points.csv)
 cover 62 benches at 45 points each and list every missed row.
 See [the switching and backfeed comparison](sim/current-convergence.md),
-[the ramp comparison](sim/ramp-convergence.md), [run notes](sim/run-notes.md)
+[the ramp comparison](sim/ramp-convergence.md),
+[the sequence comparison](sim/sequence-convergence.md), [run notes](sim/run-notes.md)
 and [reproduction commands](sim/README.md). Only SOA.1 is ratified.
 Every other limit below is proposed, and no limit changed.
 
@@ -52,10 +53,21 @@ Every other limit below is proposed, and no limit changed.
 
 - **SOA.1 passes at every applicable point of all 61 benches that screen
   stress** (every bench except `iq`), including
-  2 nH in all three leads, in each lead alone, and 1 nH in all three. The
-  largest gate voltage is 3.286 V against 3.30 V (`xlsp2`, ff, 27 °C, 3.15 V,
-  0 nH). Solver settings move that value by at most 0.3 mV. The previous
+  2 nH in all three leads, in each lead alone, and 1 nH in all three. SOA.1
+  covers HV gates at 27 °C only. The largest gate voltage there is 3.286 V
+  against 3.30 V (`xlsp2`, ff, 3.15 V, 0 nH). Solver settings move that value
+  by about 0.2 mV. The previous
   circuit violated this row at five points per swing with 2 nH leads.
+
+**Gate voltage at 125 °C: a regression**
+
+At ff, 125 °C, 3.15 V the gates of `xlsp2` and `xbbp1` now exceed 3.30 V. This
+breaks the proposed SOA.2 row, which covers the temperatures outside SOA.1.
+With full-swing input the peak is 3.3039 V at 0 nH (`sw_full_l0`), 3.3034 V
+with 2 nH in VDDH alone, 3.3032 V with 2 nH in OUT alone and 3.3007 V with
+1 nH in all leads. The toggling power sequences reach 3.3028 V. SOA.3, SOA.5
+and SOA.6 also fail at 0 nH at this point. The previous circuit passed every
+stress row at 0 nH at all 45 points, with a peak of 3.264 V.
 
 **Proposed rows that pass at all points**
 
@@ -65,7 +77,9 @@ Every other limit below is proposed, and no limit changed.
   at most 0.12 pC. Static current is at most 18.9 µA on VDDH.
 - Output hold (UVL.9): at most 26.8 mV with 5 mA forced in.
 - Assertion at 1 V/µs (UVL.10): at most 413 ns on a VDDH step, 99 ns on a
-  VDDL step and 431 ns in the power sequences.
+  VDDL step and 436 ns in the power sequences. When one rail falls alone at
+  1 V/ms, OUT is low within 55 ns of the threshold, with up to 50 ns of
+  threshold rounding error.
 - Tracking after release (UVL.7, UVL.11) in every rail order.
 - Rail-absent currents (IN.2) against the proposed design targets.
 
@@ -79,10 +93,10 @@ and assertion thresholds at all 45 points, and OUT follows the detector.
 | UVL.1, UVL.2 (VDDH thresholds) | 27/45 points each. Release spans 2.235–2.658 V and assertion 2.021–2.516 V |
 | UVL.4, UVL.5 (VDDL thresholds) | 41/45 and 42/45. Release spans 0.878–1.022 V and assertion 0.712–0.897 V |
 | UVL.6 (VDDL hysteresis) | 39/45, lowest 114.6 mV against 120 mV |
-| UVL.8, UVL.10, both rails falling together at 1 V/ms with IN high | 0/45. OUT falls 18–59 µs after the threshold read on the matching ramp |
+| UVL.8, UVL.10, both rails falling together at 1 V/ms with IN high | 0/45. OUT falls 21–61 µs after the threshold read on the matching ramp |
 | DT.1 with 1 nH in all leads | 44/45 per swing, 492 ps against 500 ps (ff, −40 °C, 3.15 V) |
 | Output undershoot with 2 nH in all leads | 44/45 per swing, −0.155 V against −0.15 V (fs, −40 °C, 3.15 V) |
-| SOA.2, 3, 5, 6, 7 | Listed by bench in the summary. The largest are 3.506 V VDS on `xng4n` (`pwr_lfirst_ms_lo`, sf, −40 °C, 3.15 V) and 0.463 V body forward bias on `xbbp4` (`pwr_hfirst_us_lo3`, ss, −40 °C, 3.15 V) |
+| SOA.2, 3, 5, 6, 7 | Listed by bench in the summary. SOA.2 reaches 3.304 V (above). The largest others are 3.506 V VDS on `xng4n` (`pwr_lfirst_ms_lo`, sf, −40 °C, 3.15 V) and 0.463 V body forward bias on `xbbp4` (`pwr_hfirst_us_lo3`, ss, −40 °C, 3.15 V) |
 
 The VDDH threshold spread is wider than its proposed band, so recentring
 alone cannot fix it. The shared-ramp UVL.10 miss follows from the VDDL
