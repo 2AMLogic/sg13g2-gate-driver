@@ -6,15 +6,17 @@ import dataclasses
 
 # Include the previous extrema, both sides of the OUT threshold and the
 # earlier timeout. Only the 0 nH benches grade ST.1 and ST.2.
-_DIRECT = ("ff_-40c_3.15v", "sf_-40c_3.15v", "ff_125c_3.15v", "ss_-40c_3.15v")
+_DIRECT = ("ff_-40c_3.15v", "sf_-40c_3.15v", "ff_125c_3.15v", "ss_-40c_3.15v",
+           "ss_125c_2.85v")
 _RING = ("fs_125c_3.15v", "ff_-40c_3.15v", "ss_-40c_3.15v", "ff_125c_3.15v",
-         "fs_-40c_3.15v", "fs_27c_3.15v", "ff_-40c_3.00v")
+         "fs_-40c_3.15v", "fs_27c_3.15v", "ff_-40c_3.00v", "ss_125c_3.15v", "sf_27c_3.15v")
 POINTS = {
     "sw_full_l2": _RING, "sw_lim_l2": _RING,
     "sw_full_l0": _DIRECT, "sw_lim_l0": _DIRECT,
     "seq_vddh_absent_toggle": ("fs_27c_2.85v", "ff_-40c_3.15v", "ff_125c_3.15v"),
     "seq_vddl_absent_hi": ("ff_125c_2.85v", "sf_-40c_2.85v", "ss_27c_3.15v"),
-    "seq_vddl_absent_toggle": ("ff_125c_2.85v", "ff_-40c_3.15v", "ss_125c_2.85v"),
+    "seq_vddl_absent_toggle": ("ff_125c_2.85v", "ff_-40c_3.15v", "ss_125c_2.85v",
+                               "ff_125c_3.15v", "ss_125c_3.00v"),
 }
 
 
