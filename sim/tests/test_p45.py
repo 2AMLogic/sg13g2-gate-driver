@@ -181,7 +181,7 @@ class TraceTests(unittest.TestCase):
             cc.validate([dict(rows[0], deck_sha256="bogus")])
         with self.assertRaisesRegex(ValueError, "baseline"):
             cc.validate([dict(rows[0], out_max="1")])
-        case = next(r for r in rows if r["bench"] == "sw_full_l2" and r["point"] == "fs_125c_3.15v"
+        case = next(r for r in rows if r["bench"] == "sw_full_l2" and r["point"] == "ff_-40c_3.15v"
                     and r["setting"] != "gear-100p" and r["status"] == "ok")
         for status in ("step failure", "terminated"):
             with self.assertRaisesRegex(ValueError, "aborted measurement"):

@@ -254,12 +254,14 @@ RAMP_MONITORS = ("a", "b", "pg", "ngf", "out", "u", "uvok", "uhqb", "ulq",
                  "ulok", "uhq", "inb", "in2", "ng", "pgb")
 
 
-def monitors(capacitance="10p") -> list[str]:
+def monitors(capacitance="10p", load=False, nodes=None) -> list[str]:
     """Copies of fast nodes on capacitors, so ngspice's truncation error control
     shortens its steps around their transitions. Unity-gain sources isolate
-    them completely from the DUT."""
-    return [card for node in RAMP_MONITORS for card in
-            (f"E{node} rep_{node} 0 {node} 0 1", f"C{node} rep_{node} 0 {capacitance}")]
+    them completely from the DUT. ``load`` draws 1 mA from each source, so its
+    branch current converges against a nonzero reference in quiet intervals."""
+    return [card for node in nodes or RAMP_MONITORS for card in
+            (f"E{node} rep_{node} 0 {node} 0 1", f"C{node} rep_{node} 0 {capacitance}",
+             *([f"I{node} rep_{node} 0 1m"] if load else []))]
 
 
 def latch_preset(state: str) -> list[str]:
@@ -378,8 +380,14 @@ def thresholds(ramps: dict[str, dict]) -> dict:
         points = json.loads((bundle / "points.json").read_text())
         if any(p["status"] != "ok" for p in points):
             return {}
-        found[key] = {p["corner_id"]: (p["measurements"]["v_hr"], p["measurements"]["v_hf"]) for p in points}
+        found[key] = {p["corner_id"]: threshold_pair(p["measurements"]) for p in points}
     return found
+
+
+def threshold_pair(measurements):
+    """Rounded to 0.1 mV: far inside harness.traces.THRESHOLD_GUARD_V, and the
+    same on every host that repeats the ramp."""
+    return round(measurements["v_hr"], 4), round(measurements["v_hf"], 4)
 
 
 SEQUENCE_CHECKS = {
@@ -393,6 +401,11 @@ SEQUENCE_LEVELS = {  # slug tag -> (swing, IN / VDDL low, high); equal = held
     "lo": ("full", 0, 0), "lo3": ("lim", 0.3, 0.3), "hi7": ("lim", 0.7, 0.7), "hi": ("full", 1, 1),
     "tog": ("full", 0, 1), "tog37": ("lim", 0.3, 0.7),
 }
+
+
+#: The ramp settings stop ngspice at an IN or rail corner with the other rail at 0 V.
+#: These are the inductive switching settings, with the same DC load on each replica.
+SEQUENCE_OPTIONS = ("method=gear", "reltol=1e-4", "chgtol=1e-14")
 
 
 def sequence(order: str, rate: str, level: str, measured: dict) -> dict:
@@ -431,14 +444,14 @@ def sequence(order: str, rate: str, level: str, measured: dict) -> dict:
         lines += [f"VTOG tog 0 pulse({low} {high} 0 1n 1n 499n 1u)", "BIN in 0 v=v(tog)*v(vddl)"]
     lines += ["VCL out cl 0", "CCL cl 0 1.0n",
               *(f"V{name.upper()} {name} 0 dc '{name}_val'" for name in ("vhr", "vhf", "vlr", "vlf")),
-              *monitors()]
+              *monitors(load=True, nodes=None if low == high else ("pg", "ngf", "out"))]
     checks = {k: v for k, v in SEQUENCE_CHECKS.items()
               if not (k == "v_hi_gap" and high < 0.5) and not (k == "v_lo" and low > 0.5)}
     values = {f"v{rail[-1]}{edge}_val": {cid: pair[i] for cid, pair in measured[rail, swing].items()}
               for rail in ("vddh", "vddl") for i, edge in enumerate("rf")}
     step = RAMP_MAX_STEP if rate == "ms" else "20n"
     return transient(slug, lines, desc, "sequence", f"tran 1n {stop:g}u 0 {step}", [*checks], checks,
-                     RAMP_OPTIONS, values)
+                     SEQUENCE_OPTIONS, values)
 
 
 def assertion(rail: str, swing: str, measured: dict) -> dict:
@@ -491,9 +504,10 @@ def hold() -> dict:
     return transient(slug, lines, desc, "hold", "tran 1n 124u 0 20n", names, checks, RAMP_OPTIONS)
 
 
-def benches() -> list[dict]:
+def benches(measured: dict | None = None) -> list[dict]:
     """Every bench; those that need measured thresholds only once the ramps of
-    the current netlist are recorded (run those first, then render again)."""
+    the current netlist are recorded (run those first, then render again).
+    ``measured`` supplies thresholds that are not recorded yet."""
     out = []
     for tag, low, high in (("full", "0", "vddl_val"), ("lim", "0.3*vddl_val", "0.7*vddl_val")):
         for ltag, leads in LEADS.items():
@@ -517,7 +531,7 @@ def benches() -> list[dict]:
             rail_absent("seq_vddl_absent_lo_ms", "VDDL", "lo", "ms"),
             rail_absent("seq_vddh_absent_lo_ms", "VDDH", "lo", "ms"),
             hold()]
-    measured = thresholds({b["slug"]: b for b in ramps})
+    measured = measured or thresholds({b["slug"]: b for b in ramps})
     if measured:
         out += [assertion(rail, swing, measured) for rail in ("vddh", "vddl") for swing in ("full", "lim")]
         out += [sequence(order, rate, level, measured) for order in ("hfirst", "lfirst", "both")
