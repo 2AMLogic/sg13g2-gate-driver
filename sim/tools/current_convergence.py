@@ -56,12 +56,12 @@ def variants(tb):
         if tb.name == "sw_full_l2":
             settings += (("trap", "75p"),)
     else:
-        settings = (("gear", "50p"), ("trap", "50p"))
+        settings = (("gear", "75p"), ("trap", "75p"))
     for method, step in settings:
         options = [f"method={method}", *tb.options[1:]]
-        if step == "75p":
+        if ringing and step == "75p":
             options[1] = "reltol=5e-5"
-        elif step in ("50p", "500p"):
+        elif step in ("75p", "500p"):
             options.append("trtol=3")
         if method == "trap" and not ringing:
             # Damp the alternating trapezoidal mode in quiet current windows.
@@ -210,7 +210,7 @@ def render(data):
              "Each range includes P45, both methods and at least one finer run.", "",
              "P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching "
              "and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the "
-             "0 nH runs at 50 ps with trtol 3. The 2 nH comparisons use chgtol 1e-14, "
+             "0 nH runs at 75 ps with trtol 3. The 2 nH comparisons use chgtol 1e-14, "
              "undamped trapezoidal integration at 100 ps and Gear at 75 ps with reltol 5e-5. "
              "Full swing also includes trapezoidal runs at 75 ps with reltol 5e-5. "
              "The absent-rail runs use both methods at 1 ns and 500 ps, with trtol 3 at 500 ps. "
