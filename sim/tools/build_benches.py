@@ -263,12 +263,13 @@ def monitors(capacitance="10p") -> list[str]:
 
 
 def latch_preset(state: str) -> list[str]:
-    """Force the level-shifter latch (a low, b high for ``high``) through 10 mS
-    for 1 us, then release it by 2 us, while VDDL is still below 2 mV."""
+    """Force the level-shifter latch (a low, b high for ``high``) from the operating
+    point on. The 10 mS decays with a 0.2 us time constant, to 0.1 nS at 3.7 us and
+    V(VDDL) = 3.7 mV. It has no corner in time, because ngspice restarts its step
+    control there and stops in the high state."""
     up, down = ("b", "a") if state == "high" else ("a", "b")
-    return ["VPRE pre 0 pwl(0 1 1u 1 2u 0)",
-            f"BPRU {up} 0 i='v(pre)*10m*(v({up})-v(vddh))'",
-            f"BPRD {down} 0 i='v(pre)*10m*v({down})'"]
+    return [f"BPRU {up} 0 i='10m*exp(-time/0.2u)*(v({up})-v(vddh))'",
+            f"BPRD {down} 0 i='10m*exp(-time/0.2u)*v({down})'"]
 
 
 def ramp(slug: str, rail: str, in_src: str, in_desc: str, shifter: str = "") -> dict:

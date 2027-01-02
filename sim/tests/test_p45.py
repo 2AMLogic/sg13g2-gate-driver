@@ -308,7 +308,7 @@ class TraceTests(unittest.TestCase):
             self.assertIn("method=gear", bench["tb"]["options"])
             self.assertIn("Euvok rep_uvok 0 uvok 0 1", bench["spice"])
             preset = [line for line in bench["spice"].splitlines()
-                      if line.startswith((".ic", "VPRE", "BPR"))]
+                      if line.startswith((".ic", "BPR"))]
             expected = ([] if slug.startswith("uvh") else
                         benches.latch_preset("high" if slug.endswith("_on") else "low"))
             self.assertEqual(preset, expected)

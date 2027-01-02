@@ -46,7 +46,7 @@ def variants(tb):
     starts = [("preset" if low else "zero", netlist, tuple(STEPS))]
     # The two preset benches become the same circuit without the preset sources.
     if low and not tb.name.endswith("_on"):
-        free = "\n".join(line for line in netlist.splitlines() if not line.startswith(("VPRE ", "BPRU ", "BPRD "))) + "\n"
+        free = "\n".join(line for line in netlist.splitlines() if not line.startswith(("BPRU ", "BPRD "))) + "\n"
         starts.append(("free", free, ("2u", "1u")))
     for start, text, steps in starts:
         for method in ("trap", "gear"):

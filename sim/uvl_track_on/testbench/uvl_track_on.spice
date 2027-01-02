@@ -77,9 +77,8 @@ ROP outp out 1.2 m=1
 RCD vddh vdc 15 m=1
 RNG ngu ngf 650 m=1
 RPG pgu pg 250 m=1
-VPRE pre 0 pwl(0 1 1u 1 2u 0)
-BPRU b 0 i='v(pre)*10m*(v(b)-v(vddh))'
-BPRD a 0 i='v(pre)*10m*v(a)'
+BPRU b 0 i='10m*exp(-time/0.2u)*(v(b)-v(vddh))'
+BPRD a 0 i='10m*exp(-time/0.2u)*v(a)'
 VH vddh 0 dc 'vdd_val'
 VL vddl 0 pwl(0 0 'vddl_val*1m' 'vddl_val' 1.5m 'vddl_val' '(1.5+vddl_val)*1m' 0 3.0m 0)
 VGND vss 0 dc 0
