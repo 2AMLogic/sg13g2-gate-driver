@@ -219,8 +219,10 @@ RAMP_CHECKS_L = {
 
 
 #: Ramp solver settings, chosen by sim/tools/ramp_convergence.py.
-RAMP_MAX_STEP = "25n"
-RAMP_OPTIONS = ("method=gear",)
+RAMP_MAX_STEP = "2u"
+RAMP_OPTIONS = ("method=gear", "trtol=0.1", "reltol=1e-4", "chgtol=1e-18")
+RAMP_MONITORS = ("a", "b", "pg", "ngf", "out", "u", "uvok", "ulh", "uhqb", "ulq",
+                 "ulqb", "uhq", "inb", "in2", "ng", "pgb")
 
 
 def ramp(slug: str, rail: str, in_src: str, in_desc: str, shifter: str = "") -> dict:
@@ -244,11 +246,16 @@ def ramp(slug: str, rail: str, in_src: str, in_desc: str, shifter: str = "") -> 
         "VL vddl 0 " + ("dc 'vddl_val'" if high else pulse),
         "VGND vss 0 dc 0", f"BIN in 0 {in_src}", "VCL out cl 0", "CCL cl 0 1.0n",
     ]
+    # Make fast internal transitions visible to ngspice's capacitor truncation
+    # error control. Unity-gain voltage sources isolate these probes completely
+    # from the DUT. The global step ceiling applies on quiet stretches only.
+    for node in RAMP_MONITORS:
+        lines.extend([f"E{node} rep_{node} 0 {node} 0 1", f"C{node} rep_{node} 0 10p"])
     checks = dict(RAMP_CHECKS_H if high else RAMP_CHECKS_L)
     # UVL.10 needs a separate 1 V/us step to the point-specific threshold
     # minus 0.3 V. Retain the slow-ramp delay without claiming that test.
     return transient(slug, lines, desc, rail.lower(), f"tran 0.25u {stop}m 0 {RAMP_MAX_STEP}",
-                     [*checks, "t_assert", "t_release", "t_falling", "v_det_r", "v_det_f", "v_ba_det"],
+                     [*checks, "t_assert", "t_release", "t_falling", "v_det_r", "v_det_f", "v_ba_det", "t_event_step"],
                      checks, RAMP_OPTIONS)
 
 

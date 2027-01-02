@@ -38,13 +38,12 @@ def variants(tb):
     words = tb.analyses[0].split()
     netlist = tb.captured_netlist().decode()
     free = "\n".join(l for l in netlist.splitlines() if not l.startswith(".ic ")) + "\n"
-    for start, text, steps in (("preset" if low else "zero", netlist, ("250n", "25n", "10n") if low
-                                else ("250n", "50n", "25n")),
-                               *([("free", free, ("250n", "25n"))] if low else [])):
+    for start, text, steps in (("preset" if low else "zero", netlist, ("4u", "2u", "1u")),
+                               *([("free", free, ("4u", "2u"))] if low else [])):
         for method in ("trap", "gear"):
             for step in steps:
                 yield f"{start}-{method}-{step}", dataclasses.replace(
-                    tb, netlist_bytes=text.encode(), options=(f"method={method}",),
+                    tb, netlist_bytes=text.encode(), options=(f"method={method}", f"trtol={float(step[:-1]) * 0.05:g}", *tb.options[2:]),
                     analyses=(" ".join([*words[:-1], step]),))
 
 

@@ -114,7 +114,9 @@ class TraceTests(unittest.TestCase):
             if not slug.startswith("uv"):
                 continue
             self.assertIn(f" 0 {benches.RAMP_MAX_STEP}", bench["tb"]["analyses"][0])
-            self.assertEqual(bench["tb"]["options"], ["method=gear"])
+            self.assertEqual(bench["tb"]["options"], list(benches.RAMP_OPTIONS))
+            self.assertIn("method=gear", bench["tb"]["options"])
+            self.assertIn("Euvok rep_uvok 0 uvok 0 1", bench["spice"])
             preset = [line for line in bench["spice"].splitlines() if line.startswith(".ic")]
             expected = ([] if slug.startswith("uvh") else
                         [".ic v(a)=0 v(b)='vdd_val'"] if slug.endswith("_on") else

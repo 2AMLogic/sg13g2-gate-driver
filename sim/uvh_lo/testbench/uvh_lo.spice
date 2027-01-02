@@ -82,3 +82,35 @@ VGND vss 0 dc 0
 BIN in 0 v=0.7*v(vddl)
 VCL out cl 0
 CCL cl 0 1.0n
+Ea rep_a 0 a 0 1
+Ca rep_a 0 10p
+Eb rep_b 0 b 0 1
+Cb rep_b 0 10p
+Epg rep_pg 0 pg 0 1
+Cpg rep_pg 0 10p
+Engf rep_ngf 0 ngf 0 1
+Cngf rep_ngf 0 10p
+Eout rep_out 0 out 0 1
+Cout rep_out 0 10p
+Eu rep_u 0 u 0 1
+Cu rep_u 0 10p
+Euvok rep_uvok 0 uvok 0 1
+Cuvok rep_uvok 0 10p
+Eulh rep_ulh 0 ulh 0 1
+Culh rep_ulh 0 10p
+Euhqb rep_uhqb 0 uhqb 0 1
+Cuhqb rep_uhqb 0 10p
+Eulq rep_ulq 0 ulq 0 1
+Culq rep_ulq 0 10p
+Eulqb rep_ulqb 0 ulqb 0 1
+Culqb rep_ulqb 0 10p
+Euhq rep_uhq 0 uhq 0 1
+Cuhq rep_uhq 0 10p
+Einb rep_inb 0 inb 0 1
+Cinb rep_inb 0 10p
+Ein2 rep_in2 0 in2 0 1
+Cin2 rep_in2 0 10p
+Eng rep_ng 0 ng 0 1
+Cng rep_ng 0 10p
+Epgb rep_pgb 0 pgb 0 1
+Cpgb rep_pgb 0 10p

@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 from .batch import batch_deck_text
+from .report import git_provenance
 from .runner import PointResult, collect_point
 
 
@@ -28,7 +29,22 @@ def deck_sha256(tb, pdk, point) -> str:
     return hashlib.sha256(batch_deck_text(tb, pdk, point, num_threads=1).encode()).hexdigest()
 
 
-def save(directory: Path, tb, pdk, result: PointResult, ngspice: str) -> Path:
+def source_commit() -> str:
+    """git archive substitutes the full commit on workers without .git."""
+    archive = "$Format:%H$"
+    return archive if not archive.startswith("$") else git_provenance(Path(__file__).resolve().parents[2])["commit"]
+
+
+def scoring_sha256(tb) -> str:
+    """Deck bytes alone don't capture trace measurements or their limits."""
+    config = json.dumps([tb.soa, tb.measure, tb.checks], sort_keys=True)
+    digest = hashlib.sha256(config.encode())
+    for name in ("soa.py", "traces.py"):
+        digest.update(Path(__file__).with_name(name).read_bytes())
+    return digest.hexdigest()
+
+
+def save(directory: Path, tb, pdk, result: PointResult, ngspice: str, commit: str | None = None) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     log = result.log_path.read_text(errors="replace") if result.log_path else ""
     failure = result.message if result.status == "error" else ""
@@ -37,6 +53,7 @@ def save(directory: Path, tb, pdk, result: PointResult, ngspice: str) -> Path:
     path.write_text(json.dumps({
         "corner_id": result.point.corner_id, "deck_sha256": deck_sha256(tb, pdk, result.point),
         "ngspice": ngspice, "seconds": result.seconds,
+        "commit": commit or source_commit(), "scoring_sha256": scoring_sha256(tb),
         "failure": failure or (exited[0] if exited else ""), "output": log, "stress": result.soa,
     }) + "\n")
     return path
@@ -59,6 +76,10 @@ def load_results(tb, pdk, points, directory: Path, log_dir: Path | None = None) 
         data = json.loads(path.read_text())
         if data["corner_id"] != point.corner_id or data["deck_sha256"] != deck_sha256(tb, pdk, point):
             raise FleetError(f"{path}: simulated from a different deck")
+        if data.get("scoring_sha256") != scoring_sha256(tb):
+            raise FleetError(f"{path}: different scoring code or limits")
+        if not re.fullmatch(r"[0-9a-f]{40}", data.get("commit", "")):
+            raise FleetError(f"{path}: missing source commit")
         refs = {}
         if log_dir is not None:
             deck, log = log_dir / f"{point.corner_id}.spice", log_dir / f"{point.corner_id}.log"

@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import os
-import shutil
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -22,7 +21,7 @@ from pathlib import Path
 SIM_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_DIR))
 
-from harness import corners, fleet, osdi, pdk as pdk_mod, runner, testbench  # noqa: E402
+from harness import corners, fleet, osdi, pdk as pdk_mod, runner, testbench, toolchain  # noqa: E402
 from tools import ramp_convergence  # noqa: E402
 
 
@@ -37,8 +36,13 @@ def main() -> int:
     args = parser.parse_args()
     os.environ.setdefault("PDK", os.environ.get("PDK_VARIANT", "ihp-sg13g2"))
     pdk = pdk_mod.find_pdk(SIM_DIR)
-    osdi.check(pdk)
     ngspice = runner.ngspice_version()
+    drifts = toolchain.check(pdk.version, ngspice, sys.version.split()[0])
+    if drifts:
+        print(toolchain.format_drifts(drifts), file=sys.stderr)
+        return 3
+    osdi.check(pdk)
+    commit = fleet.source_commit()
     tasks = []
     for bench in args.benches:
         tb = testbench.load(str(SIM_DIR / bench))
@@ -53,12 +57,12 @@ def main() -> int:
 
     def one(task):
         tb, point, out = task
-        work = Path(tempfile.mkdtemp(prefix=f"{tb.name}-"))
-        tb = dataclasses.replace(tb)  # freeze() binds a testbench to one directory
-        testbench.freeze(tb, work / "frozen")
-        result = runner.run_point(tb, pdk, point, work, args.timeout, num_threads=1)
-        fleet.save(out, tb, pdk, result, ngspice)
-        shutil.rmtree(work)
+        with tempfile.TemporaryDirectory(prefix=f"{tb.name}-") as tmp:
+            work = Path(tmp)
+            tb = dataclasses.replace(tb)  # freeze() binds a testbench to one directory
+            testbench.freeze(tb, work / "frozen")
+            result = runner.run_point(tb, pdk, point, work, args.timeout, num_threads=1)
+            fleet.save(out, tb, pdk, result, ngspice, commit)
         print(out.relative_to(args.out), point.corner_id, result.status, f"{result.seconds:.0f}s", flush=True)
 
     with ThreadPoolExecutor(args.jobs) as pool:

@@ -14,6 +14,7 @@ def ramp(time, volts, rail):
     release = next((i for i in range(start + 1) if out[i] > 0.20), None)
     assertion = next((i for i in range(end + 1, len(time)) if out[i] < half[i]), None)
     values = {}
+    events = [release, assertion]
     if {"uvok", "a", "b"} <= volts.keys():
         # Detector trip, separate from OUT: the last upward VDDH/2 crossing of
         # uvok before the dwell ends, and the first downward one after it.
@@ -26,6 +27,7 @@ def ramp(time, volts, rail):
             # Level-shifter state at the trip: b - a > 0 lets OUT go high.
             values["v_ba_det"] = volts["b"][trip] - volts["a"][trip]
             lost = next((i for i in range(end + 1, len(time)) if not ok[i]), None)
+            events.extend([trip, lost])
             if lost is not None:
                 values["v_det_f"] = swept[lost]
     if release is not None:
@@ -33,6 +35,7 @@ def ramp(time, volts, rail):
         if release:
             values["vout_pre"] = max(out[:release])
         done = next((i for i in range(release, end + 1) if out[i] >= half[i]), None)
+        events.append(done)
         if done is not None:
             values["t_compl"] = time[done] - time[release]
             values["compl_min"] = min(out[i] - half[i] for i in range(done, end + 1))
@@ -41,11 +44,16 @@ def ramp(time, volts, rail):
         if release is not None:
             values["hyst"] = swept[release] - swept[assertion]
         low = next((i for i in range(assertion, len(time)) if out[i] <= 0.20), None)
+        events.append(low)
         if low is not None:
             values["t_assert"] = time[low] - time[assertion]
         post = bisect_left(time, time[assertion] + 500e-9)
         if post < len(time):
             values["vout_post"] = max(out[post:])
+    # Report the actual solver interval across each threshold, including
+    # the detector even if OUT must wait for the level shifter.
+    if len(events) == 6 and all(events):
+        values["t_event_step"] = max(time[i] - time[i - 1] for i in events)
     return values
 
 
