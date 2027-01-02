@@ -1,0 +1,4 @@
+{
+  "_comment": "Commit derived measurements, diagnostics and signed peaks. Raw ngspice logs, decks and waveforms stay local.",
+  "raw_evidence": "derived"
+}

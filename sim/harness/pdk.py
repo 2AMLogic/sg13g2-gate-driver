@@ -58,6 +58,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from .strict_json import no_duplicate_keys
+
 HARNESS_DIR = Path(__file__).resolve().parent
 SIM_DIR = HARNESS_DIR.parent
 REPO_ROOT = SIM_DIR.parent
@@ -137,7 +139,7 @@ class Pdk:
     @property
     def version(self) -> str:
         """Install revision: the first line of ``SOURCES`` or
-        ``.fetched-version``, else the exact git tag of an upstream checkout
+        ``.fetched-version``, the fleet store marker, or the exact git tag of an upstream checkout
         holding this variant (``-dirty`` if tracked files were modified)."""
         for marker in ("SOURCES", ".fetched-version"):
             candidate = self.path / marker
@@ -145,6 +147,14 @@ class Pdk:
                 text = candidate.read_text().strip()
                 if text:
                     return text.splitlines()[0].strip()
+        marker = self.path / ".pdk-store.json"
+        if marker.is_file():
+            try:
+                data = json.loads(marker.read_text(), object_pairs_hook=no_duplicate_keys)
+            except (OSError, ValueError):
+                return "unknown"
+            version = data.get("version") if isinstance(data, dict) else None
+            return version.strip() if isinstance(version, str) and version.strip() else "unknown"
         if (self.path.parent / ".git").exists():
             try:
                 proc = subprocess.run(

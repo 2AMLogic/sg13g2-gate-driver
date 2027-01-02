@@ -1,0 +1,238 @@
+{
+  "name": "sw_lim_l0",
+  "netlist": "sw_lim_l0.spice",
+  "description": "Switching, IN 0.3*vddl_val <-> 0.7*vddl_val, 0 in OUT/VDDH/GND paths, 1.0 nF.",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 0.1n 3.01u 0 0.1n"
+  ],
+  "measure": {
+    "t_pd_r": "@trace",
+    "t_pd_f": "@trace",
+    "t_rise": "@trace",
+    "t_fall": "@trace",
+    "v_hi_gap": "@trace",
+    "v_lo": "@trace",
+    "dt_r": "@trace",
+    "dt_f": "@trace",
+    "q_st_r": "@trace",
+    "q_st_f": "@trace",
+    "i_st_r": "@trace",
+    "i_st_f": "@trace",
+    "out_min": "@trace",
+    "out_max_gap": "@trace",
+    "out_max": "@trace",
+    "i_src": "@trace",
+    "i_sink": "@trace",
+    "vddh_min": "@trace",
+    "vddh_max": "@trace",
+    "vddl_min": "@trace",
+    "vddl_max": "@trace",
+    "in_min": "@trace",
+    "in_max": "@trace"
+  },
+  "checks": {
+    "t_pd_r": {
+      "min_exclusive": 0,
+      "max": 2e-08,
+      "description": "TIM.1 (proposed) rising propagation delay <= 20 ns"
+    },
+    "t_pd_f": {
+      "min_exclusive": 0,
+      "max": 2e-08,
+      "description": "TIM.1 (proposed) falling propagation delay <= 20 ns"
+    },
+    "t_rise": {
+      "min_exclusive": 0,
+      "max": 1.8e-08,
+      "description": "TIM.2 (proposed) 10-90 % rise <= 18 ns"
+    },
+    "t_fall": {
+      "min_exclusive": 0,
+      "max": 1.8e-08,
+      "description": "TIM.3 (proposed) 90-10 % fall <= 18 ns"
+    },
+    "v_hi_gap": {
+      "min": -0.05,
+      "description": "TIM.4 (proposed) high level >= VDDH - 50 mV"
+    },
+    "v_lo": {
+      "max": 0.05,
+      "description": "TIM.4 (proposed) low level <= 50 mV"
+    },
+    "dt_r": {
+      "min": 5e-10,
+      "max": 5e-09,
+      "description": "DT.1 (proposed) dead-time 0.5..5 ns, rising IN edge"
+    },
+    "dt_f": {
+      "min": 5e-10,
+      "max": 5e-09,
+      "description": "DT.1 (proposed) dead-time 0.5..5 ns, falling IN edge"
+    },
+    "q_st_r": {
+      "max": 1.5e-10,
+      "description": "ST.1 (proposed) shoot-through charge <= 0.15 nC, rising IN edge"
+    },
+    "q_st_f": {
+      "max": 1.5e-10,
+      "description": "ST.1 (proposed) shoot-through charge <= 0.15 nC, falling IN edge"
+    },
+    "i_st_r": {
+      "max": 0.05,
+      "description": "ST.2 (proposed) shoot-through peak <= 50 mA, rising IN edge"
+    },
+    "i_st_f": {
+      "max": 0.05,
+      "description": "ST.2 (proposed) shoot-through peak <= 50 mA, falling IN edge"
+    },
+    "out_min": {
+      "min": -0.15,
+      "description": "section 1 (proposed, G1) output excursion >= -0.15 V"
+    },
+    "out_max_gap": {
+      "max": 0.15,
+      "description": "section 1 (proposed, G1) output excursion <= VDDH + 0.15 V"
+    },
+    "out_max": {
+      "max": 3.3,
+      "description": "section 1 (proposed, G1) OUT relative to GND <= 3.30 V"
+    },
+    "i_src": {
+      "min": 0.15,
+      "at_temp_c": 27,
+      "description": "DRV.1 (proposed) peak source current"
+    },
+    "i_sink": {
+      "min": 0.2,
+      "at_temp_c": 27,
+      "description": "DRV.2 (proposed) peak sink current"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "switching"
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. RUH0/RUHK/RUH1/RUH2 ideal, no resistor variation."
+  }
+}

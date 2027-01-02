@@ -112,7 +112,7 @@ stderr and exits 1. A recorded run still writes its error record first.
   declares the same key twice — `_` commentary keys included — is likewise
   rejected at parse time, naming the file and the duplicate key
   (see `strict_json.py`).
-- `sim/evidence.json` — optional. `{"raw_evidence": "committed" | "local"}`;
+- `sim/evidence.json` — optional. `{"raw_evidence": "committed" | "local" | "derived"}`;
   `_`-prefixed commentary keys are ignored. Absent means `"committed"`: the
   bundle is evidence and is committed with the record. `"local"` keeps the
   bundle on the machine that produced it and keeps simulator output out of
@@ -121,7 +121,7 @@ stderr and exits 1. A recorded run still writes its error record first.
   harness to `"committed"`. A file that exists
   is read strictly (`report.load_raw_evidence`): not a JSON object, a key
   declared twice, a missing `raw_evidence`, an unknown non-`_` key, or a
-  value other than the two above makes `run` exit 1 naming the file and
+  value outside these modes makes `run` exit 1 naming the file and
   field, before any scratch workspace, bundle or simulator exists.
 - `sim/<experiment-slug>/testbench/tb.json` — one per experiment. See
   `testbench.py`'s module docstring for the manifest schema.
@@ -176,6 +176,23 @@ stderr and exits 1. A recorded run still writes its error record first.
   measurement-only experiment declares `"evidence": {"record_kind":
   "characterization", "data_provenance": "..."}`; its successful report reads
   `CHARACTERIZED` (status `characterized`), never "all spec checks satisfied".
+
+For gate-driver measurements, `min_exclusive` specifies a strict lower bound.
+`at_temp_c` scopes a scalar limit to one temperature in the declared
+sweep. The requested grid must include that temperature. Other temperatures
+still require a completed measurement. A measure of `@trace` comes from
+`traces.py` for the chosen `soa.profile` (`switching`, `vddh` or `vddl`).
+These profiles require NumPy and all six terminal bounds. They preserve
+separate signed peaks by bias class, including the SOA.7 forward screen.
+A completed trace that violates stress still contributes timing data.
+Its stress violations fail the record.
+
+For imported runs the harness checks the sample count against the log,
+requires every device and pair, and rejects duplicate bias rows. It checks
+the signed peak, model, bias class, applicable limit and grade before
+accepting the overall verdict. VDS uses the same bound for SOA.4 and
+SOA.5. The compact table alone cannot reconstruct the simultaneous gate
+and body samples used to split those classes.
 
 ## Terminal-stress check (`soa` block)
 
@@ -292,6 +309,11 @@ nearest existing ids). Blank means no supersession; `--no-write` and
 | Executed decks and simulator scratch (`run`) | `<parent>/run-<UTC>-<random>/`, parent = `--workdir` or `sim/<slug>/_build/` |
 | `--no-write` / `--sabotage` decks and logs | `<parent>/nowrite-…/` or `<parent>/sabotage-…/` (nothing under `corners/`) |
 | `selftest` grids | `<parent>/selftest-…/normal/` and `…/sabotaged/`, parent = `--workdir` or `sim/<slug>/_selftest/` |
+
+**Derived evidence.** This project's `"derived"` mode keeps the raw simulator
+files local. It publishes `points.json` with measurements, failure diagnostics
+and warnings, and `stress.csv` with device peaks when stress is enabled.
+These tables are written exclusively in the reserved evidence bundle.
 
 **Which of that is evidence.** By default (`"committed"`) the bundle is
 evidence like the record: the scaffolded `.gitignore` re-includes

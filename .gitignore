@@ -4,13 +4,20 @@
 __pycache__/
 .DS_Store
 
-# Keep corner logs as evidence even when a global Git exclude matches *.log.
-!sim/*/corners/**/*.log
+# raw simulator output stays local (sim/evidence.json): logs, decks and waveforms
+*.wave
+sim/*/corners/*/*.log
+sim/*/corners/*/*.spice
+sim/*/corners/*/*.wave
+sim/*/request.json
+sim/*/klt-transcript.log
 # sim/ harness scratch
 sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
 sim/*/_selftest/
+# scored fleet results, imported by harness.cli run --results
+sim/_fleet/
 # local klt install, created by the setup script
 .venv/
 # this machine's PDK location (sim/pdk.py)
@@ -106,3 +113,4 @@ sim/pdk.local.json
 
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
+sim/_batch/

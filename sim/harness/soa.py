@@ -31,6 +31,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import traces
 from .testbench import _logical_lines
 
 MODELS = ("sg13_hv_nmos", "sg13_hv_pmos", "sg13_lv_nmos", "sg13_lv_pmos")
@@ -75,6 +76,11 @@ class Plan:
     devices: tuple[Device, ...]
     bounds: dict  # model -> pair -> {"max_v": float, "basis": str}
     stop_time_s: float
+    profile: str = ""
+
+    @property
+    def currents(self) -> list[str]:
+        return ["i(vcl)", "i(vsn)", "i(vsp)"] if self.profile == "switching" else []
 
     @property
     def nodes(self) -> list[str]:
@@ -84,8 +90,10 @@ class Plan:
 
 def validate_config(config: object) -> dict:
     """Check the shape of a manifest's ``soa`` block; return its bounds."""
-    if not isinstance(config, dict) or set(config) - {"bounds"} or "bounds" not in config:
-        raise SoaError("'soa' must be an object holding only 'bounds'")
+    if not isinstance(config, dict) or set(config) - {"bounds", "profile"} or "bounds" not in config:
+        raise SoaError("'soa' must be an object holding 'bounds'")
+    if config.get("profile", "") not in ("", "switching", "vddh", "vddl"):
+        raise SoaError("unknown trace profile")
     bounds = config["bounds"]
     if not isinstance(bounds, dict) or not bounds:
         raise SoaError("'soa.bounds' must be a non-empty object")
@@ -184,11 +192,20 @@ def plan(netlist_text: str, analyses, config: object, options=(),
     refuse_interp(netlist_text, analyses, options)
     bounds = validate_config(config)
     devices = devices_in(netlist_text)
+    if config.get("profile"):
+        for d in devices:
+            if set(bounds.get(d.model, {})) != set(PAIRS):
+                raise SoaError(f"{d.model} needs bounds on all pairs for a gate-driver profile")
+        required = {"vddh", "vddl", "out"}
+        if config["profile"] == "switching":
+            required.update(("in", "vss", "pg", "vhp", "ngf", "vsn"))
+        if not required.issubset({node for d in devices for node in d.nets}):
+            raise SoaError("missing gate-driver profile nodes")
     unused = sorted(set(bounds) - {d.model for d in devices})
     if unused:
         raise SoaError(f"'soa.bounds' enables checks for {', '.join(unused)} but the "
                        "fragment has no such device")
-    return Plan(devices, bounds, stop_time(analyses))
+    return Plan(devices, bounds, stop_time(analyses), config.get("profile", ""))
 
 
 def export_lines(filename: str, plan_: Plan) -> list[str]:
@@ -199,6 +216,8 @@ def export_lines(filename: str, plan_: Plan) -> list[str]:
     ``numdgt`` sets the precision ``wrdata`` writes: 17 digits round-trip a
     double, whatever the testbench set it to."""
     vectors = " ".join(["time", *(f"v({node})" for node in plan_.nodes)])
+    if plan_.currents:
+        vectors += " " + " ".join(plan_.currents)
     return ["  set soa_return = $curplot", "  setplot tran1", "  set numdgt=17",
             "  print length(time)", f"  wrdata {filename} {vectors}",
             "  set numdgt=10", "  setplot $soa_return"]
@@ -230,13 +249,76 @@ def read_waveforms(path: Path, nodes: list[str]) -> tuple[list[float], dict[str,
     return time, {node: [row[2 * i + 3] for row in rows] for i, node in enumerate(nodes)}
 
 
-def score(plan_: Plan, path: Path, rows: int | None) -> dict:
+def _profile_waveforms(path, nodes):
+    """Vectorized import for multi-million-value P45 traces."""
+    import numpy as np
+
+    try:
+        data = np.loadtxt(path, comments=None, ndmin=2)
+    except (OSError, ValueError) as exc:
+        raise SoaError(f"waveform {path.name} missing or unreadable: {exc}") from exc
+    width = 2 * (len(nodes) + 1)
+    if not len(data) or data.shape[1] != width:
+        raise SoaError(f"waveform {path.name}: expected rows of {width} columns")
+    if not np.isfinite(data).all():
+        raise SoaError(f"waveform {path.name}: non-finite sample")
+    if not (data[:, ::2] == data[:, 1:2]).all():
+        raise SoaError(f"waveform {path.name}: scale columns disagree with time")
+    return data[:, 1].tolist(), {n: data[:, 2*i + 3].copy() for i, n in enumerate(nodes)}
+
+
+def _peaks(device, voltages, time, temp_c):
+    """One signed extremum per observed bias class (target-spec section 5)."""
+    import numpy as np
+
+    sign = 1 if device.model.endswith("nmos") else -1
+    published = 27 if "_hv_" in device.model else 125
+    d, g, s, b = (voltages[n] for n in device.nets)
+    usual = sign * (g - s) >= 0
+    zero_bias = (abs(g - s) <= 0.01) & (abs(b - s) <= 0.01)
+    # VBS/VBD here are body minus diffusion, opposite of VSB/VDB.
+    for pair, diff, mask, yes, no in (
+        ("vgs", g - s, usual, "SOA.1" if temp_c == published else "SOA.2", "SOA.9"),
+        ("vgd", g - d, None, "SOA.3", None),
+        ("vgb", g - b, None, "SOA.3", None),
+        ("vds", d - s, zero_bias, "SOA.4", "SOA.5"),
+        ("vbs", b - s, sign * (b - s) > 0, "SOA.7", "SOA.6"),
+        ("vbd", b - d, sign * (b - d) > 0, "SOA.7", "SOA.6"),
+    ):
+        if mask is None:
+            k = abs(diff).argmax()
+            yield pair, yes, float(diff[k]), time[k]
+        else:
+            for row, active in ((yes, mask), (no, ~mask)):
+                if active.any():
+                    k = np.where(active, abs(diff), -1).argmax()
+                    yield pair, row, float(diff[k]), time[k]
+
+
+def _profile_results(plan_, voltages, time, temp_c):
+    for device in plan_.devices:
+        for pair, row, signed, at in _peaks(device, voltages, time, temp_c):
+            bound = plan_.bounds[device.model][pair]["max_v"]
+            if row == "SOA.7":
+                bound = 0.30
+            warning = 1.6 if "_lv_" in device.model or pair in ("vbs", "vbd") else 3.0
+            yield {
+                "device": device.name, "model": device.model, "pair": pair, "row": row,
+                "peak_v": abs(signed), "signed_v": signed, "t_peak_s": at,
+                "status": "FAIL" if abs(signed) > bound + _ROUNDOFF_V else "PASS",
+                "max_v": bound, "basis": "ratified" if row == "SOA.1" else "proposed",
+                "model_limit_v": warning, "model_flag": abs(signed) > warning + _ROUNDOFF_V,
+            }
+
+
+def score(plan_: Plan, path: Path, rows: int | None, temp_c: float | None = None) -> dict:
     """The stress report of one point: verdict ``PASS``, ``FAIL`` (a sample
     over a bound) or ``ERROR`` (no trustworthy data; ``reason`` says why).
     ``PASS`` covers the enabled checks only. ``rows`` is
     :func:`reported_rows` of the run's output."""
     try:
-        time, voltages = read_waveforms(path, plan_.nodes)
+        read = _profile_waveforms if plan_.profile else read_waveforms
+        time, voltages = read(path, plan_.nodes + plan_.currents)
         if len(time) != rows:
             raise SoaError(f"waveform has {len(time)} rows but ngspice reported "
                            f"{'no single row count' if rows is None else rows}")
@@ -249,6 +331,15 @@ def score(plan_: Plan, path: Path, rows: int | None) -> dict:
     except SoaError as exc:
         return {"verdict": "ERROR", "reason": str(exc), "results": []}
     zero = [0.0] * len(time)
+    if plan_.profile:
+        samples = {name: v.tolist() for name, v in voltages.items()}
+        voltages[_GROUND] = voltages["out"] * 0
+        measurements = (traces.switching(time, samples) if plan_.profile == "switching"
+                        else traces.ramp(time, samples, plan_.profile))
+        results = list(_profile_results(plan_, voltages, time, temp_c))
+        return {"verdict": "FAIL" if any(r["status"] == "FAIL" for r in results) else "PASS",
+                "samples": len(time), "stop_time_s": plan_.stop_time_s,
+                "measurements": measurements, "results": results}
     results = []
     for device in plan_.devices:
         for pair, (a, b) in PAIRS.items():

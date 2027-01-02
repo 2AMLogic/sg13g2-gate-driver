@@ -1,0 +1,180 @@
+{
+  "name": "uvh_lo",
+  "netlist": "uvh_lo.spice",
+  "description": "VDDH UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL (logic-limit high), 1.0 nF load.",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 0.25u 6.6m 0 0.25u"
+  ],
+  "measure": {
+    "v_hr": "@trace",
+    "v_hf": "@trace",
+    "hyst": "@trace",
+    "t_compl": "@trace",
+    "compl_min": "@trace",
+    "vout_pre": "@trace",
+    "vout_post": "@trace",
+    "t_assert": "@trace",
+    "t_release": "@trace",
+    "t_falling": "@trace"
+  },
+  "checks": {
+    "v_hr": {
+      "min": 2.4,
+      "max": 2.7,
+      "description": "UVL.1 (proposed) VDDH rising release 2.40..2.70 V"
+    },
+    "v_hf": {
+      "min": 2.2,
+      "max": 2.55,
+      "description": "UVL.2 (proposed) VDDH falling assert 2.20..2.55 V"
+    },
+    "hyst": {
+      "min": 0.12,
+      "max": 0.35,
+      "description": "UVL.3 (proposed) VDDH hysteresis 120..350 mV"
+    },
+    "t_compl": {
+      "max": 1e-05,
+      "description": "UVL.1 release completion within 10 us"
+    },
+    "compl_min": {
+      "min": 0.0,
+      "description": "release completion: V(OUT) stays >= 0.5 VDDH until the falling ramp"
+    },
+    "vout_pre": {
+      "max": 0.2,
+      "description": "UVL.8 (proposed) OUT <= 0.20 V before release"
+    },
+    "vout_post": {
+      "max": 0.2,
+      "description": "UVL.8 (proposed) OUT <= 0.20 V after the assertion window"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "vddh"
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. RUH0/RUHK/RUH1/RUH2 ideal, no resistor variation."
+  }
+}

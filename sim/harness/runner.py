@@ -190,9 +190,12 @@ def compose_deck(
     if plan is not None:
         lines += soa.export_lines(f"{point.corner_id}.wave", plan)
     for name, expr in tb.measure.items():
+        if expr == "@trace":
+            continue
         lines.append(f"  let m_{name} = {expr}")
-    for name in tb.measure:
-        lines.append(f"  print m_{name}")
+    for name, expr in tb.measure.items():
+        if expr != "@trace":
+            lines.append(f"  print m_{name}")
     lines += [".endc", ".end", ""]
     return "\n".join(lines)
 
@@ -210,11 +213,16 @@ class PointResult:
     #: Terminal-stress report (soa.score); ``None`` when the testbench has
     #: no ``soa`` block.
     soa: dict | None = None
+    warnings: list[str] = field(default_factory=list)
     #: Absolute locations of the files named by ``deck`` / ``log`` (which stay
     #: bare basenames for backward compatibility). Not serialised as-is;
     #: :meth:`as_dict` turns them into ``base``-relative references.
     deck_path: Path | None = field(default=None, repr=False, compare=False)
     log_path: Path | None = field(default=None, repr=False, compare=False)
+
+    # Retain the source of imported measurements separately from the
+    # checkout that assembled the record.
+    scoring: dict[str, str] = field(default_factory=dict)
 
     @staticmethod
     def _ref(name: str, path: Path | None, base: Path | None) -> str:
@@ -245,6 +253,10 @@ class PointResult:
             record["missing_measurements"] = self.missing
         if self.message:
             record["message"] = self.message
+        if self.warnings:
+            record["warnings"] = self.warnings
+        if self.scoring:
+            record["scoring"] = self.scoring
         if self.soa is not None:
             record["soa"] = self.soa
         return record
@@ -360,64 +372,42 @@ def run_point(
         plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa,
                         tb.options,
                         tb.measure.values())
-        stress = soa.score(plan, wave_path, soa.reported_rows(output))
+        stress = soa.score(plan, wave_path, soa.reported_rows(output), point.temp_c)
         if log_dir != workdir and wave_path.is_file():
             shutil.copyfile(wave_path, log_dir / wave_path.name)
 
+    failure = "" if returncode in ACCEPTED_EXIT_CODES else f"ngspice exit {returncode}"
+    return collect_point(tb, point, output, stress, elapsed, failure, **refs)
+
+
+def collect_point(tb, point, output, stress, elapsed, failure="", **refs) -> PointResult:
+    """Apply identical completion checks to local and batch simulator output."""
     measurements = parse_measurements(output)
+    if stress is not None:
+        measurements.update(stress.get("measurements", {}))
     missing = [name for name in tb.measure if name not in measurements]
-    first_error = next(
-        (line.strip() for line in output.splitlines() if _ERROR_RE.match(line)), ""
-    )
-    bad_exit = returncode not in ACCEPTED_EXIT_CODES
-    # float() accepts overflow such as "1e999" -> inf; a nonfinite measurement
-    # is never a result. Kept in `measurements` (and the raw log) for debugging.
-    nonfinite = [n for n, v in measurements.items() if not math.isfinite(v)]
-
-    if missing or bad_exit or first_error or nonfinite:
-        # Raw log and any parsed measurements stay available for debugging,
-        # but the point is never "ok": complete measurements do not excuse a
-        # failed process or a fatal diagnostic.
-        if first_error:
-            message = first_error
-            if bad_exit:
-                message = f"ngspice exit {returncode}: {first_error}"
-        elif bad_exit:
-            message = f"ngspice exit {returncode}"
-            if missing:
-                message += ", measurements missing: " + ", ".join(missing)
-        else:
-            message = f"ngspice exit {returncode}, no measurements parsed"
-        if nonfinite and not (first_error or bad_exit):
-            message = "nonfinite measurement(s): " + ", ".join(
-                f"{n}={measurements[n]!r}" for n in nonfinite
-            )
-        elif nonfinite:
-            message += "; nonfinite measurement(s): " + ", ".join(nonfinite)
-        return PointResult(
-            point=point,
-            status="failed",
-            measurements=measurements,
-            missing=missing,
-            seconds=elapsed,
-            **refs,
-            message=message,
-            soa=stress,
-        )
-
-    if stress is not None and stress["verdict"] != "PASS":
-        return PointResult(
-            point=point, status="failed", measurements=measurements,
-            seconds=elapsed, **refs, message=soa.failure_message(stress), soa=stress,
-        )
-
+    nonfinite = [k for k, v in measurements.items() if not math.isfinite(v)]
+    warnings = [line.strip() for line in output.splitlines()
+                if re.search(r"\bwarning\b", line, re.I)]
+    first_error = next((line.strip() for line in output.splitlines() if _ERROR_RE.match(line)), "")
+    errors = [msg for msg in (failure, first_error) if msg]
+    if tb.name.startswith("seq_") and any(v < 0 for k, v in measurements.items() if k.startswith("i_")):
+        errors.append("negative current magnitude")
+    if tb.soa and (not stress or stress.get("verdict") not in ("PASS", "FAIL", "ERROR")):
+        errors.append("missing or invalid SOA verdict")
+    elif stress is not None and stress["verdict"] != "PASS":
+        # A completed gate-driver trace can violate stress and still have
+        # valid timing measurements. The report grades its stress separately.
+        if stress["verdict"] == "ERROR" or not tb.soa.get("profile"):
+            errors.append(soa.failure_message(stress))
+    if missing:
+        errors.append("measurements missing: " + ", ".join(missing))
+    if nonfinite:
+        errors.append("nonfinite measurements: " + ", ".join(nonfinite))
     return PointResult(
-        point=point,
-        status="ok",
-        measurements=measurements,
-        seconds=elapsed,
-        **refs,
-        soa=stress,
+        point=point, status="failed" if errors else "ok", measurements=measurements,
+        missing=missing, seconds=elapsed, message="; ".join(errors),
+        soa=stress, warnings=warnings, **refs,
     )
 
 

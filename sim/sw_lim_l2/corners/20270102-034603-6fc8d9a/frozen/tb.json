@@ -1,0 +1,131 @@
+{
+  "name": "sw_lim_l2",
+  "netlist": "sw_lim_l2.spice",
+  "description": "Switching, IN 0.3*vddl_val <-> 0.7*vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.",
+  "claim": "Proposed DRV.1-2, TIM.1-4, DT.1, ST.1-2 and the ratified section-1 output excursion at every P45 point, measured on the third cycle.",
+  "netlist_provenance": "schematic",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 0.1n 3.01u 0 0.1n",
+    "meas tran t_in_r when v(in)=v(mid) rise=3",
+    "meas tran t_in_f when v(in)=v(mid) fall=3",
+    "meas tran t_out_r when v(out)=v(midh) rise=3",
+    "meas tran t_out_f when v(out)=v(midh) fall=3",
+    "meas tran t10_r when v(out)=v(n10) rise=3",
+    "meas tran t90_r when v(out)=v(n90) rise=3",
+    "meas tran t90_f when v(out)=v(n90) fall=3",
+    "meas tran t10_f when v(out)=v(n10) fall=3",
+    "meas tran v_hi_gap find v(higap) at=2.49u",
+    "meas tran v_lo find v(out) at=2.99u",
+    "meas tran i_src max i(vcl) from=2.0u to=2.5u",
+    "meas tran i_sink min i(vcl) from=2.5u to=3.0u",
+    "meas tran t_ng_off_r when v(ngf)=v(ngt) fall=3",
+    "meas tran t_pg_on_r when v(pg)=v(pgt) fall=3",
+    "meas tran t_pg_off_f when v(pg)=v(pgt) rise=3",
+    "meas tran t_ng_on_f when v(ngf)=v(ngt) rise=3",
+    "meas tran q_st_r integ v(isn) from=2.0u to=2.5u",
+    "meas tran i_st_r max v(isn) from=2.0u to=2.5u",
+    "meas tran q_st_f integ v(isp) from=2.5u to=3.0u",
+    "meas tran i_st_f max v(isp) from=2.5u to=3.0u",
+    "meas tran out_min min v(out) from=1.9u to=3.0u",
+    "meas tran out_max_gap max v(higap) from=1.9u to=3.0u"
+  ],
+  "measure": {
+    "t_pd_r": "t_out_r-t_in_r",
+    "t_pd_f": "t_out_f-t_in_f",
+    "t_rise": "t90_r-t10_r",
+    "t_fall": "t10_f-t90_f",
+    "v_hi_gap": "v_hi_gap",
+    "v_lo": "v_lo",
+    "i_src": "i_src",
+    "i_sink": "-i_sink",
+    "dt_r": "t_pg_on_r-t_ng_off_r",
+    "dt_f": "t_ng_on_f-t_pg_off_f",
+    "q_st_r": "q_st_r",
+    "q_st_f": "q_st_f",
+    "i_st_r": "i_st_r",
+    "i_st_f": "i_st_f",
+    "out_min": "out_min",
+    "out_max_gap": "out_max_gap"
+  },
+  "checks": {
+    "t_pd_r": {
+      "max": 2e-08,
+      "description": "TIM.1 (proposed) rising propagation delay <= 20 ns"
+    },
+    "t_pd_f": {
+      "max": 2e-08,
+      "description": "TIM.1 (proposed) falling propagation delay <= 20 ns"
+    },
+    "t_rise": {
+      "max": 1.8e-08,
+      "description": "TIM.2 (proposed) 10-90 % rise <= 18 ns"
+    },
+    "t_fall": {
+      "max": 1.8e-08,
+      "description": "TIM.3 (proposed) 90-10 % fall <= 18 ns"
+    },
+    "v_hi_gap": {
+      "min": -0.05,
+      "description": "TIM.4 (proposed) high level >= VDDH - 50 mV"
+    },
+    "v_lo": {
+      "max": 0.05,
+      "description": "TIM.4 (proposed) low level <= 50 mV"
+    },
+    "dt_r": {
+      "min": 5e-10,
+      "max": 5e-09,
+      "description": "DT.1 (proposed) dead-time 0.5..5 ns, rising IN edge"
+    },
+    "dt_f": {
+      "min": 5e-10,
+      "max": 5e-09,
+      "description": "DT.1 (proposed) dead-time 0.5..5 ns, falling IN edge"
+    },
+    "q_st_r": {
+      "max": 1.5e-10,
+      "description": "ST.1 (proposed) shoot-through charge <= 0.15 nC, rising IN edge"
+    },
+    "q_st_f": {
+      "max": 1.5e-10,
+      "description": "ST.1 (proposed) shoot-through charge <= 0.15 nC, falling IN edge"
+    },
+    "i_st_r": {
+      "max": 0.05,
+      "description": "ST.2 (proposed) shoot-through peak <= 50 mA, rising IN edge"
+    },
+    "i_st_f": {
+      "max": 0.05,
+      "description": "ST.2 (proposed) shoot-through peak <= 50 mA, falling IN edge"
+    },
+    "out_min": {
+      "min": -0.15,
+      "description": "section 1 (ratified) output excursion >= -0.15 V"
+    },
+    "out_max_gap": {
+      "max": 0.15,
+      "description": "section 1 (ratified) output excursion <= VDDH + 0.15 V"
+    }
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient of the klt-netlisted schematic, .meas on the third cycle.",
+    "extra": {
+      "IN swing": "0.3*vddl_val <-> 0.7*vddl_val",
+      "series inductance": "2n"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""One-shot placement helper that wrote ``design/gate_driver.sch``.
+
+The ``.sch`` it produced is the source of truth: edit it in xschem (or
+regenerate from the table here and re-run ``klt netlist``). Every device pin
+gets its own net label, so the sheet is flat (one sheet, primitive devices
+only) and ``klt netlist`` emits a flat SPICE netlist the sim harness can
+score device by device (``sim/harness/soa.py`` reads flat fragments only).
+
+Pin geometry comes from the PDK symbols (``sg13g2_pr``) and xschem's stock
+``devices`` library; a symbol pin at ``(px, py)`` lands at ``(x + px, y - py)``
+in schematic coordinates for orientation 0, and the netlist's pin order is
+the symbol's pin order (D G S B), both verified against ``klt netlist``
+output. Ports are
+``iopin`` symbols at the end of a short wire stub off one device pin.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+PINS = {  # symbol-space pin coordinates (drain, gate, source, body)
+    "sg13_hv_nmos": ((20, -30), (-20, 0), (20, 30), (20, 0)),
+    "sg13_lv_nmos": ((20, -30), (-20, 0), (20, 30), (20, 0)),
+    "sg13_hv_pmos": ((20, 30), (-20, 0), (20, -30), (20, 0)),
+    "sg13_lv_pmos": ((20, 30), (-20, 0), (20, -30), (20, 0)),
+}
+
+#: (name, model, (drain, gate, source, body), parameters)
+MOS = [
+    # input receiver (sg13_lv): pass gate + two inverters -> full-swing in2 / inb
+    ("IINP", "sg13_lv_nmos", ("in", "vddl", "ing", "vss"), "w=1u l=0.13u ng=1 m=1"),
+    ("IIP1", "sg13_lv_pmos", ("inb", "ing", "vddl", "vddl"), "w=1u l=0.13u ng=1 m=1"),
+    ("IIN1", "sg13_lv_nmos", ("inb", "ing", "vss", "vss"), "w=2u l=0.13u ng=1 m=1"),
+    ("IIP2", "sg13_lv_pmos", ("in2", "inb", "vddl", "vddl"), "w=2u l=0.13u ng=1 m=1"),
+    ("IIN2", "sg13_lv_nmos", ("in2", "inb", "vss", "vss"), "w=4u l=0.13u ng=1 m=1"),
+    # level shifter (sg13_hv): cross-coupled pmos load, nmos pull-downs, weak nmos keepers
+    # and mos-capacitor loads (lsa/lsb) that damp the capacitive kick below ground that
+    # would otherwise push |vgs| of the pmos load past 3.30 V at vddh = 3.15 V
+    ("LSP1", "sg13_hv_pmos", ("a", "b", "vddh", "vddh"), "w=2.5u l=3u ng=1 m=1"),
+    ("LSP2", "sg13_hv_pmos", ("b", "a", "vddh", "vddh"), "w=2.5u l=3u ng=1 m=1"),
+    ("LSN1", "sg13_hv_nmos", ("a", "in2", "vss", "vss"), "w=6u l=0.6u ng=1 m=1"),
+    ("LSN2", "sg13_hv_nmos", ("b", "inb", "vss", "vss"), "w=6u l=0.6u ng=1 m=1"),
+    ("LSN3", "sg13_hv_nmos", ("a", "b", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    ("LSN4", "sg13_hv_nmos", ("b", "a", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    ("LSA", "sg13_hv_nmos", ("a", "a", "a", "vss"), "w=25u l=0.6u ng=1 m=1"),
+    ("LSB", "sg13_hv_nmos", ("b", "b", "b", "vss"), "w=25u l=0.6u ng=1 m=1"),
+    # break-before-make: pgb = nor(a, ng), ng = nor(b, pgb); bbc1/bbc2 set the dead-time
+    ("BBP1", "sg13_hv_pmos", ("pgbb", "a", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBP2", "sg13_hv_pmos", ("pgb", "ng", "pgbb", "vddh"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBN1", "sg13_hv_nmos", ("pgb", "a", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBN2", "sg13_hv_nmos", ("pgb", "ng", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBP3", "sg13_hv_pmos", ("ngbb", "b", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBP4", "sg13_hv_pmos", ("ng", "pgb", "ngbb", "vddh"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBN3", "sg13_hv_nmos", ("ng", "b", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBN4", "sg13_hv_nmos", ("ng", "pgb", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    ("BBC1", "sg13_hv_nmos", ("pgb", "pgb", "pgb", "vss"), "w=45u l=0.6u ng=1 m=1"),
+    ("BBC2", "sg13_hv_nmos", ("ng", "ng", "ng", "vss"), "w=45u l=0.6u ng=1 m=1"),
+    # pmos gate chain: pgb -> pg1 -> pg2 -> nand(pg2 = pgb, uvok) -> pg = PG or U
+    ("PG1P", "sg13_hv_pmos", ("pg1", "pgb", "vddh", "vddh"), "w=8u l=0.5u ng=1 m=1"),
+    ("PG1N", "sg13_hv_nmos", ("pg1", "pgb", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
+    ("PG2P", "sg13_hv_pmos", ("pg2", "pg1", "vddh", "vddh"), "w=32u l=0.5u ng=1 m=1"),
+    ("PG2N", "sg13_hv_nmos", ("pg2", "pg1", "vss", "vss"), "w=16u l=0.6u ng=1 m=1"),
+    ("PG3P", "sg13_hv_pmos", ("pg", "pg2", "vddh", "vddh"), "w=150u l=0.5u ng=1 m=2"),
+    ("PG3Q", "sg13_hv_pmos", ("pg", "uvok", "vddh", "vddh"), "w=150u l=0.5u ng=1 m=2"),
+    ("PG3N", "sg13_hv_nmos", ("pg", "pg2", "pgd", "vss"), "w=30u l=0.6u ng=1 m=2"),
+    ("PG3M", "sg13_hv_nmos", ("pgd", "uvok", "vss", "vss"), "w=30u l=0.6u ng=1 m=2"),
+    ("OPM", "sg13_hv_pmos", ("out", "pg", "vhp", "vddh"), "w=20u l=0.5u ng=1 m=120"),
+    # nmos gate chain: ng -> ng1 -> ng2 -> ng3 -> nand(ng3 = ngb, uvok) -> ngf = NG or U
+    ("NG1P", "sg13_hv_pmos", ("ng1", "ng", "vddh", "vddh"), "w=8u l=0.5u ng=1 m=1"),
+    ("NG1N", "sg13_hv_nmos", ("ng1", "ng", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
+    ("NG2P", "sg13_hv_pmos", ("ng2", "ng1", "vddh", "vddh"), "w=32u l=0.5u ng=1 m=1"),
+    ("NG2N", "sg13_hv_nmos", ("ng2", "ng1", "vss", "vss"), "w=16u l=0.6u ng=1 m=1"),
+    ("NG3P", "sg13_hv_pmos", ("ng3", "ng2", "vddh", "vddh"), "w=128u l=0.5u ng=1 m=1"),
+    ("NG3N", "sg13_hv_nmos", ("ng3", "ng2", "vss", "vss"), "w=64u l=0.6u ng=1 m=1"),
+    ("NG4P", "sg13_hv_pmos", ("ngf", "ng3", "vddh", "vddh"), "w=100u l=0.5u ng=1 m=2"),
+    ("NG4Q", "sg13_hv_pmos", ("ngf", "uvok", "vddh", "vddh"), "w=100u l=0.5u ng=1 m=2"),
+    ("NG4N", "sg13_hv_nmos", ("ngf", "ng3", "ngd", "vss"), "w=100u l=0.6u ng=1 m=2"),
+    ("NG4M", "sg13_hv_nmos", ("ngd", "uvok", "vss", "vss"), "w=100u l=0.6u ng=1 m=2"),
+    ("ONM", "sg13_hv_nmos", ("out", "ngf", "vsn", "vss"), "w=20u l=0.6u ng=1 m=60"),
+    # output low clamp, gated by u (uvlo) directly
+    ("CLM", "sg13_hv_nmos", ("out", "u", "vss", "vss"), "w=120u l=0.6u ng=1 m=1"),
+    # shared reference: resistor-referenced current mirrored to both detectors
+    ("UHP1", "sg13_hv_pmos", ("uref", "uref", "vddh", "vddh"), "w=4u l=2u ng=1 m=1"),
+    ("UHN", "sg13_hv_nmos", ("urefn", "urefn", "vss", "vss"), "w=20u l=0.6u ng=1 m=1"),
+    # VDDH undervoltage detector: mirrored reference current vs. a long-L sense device
+    # gated by 0.357 VDDH (the divider RUH1/RUH2) so the release threshold's
+    # device-threshold and overdrive temperature drifts partly cancel. uhq high (uhqb low) while VDDH is undervoltage. Ratiometric
+    # hysteresis: UHP3 adds pull-up current while uhqb is low (undervoltage), so the
+    # rising threshold sits above the falling one.
+    ("UHP2", "sg13_hv_pmos", ("uhq", "uref", "vddh", "vddh"), "w=4u l=2u ng=1 m=1"),
+    ("UHK", "sg13_hv_pmos", ("uhq", "vss", "vddh", "vddh"), "w=0.3u l=20u ng=1 m=1"),
+    ("UHNA", "sg13_hv_nmos", ("uhq", "uht", "vss", "vss"), "w=4.4u l=3u ng=1 m=1"),
+    ("UHP3", "sg13_hv_pmos", ("uhq", "uhqb", "vddh", "vddh"), "w=0.3u l=16u ng=1 m=1"),
+    ("UH1P", "sg13_hv_pmos", ("uhqb", "uhq", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
+    ("UH1N", "sg13_hv_nmos", ("uhqb", "uhq", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    # VDDL undervoltage detector (sg13_hv sense gated by VDDL, LV clamp diodes and
+    # LV inverter): ulq high (ulqb low) while VDDL is undervoltage. ULNH is the
+    # ratiometric hysteresis (adds sense current while ulqb is high = VDDL good).
+    ("ULP2", "sg13_hv_pmos", ("ulq", "uref", "vddh", "vddh"), "w=1.2u l=2u ng=1 m=1"),
+    ("ULNA", "sg13_hv_nmos", ("ulq", "vddl", "vss", "vss"), "w=1.1u l=2.4u ng=1 m=1"),
+    ("ULNH", "sg13_hv_nmos", ("ulq", "ulqb", "vss", "vss"), "w=1.8u l=2.4u ng=1 m=1"),
+    ("ULD1", "sg13_lv_nmos", ("ulq", "ulq", "ulqd", "vss"), "w=10u l=0.5u ng=1 m=1"),
+    ("ULD2", "sg13_lv_nmos", ("ulqd", "ulqd", "ulqe", "vss"), "w=10u l=0.5u ng=1 m=1"),
+    ("ULD3", "sg13_lv_nmos", ("ulqe", "ulqe", "vss", "vss"), "w=10u l=0.5u ng=1 m=1"),
+    ("UL1P", "sg13_lv_pmos", ("ulqb", "ulq", "vddl", "vddl"), "w=2u l=0.13u ng=1 m=1"),
+    ("UL1N", "sg13_lv_nmos", ("ulqb", "ulq", "vss", "vss"), "w=1u l=0.13u ng=1 m=1"),
+    # VDDL status into the VDDH domain: ulh low while ulqb (VDDL good) is high
+    ("ULH", "sg13_hv_nmos", ("ulh", "ulqb", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
+    ("ULHP", "sg13_hv_pmos", ("ulh", "vss", "vddh", "vddh"), "w=0.5u l=20u ng=1 m=1"),
+    ("ULHCP", "sg13_hv_pmos", ("ulhc", "ulh", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
+    ("ULHCN", "sg13_hv_nmos", ("ulhc", "ulh", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
+    # u = not (VDDH good and VDDL good) = nand(uhqb, ulhc); uvok = not u
+    ("UNDP", "sg13_hv_pmos", ("u", "uhqb", "vddh", "vddh"), "w=20u l=0.6u ng=1 m=1"),
+    ("UNDQ", "sg13_hv_pmos", ("u", "ulhc", "vddh", "vddh"), "w=20u l=0.6u ng=1 m=1"),
+    ("UNDN", "sg13_hv_nmos", ("u", "uhqb", "ud", "vss"), "w=10u l=0.6u ng=1 m=1"),
+    ("UNDM", "sg13_hv_nmos", ("ud", "ulhc", "vss", "vss"), "w=10u l=0.6u ng=1 m=1"),
+    ("UVKP", "sg13_hv_pmos", ("uvok", "u", "vddh", "vddh"), "w=20u l=0.6u ng=1 m=1"),
+    ("UVKN", "sg13_hv_nmos", ("uvok", "u", "vss", "vss"), "w=10u l=0.6u ng=1 m=1"),
+]
+
+#: (name, positive net, negative net, value) -- ideal resistors and 0 V sense sources
+TWO = [
+    ("RUH0", "uref", "urefn", "220k"),
+    ("RUHK", "uhqb", "vss", "10meg"),
+    ("RUH1", "vddh", "uht", "1.8meg"),
+    ("RUH2", "uht", "vss", "1meg"),
+    ("VSP", "vddh", "vhp", "0"),
+    ("VSN", "vsn", "vss", "0"),
+]
+
+PORTS = ("vddh", "vddl", "vss", "in", "out")
+
+COLS = 8
+DX, DY = 240, 200
+
+
+def render() -> str:
+    lines = [
+        "* sg13g2-gate-driver -- top-level gate driver (flat, primitive devices only)",
+        "* Generated once by design/tools/place_gate_driver.py; this .sch is the source.",
+        "* Ports: VDDH=vddh  VDDL=vddl  GND=vss  IN=in  OUT=out",
+        "G {}",
+        "K {}",
+        "V {}",
+        "S {}",
+        "E {}",
+    ]
+    placed_ports: set[str] = set()
+    index = 0
+
+    def slot():
+        nonlocal index
+        col, row = index % COLS, index // COLS
+        index += 1
+        return 400 + col * DX, -400 - row * DY
+
+    def label(net: str, x: int, y: int, stub=(0, 0)) -> None:
+        if net in PORTS and net not in placed_ports:
+            placed_ports.add(net)
+            dx, dy = stub
+            lines.append(f"N {x} {y} {x + dx} {y + dy} {{}}")
+            lines.append(f"C {{devices/iopin.sym}} {x + dx} {y + dy} 0 0 {{name=port_{net} lab={net}}}")
+        lines.append(f"C {{devices/lab_pin.sym}} {x} {y} 0 0 {{name=p{index}_{net} lab={net}}}")
+
+    for name, model, nets, params in MOS:
+        x, y = slot()
+        lines.append(f"C {{sg13g2_pr/{model}.sym}} {x} {y} 0 0 {{name={name} {params} model={model}}}")
+        for net, (px, py) in zip(nets, PINS[model]):
+            stub = (-40, 0) if px < 0 else (40, 0) if py == 0 else (0, 40 if py > 0 else -40)
+            label(net, x + px, y + py, stub)
+    for name, npos, nneg, value in TWO:
+        x, y = slot()
+        if name.startswith("R"):
+            lines.append(f"C {{devices/res.sym}} {x} {y} 0 0 {{name={name} value={value} m=1}}")
+            label(npos, x, y - 30, (0, -40))   # P pin, symbol (0, -30)
+            label(nneg, x, y + 30, (0, 40))    # M pin, symbol (0, 30)
+        else:
+            lines.append(f"C {{devices/vsource.sym}} {x} {y} 0 0 {{name={name} value={value}}}")
+            label(npos, x, y - 30, (0, -40))  # p pin, symbol (0, -30)
+            label(nneg, x, y + 30, (0, 40))   # m pin, symbol (0, 30)
+    missing = set(PORTS) - placed_ports
+    if missing:  # a port every device pin shares with an earlier iopin would be fine; a port no pin has is not
+        raise SystemExit(f"ports without a device pin: {sorted(missing)}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "gate_driver.sch"
+    out.write_text(render())
+    print(out)
