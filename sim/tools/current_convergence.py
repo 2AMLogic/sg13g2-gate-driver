@@ -63,7 +63,7 @@ def variants(tb):
         if tb.name == "sw_full_l2":
             settings += (("trap", "75p"),)
     else:
-        settings = (("gear", "75p"), ("trap", "75p"))
+        settings = (("gear", "75p"), ("trap", "75p"), ("trap", "100p"))
     for method, step in settings:
         options = [f"method={method}", *tb.options[1:]]
         if ringing(tb.name) and step == "75p":
@@ -137,9 +137,9 @@ def collect(directory):
             values = result.measurements
             if result.status != "ok":
                 # Retain early stops without using any partial measurements.
-                if ringing(bench) and "Timestep too small" in result.message:
+                if bench.startswith("sw_") and "Timestep too small" in result.message:
                     row["status"] = "step failure"
-                elif ringing(bench) and "ngspice exit -15" in result.message:
+                elif bench.startswith("sw_") and "ngspice exit -15" in result.message:
                     row["status"] = "terminated"
                 else:
                     raise ValueError(f"{key}: incomplete simulation {result.message}")
@@ -175,7 +175,7 @@ def validate(rows):
         versions.add(row["ngspice"])
         group = groups.setdefault(key[:2], {})
         setting = key[-1]
-        if row["status"] in ("step failure", "terminated") and ringing(key[0]) and base is None:
+        if row["status"] in ("step failure", "terminated") and key[0].startswith("sw_") and base is None:
             if any(row[k] for k in metrics(tb)):
                 raise ValueError(f"aborted measurement {key}")
             continue
@@ -221,8 +221,8 @@ def render(data):
              "Neither contributes partial readings. "
              "Each range includes P45, both methods and at least one finer run.", "",
              "P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching "
-             "and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the "
-             "0 nH runs at 75 ps with trtol 3. The inductive comparisons use chgtol 1e-14, "
+             "and 1 ns for absent rails. The 0 nH runs repeat with both methods at 75 ps and trtol 3, "
+             "and with trapezoidal integration at 100 ps. The inductive comparisons use chgtol 1e-14, "
              "undamped trapezoidal integration at 100 ps and Gear at 75 ps with reltol 5e-5. "
              "`sw_full_l2` also includes trapezoidal runs at 75 ps with reltol 5e-5. "
              "The absent-rail runs use both methods at 1 ns and 500 ps, with trtol 3 at 500 ps. "
