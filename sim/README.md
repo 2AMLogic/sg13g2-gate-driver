@@ -21,7 +21,8 @@ zero. The four ideal UVLO resistors have no variation.
 | `sw_full_l2`, `sw_lim_l2` | 2 nH each in OUT, VDDH and GND, 20 mΩ in each rail lead, 100 nF board decoupling with 1 nH ESL at the ideal supply. Current and charge are diagnostic. |
 | `iq` | OUT open, IN low then high, 20 µs settling. Both rails graded at 27 °C only. |
 | `uvh_hi`, `uvh_lo` | VDDH up/down at 1 V/ms with IN at VDDL and 0.7 VDDL, respectively. Both are high inputs. |
-| `uvl_track`, `uvl_07` | VDDL up/down at 1 V/ms, IN at VDDL(t) and 0.7 VDDL(t). |
+| `uvl_track`, `uvl_07` | VDDL up/down at 1 V/ms, IN at VDDL(t) and 0.7 VDDL(t). The level shifter starts low (`a` at VDDH, `b` at 0). |
+| `uvl_track_on`, `uvl_07_on` | The same ramps with the level shifter starting high. |
 | `seq_vddl_absent_toggle`, `seq_vddl_absent_hi` | VDDL absent, VDDH cycles at 1 V/µs. IN toggles 0–1.32 V or stays at 1.32 V. |
 | `seq_vddh_absent_toggle` | VDDH absent, VDDL cycles at 1 V/µs. IN toggles 0–1.32 V. |
 | `probe` | Historical device characterization. Outside the gate-driver table. |
@@ -34,7 +35,12 @@ midpoint. Pin extrema cover the entire transient relative to die ground.
 The point table includes pin minima/maxima, nominal-supply points, both
 temperatures outside IQ/DRV grading and ungraded ringing currents.
 
-Threshold ramps use 250 ns maximum steps. Release is the first rising-ramp
+Threshold ramps use `method=gear` and 25 ns maximum steps, compared with
+other settings by `tools/ramp_convergence.py` (results pending). With VDDL at
+zero nothing drives the level-shifter latch (`a`/`b`), so the VDDL benches
+preset each state with `.ic`. Otherwise round-off picks it. `v_det_r` and
+`v_det_f` are VDDL or VDDH when the detector output `uvok` crosses VDDH/2.
+`v_ba_det` is V(b) − V(a) at the rising trip. Release is the first rising-ramp
 sample above 0.20 V. Completion starts at the first subsequent sample
 (including release) at or above half VDDH and must persist to the end of
 the dwell. Assertion is the first falling-ramp sample below half VDDH.
@@ -55,8 +61,8 @@ SWSOA=0, independently of the stress grade. Points retain emitted
 warnings and failures. Truncated traces cannot pass.
 
 To regenerate the benches, first follow [the netlisting instructions](../design/README.md).
-After setting up the PDK below, run from the repository root. The replacement
-records used local ngspice 47, one simulator thread per deck and NumPy 2.6.0
+After setting up the PDK below, run from the repository root. The
+switching and IQ records used local ngspice 47, one simulator thread per deck and NumPy 2.6.0
 for the large trace tables. The default harness tests and summary check
 need only Python. Install NumPy for simulations and the signed-bias test.
 
@@ -65,7 +71,7 @@ python3 -m pip install numpy
 python3 sim/tools/build_benches.py --check
 cd sim
 for bench in sw_{full,lim}_{l0,l2} iq uvh_{hi,lo} uvl_{track,07} \
-             seq_vddl_absent_{toggle,hi} seq_vddh_absent_toggle
+             uvl_{track,07}_on seq_vddl_absent_{toggle,hi} seq_vddh_absent_toggle
 do
     python3 -m harness.cli run "$bench" --jobs 4 --num-threads 1 \
         --subset-reason "P45 uses +/-5% VDDH and paired VDDL. Generic +/-10% is outside SUP.2."
@@ -73,6 +79,19 @@ done
 cd ..
 python3 sim/tools/summarize.py
 python3 sim/tools/summarize.py --check
+```
+
+The newest ramp and absent-rail records predate the current benches, so
+`summarize.py --check` fails until the reruns are recorded. Resolved ramp
+traces are too large to copy back from the batch fleet. `fleet_points.py`
+scores them there through `repo-script-submit.py` and returns one JSON file per
+point. The harness refuses a file whose deck hash differs from the bench:
+
+```bash
+python3 sim/tools/fleet_points.py grid uvl_track           # on the instance
+python3 sim/tools/fleet_points.py convergence uvl_track    # solver comparison
+python3 sim/tools/ramp_convergence.py --collect sim/_fleet/convergence
+cd sim && python3 -m harness.cli run uvl_track --results _fleet/uvl_track --subset-reason "..."
 ```
 
 Runs with failed limits or incomplete points write records and exit 1.

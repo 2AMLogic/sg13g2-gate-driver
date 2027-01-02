@@ -1,5 +1,20 @@
 # Gate-driver run notes
 
+## Why the 04:31:41 ramp records are being replaced
+
+Review of PR 15 showed that the VDDL release voltage and the ramp stress
+peaks change with the maximum step and the integration method. At VDDL = 0
+both level-shifter inputs are low, so the latch `a`/`b` holds whatever state
+it has. The operating point found the unstable a = b balance and round-off
+then chose the side. A latch that started high let OUT follow the detector.
+One that started low delayed OUT until the shifter flipped. Both states are
+physically possible, so this is a design defect as well as a bench defect.
+
+The benches now preset each state, use 25 ns gear steps and record the
+detector trip separately from OUT release. `tools/ramp_convergence.py`
+defines the solver comparison. Treat the release, hysteresis and stress
+values in the 04:31:41 ramp records as dependent on solver settings.
+
 ## Replacement evidence, 2027-01-02 UTC
 
 The [P45 summary](p45-summary.md) uses the 04:31:41 switching and threshold
@@ -64,5 +79,6 @@ snapshots. They are preserved for provenance and excluded from grading.
 
 The [batch note on PR 15](https://github.com/2AMLogic/sg13g2-gate-driver/pull/15#issuecomment-8298737842)
 reports a separate 900 s output-copy timeout on `uvh_hi_soa`. No matching
-public klayout-tools issue could be verified. The replacement `uvh_hi`
-run scores waveforms locally.
+public klayout-tools issue existed then. The gap is now filed as
+[klayout-tools#12637](https://github.com/2AMLogic/klayout-tools/issues/12637).
+Ramp traces are scored on the fleet instead, so they are never copied back.

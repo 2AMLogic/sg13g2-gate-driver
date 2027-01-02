@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from harness import batch, report, runner, soa, tables, testbench, traces
+from harness import batch, fleet, report, runner, soa, tables, testbench, traces
 from tools import build_benches as benches
-from tools import summarize
+from tools import ramp_convergence, summarize
 
 SIM = Path(__file__).resolve().parents[1]
 
@@ -94,6 +94,55 @@ class TraceTests(unittest.TestCase):
                 self.assertNotIn("t_compl", traces.ramp(t, v, rail))
                 v["out"] = [0.2] * len(t)
                 self.assertNotIn("v_hr", traces.ramp(t, v, rail))
+
+    def test_detector_trip_is_separate_from_output_release(self):
+        """The output may wait for the level shifter long after uvok goes high."""
+        t = [0, .5e-3, .68e-3, .7e-3, .88e-3, .89e-3, 1.2e-3, 2e-3, 2.5e-3, 2.6e-3, 3.2e-3]
+        v = {"vddh": [3.0] * 11, "vddl": [0, .5, .68, .7, .88, .89, 1.2, 1.2, .7, .6, 0],
+             "uvok": [0, 3, 0, 3, 3, 3, 3, 3, 3, 0, 0],  # an early glitch is not the trip
+             "a": [3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0], "b": [0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3],
+             "out": [0, 0, 0, 0, .3, 3, 3, 3, 3, 0, 0]}
+        m = traces.ramp(t, v, "vddl")
+        self.assertEqual((m["v_det_r"], m["v_hr"], m["v_det_f"], m["v_hf"]), (.7, .88, .6, .6))
+        self.assertEqual(m["v_ba_det"], -3)
+        v["uvok"] = [0] * 11
+        self.assertNotIn("v_det_r", traces.ramp(t, v, "vddl"))
+
+    def test_vddl_ramps_preset_both_shifter_states(self):
+        for bench in benches.benches():
+            slug = bench["slug"]
+            if not slug.startswith("uv"):
+                continue
+            self.assertIn(f" 0 {benches.RAMP_MAX_STEP}", bench["tb"]["analyses"][0])
+            self.assertEqual(bench["tb"]["options"], ["method=gear"])
+            preset = [line for line in bench["spice"].splitlines() if line.startswith(".ic")]
+            expected = ([] if slug.startswith("uvh") else
+                        [".ic v(a)=0 v(b)='vdd_val'"] if slug.endswith("_on") else
+                        [".ic v(a)='vdd_val' v(b)=0"])
+            self.assertEqual(preset, expected)
+
+    def test_convergence_report_rebuilds(self):
+        self.assertEqual(ramp_convergence.render(), ramp_convergence.REPORT.read_text())
+
+    def test_fleet_results_refuse_another_deck_or_simulator(self):
+        tb, pt = testbench.load(SIM / "iq"), summarize.GRID[0]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+                fleet, "batch_deck_text", return_value="deck"):
+            base = Path(tmp)
+            log = base / "raw.log"
+            log.write_text("".join(f"m_{k} = 1e-6\n" for k in tb.measure))
+            done = runner.PointResult(pt, "ok", log_path=log)
+            path = fleet.save(base / "r", tb, None, done, "ngspice-47")
+            self.assertEqual(fleet.load_results(tb, None, [pt], base / "r")[0].status, "ok")
+            with self.assertRaises(fleet.FleetError):
+                fleet.load_results(tb, None, summarize.GRID[:2], base / "r")
+            data = json.loads(path.read_text())
+            path.write_text(json.dumps({**data, "deck_sha256": "0"}))
+            with self.assertRaises(fleet.FleetError):
+                fleet.load_results(tb, None, [pt], base / "r")
+            (base / "r" / "other.json").write_text(json.dumps({**data, "ngspice": "ngspice-46"}))
+            with self.assertRaises(fleet.FleetError):
+                fleet.simulator(base / "r")
 
     def test_thermal_scope_and_fail_closed_grading(self):
         self.assertEqual(summarize.unit("iq_l_in1"), "A")

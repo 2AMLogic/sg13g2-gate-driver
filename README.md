@@ -60,17 +60,27 @@ and [reproduction commands](sim/README.md).
   stress checks at any point. Five points per swing show ratified SOA.1
   violations. OUT ranges from −0.491 to 3.476 V. The 3.30 V transient
   ceiling is proposed and passes at 37/45 points per swing. Both swings
-  miss the proposed rising delay limit. Inductive off-leg currents are
+  miss the proposed rising delay limit. Relative to die GND, on-die VDDH dips
+  to 1.851 V and VDDL to 0.012 V, both below the UVLO thresholds, and IN
+  reaches −1.213 V. Inductive off-leg currents are
   diagnostic. A replay of the old 447 mA peak showed the PMOS turning
   back on. Adding the missing OUT inductor suppressed that second turn-on
   at the replayed point.
-- The proposed UVLO threshold and hysteresis bands fail at corners.
-  Measured release ranges are 1.988–2.721 V on VDDH and 0.637–1.024 V
-  on VDDL. No threshold ramp passes the complete stress checks at any point.
-  The VDDL ramps with IN tracking 100% and 70% of VDDL show ratified
-  SOA.1 violations at six and eight points respectively. Three 1 V/µs
-  absent-rail cases pass the measured UVL.8 and IN.2 checks. The largest
-  peak and settled mean currents are 42.371 µA and 1.6523 µA.
+- The recorded UVLO ramps are **not converged**, so their release, hysteresis
+  and peak-stress values are not results yet. They used 250 ns trapezoidal
+  steps. The largest recorded peak, 26.1 V VGD on `xbbp3`, and the VDDL
+  release voltages change with the step or integration method. No threshold
+  ramp passes the complete stress checks in those records. Reruns with 25 ns
+  gear steps and a [convergence comparison](sim/tools/ramp_convergence.py)
+  are not recorded yet, and the current summary check fails until they are.
+- **Open design defect:** with VDDL at zero, nothing drives the level-shifter
+  latch. If it starts high, OUT can release as soon as the VDDL detector
+  trips, even where that is below the 0.85 V band. If it starts low, OUT
+  waits until the shifter flips, which can hide a low detector trip. The
+  VDDL benches now preset each state and record the detector separately.
+- Three 1 V/µs absent-rail cases pass the measured UVL.8 and IN.2 checks.
+  The largest peak and settled mean currents are 42.371 µA and 1.6523 µA.
+  The settled windows began on an IN edge, so the mean can include edge charge.
 
 ### Work remaining in issue #3
 

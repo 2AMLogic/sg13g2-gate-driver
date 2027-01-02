@@ -88,6 +88,7 @@ def stress_rows(bundle, points, tb):
     fails = dict.fromkeys(points, 0)
     ratified = set()
     flags = 0
+    largest = (0.0, "")
     with (bundle / "stress.csv").open() as f:
         for r in csv.DictReader(f):
             cid = r["corner_id"]
@@ -97,6 +98,8 @@ def stress_rows(bundle, points, tb):
             if not math.isfinite(signed) or not math.isfinite(bound):
                 raise ValueError(f"{bundle}: invalid stress peak")
             bad = abs(signed) > bound + 1e-9
+            largest = max(largest, (abs(signed), f"{signed:.4g} V {r['pair'].upper()} on "
+                                                 f"`{r['device']}` at `{cid}`"))
             if r["status"] != ("FAIL" if bad else "PASS"):
                 raise ValueError(f"{bundle}: inconsistent stress verdict at {cid}")
             flags += r["model_flag"] == "True"
@@ -117,7 +120,8 @@ def stress_rows(bundle, points, tb):
         passed += not fails[cid]
     return (f"[Terminal stress]({bundle.relative_to(SIM_DIR)}/stress.csv) passes at "
             f"{passed}/45 points. {errors} unevaluable. **{len(ratified)} points with "
-            f"observed SOA.1 violations**. {flags} peaks above model thresholds.")
+            f"observed SOA.1 violations**. Largest peak {largest[1]}. "
+            f"{flags} peaks above model thresholds.")
 
 
 def load_points(bundle):
