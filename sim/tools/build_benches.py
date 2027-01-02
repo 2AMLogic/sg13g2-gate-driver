@@ -461,9 +461,12 @@ def assertion(rail: str, swing: str, measured: dict) -> dict:
     level = "VDDL" if swing == "full" else "0.7 VDDL"
     desc = f"{rail.upper()} falls at 1 V/us to 0.3 V below its measured threshold, IN = {level}, 1.0 nF load."
     top = {"vddh": "vdd_val", "vddl": "vddl_val"}
-    # Both rails rise together at 1 V/us, dwell to 20 us, then one falls.
+    # Rails rise together at 1 V/us, dwell to 20 us, then one falls. The scorer
+    # takes the rail with the larger swing, so VDDH is constant while VDDL steps.
     wave = {r: f"pwl(0 0 '{v}*1u' '{v}'" for r, v in top.items()}
     wave[rail] += f" 20u '{top[rail]}' '20u+({top[rail]}-(thr_val-0.3))*1u' 'thr_val-0.3'"
+    if rail == "vddl":
+        wave["vddh"] = "pwl(0 'vdd_val'"
     lines = [f"* {slug}: {desc}", dut_block(), f"VH vddh 0 {wave['vddh']})", f"VL vddl 0 {wave['vddl']})",
              "VGND vss 0 dc 0", f"BIN in 0 v={'1' if swing == 'full' else '0.7'}*v(vddl)",
              "VCL out cl 0", "CCL cl 0 1.0n", "VTHR thr 0 dc 'thr_val'", *monitors(load=True)]

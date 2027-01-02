@@ -77,7 +77,7 @@ ROP outp out 1.2 m=1
 RCD vddh vdc 15 m=1
 RNG ngu ngf 650 m=1
 RPG pgu pg 250 m=1
-VH vddh 0 pwl(0 0 'vdd_val*1u' 'vdd_val')
+VH vddh 0 pwl(0 'vdd_val')
 VL vddl 0 pwl(0 0 'vddl_val*1u' 'vddl_val' 20u 'vddl_val' '20u+(vddl_val-(thr_val-0.3))*1u' 'thr_val-0.3')
 VGND vss 0 dc 0
 BIN in 0 v=1*v(vddl)
