@@ -14,6 +14,20 @@ def ramp(time, volts, rail):
     release = next((i for i in range(start + 1) if out[i] > 0.20), None)
     assertion = next((i for i in range(end + 1, len(time)) if out[i] < half[i]), None)
     values = {}
+    if {"uvok", "a", "b"} <= volts.keys():
+        # Detector trip, separate from OUT: the last upward VDDH/2 crossing of
+        # uvok before the dwell ends, and the first downward one after it.
+        ok = [v >= h for v, h in zip(volts["uvok"], half)]
+        if ok[end]:
+            trip = end
+            while trip and ok[trip - 1]:
+                trip -= 1
+            values["v_det_r"] = swept[trip]
+            # Level-shifter state at the trip: b - a > 0 lets OUT go high.
+            values["v_ba_det"] = volts["b"][trip] - volts["a"][trip]
+            lost = next((i for i in range(end + 1, len(time)) if not ok[i]), None)
+            if lost is not None:
+                values["v_det_f"] = swept[lost]
     if release is not None:
         values.update(t_release=time[release], v_hr=swept[release])
         if release:

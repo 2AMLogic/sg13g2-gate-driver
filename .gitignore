@@ -16,6 +16,8 @@ sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
 sim/*/_selftest/
+# scored fleet results, imported by harness.cli run --results
+sim/_fleet/
 # local klt install, created by the setup script
 .venv/
 # this machine's PDK location (sim/pdk.py)

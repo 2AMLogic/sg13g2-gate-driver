@@ -17,7 +17,10 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.25u 6.6m 0 0.25u"
+    "tran 0.25u 6.6m 0 25n"
+  ],
+  "options": [
+    "method=gear"
   ],
   "measure": {
     "v_hr": "@trace",
@@ -29,7 +32,10 @@
     "vout_post": "@trace",
     "t_assert": "@trace",
     "t_release": "@trace",
-    "t_falling": "@trace"
+    "t_falling": "@trace",
+    "v_det_r": "@trace",
+    "v_det_f": "@trace",
+    "v_ba_det": "@trace"
   },
   "checks": {
     "v_hr": {

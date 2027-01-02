@@ -296,6 +296,19 @@ def cmd_run(args: argparse.Namespace) -> int:
     if isinstance(pre, int):
         return pre
     ngspice, tc_summary = pre
+    if args.results:
+        from . import fleet
+        try:
+            ngspice = fleet.simulator(Path(args.results))
+        except (OSError, ValueError, KeyError, fleet.FleetError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        pins = toolchain_mod.load_pins(SIM_DIR)
+        drifts = toolchain_mod.check(pdk.version, ngspice, sys.version.split()[0], pins)
+        if drifts and not args.allow_toolchain_drift:
+            print(toolchain_mod.format_drifts(drifts), file=sys.stderr)
+            return 3
+        tc_summary = toolchain_mod.summary(drifts, pins, allowed=args.allow_toolchain_drift)
 
     # Whether a record's raw logs and decks are committed is read before any
     # workspace, bundle or simulator exists, like the pins above: a malformed
@@ -385,7 +398,10 @@ def _simulate_and_record(
     snapshot and record. Returns the exit code, or ``None`` if a reserved
     record could not be written. ``raw_evidence`` (report.load_raw_evidence)
     decides whether the record may carry simulator output."""
-    if getattr(args, "backend", "local") == "batch":
+    if getattr(args, "results", ""):
+        from . import fleet
+        results = fleet.load_results(tb, pdk, points, Path(args.results), log_dir)
+    elif getattr(args, "backend", "local") == "batch":
         from . import batch
         results, report = batch.run_grid_batch(tb, pdk, points, workdir, workdir, log_dir)
         print(f"klt sim: status {report.get('status')} -- {workdir / 'report.json'}")
@@ -631,6 +647,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--backend", choices=("local", "batch"), default="local",
                        help="'batch' ships the composed grid as one klt sim deck-list request "
                             "(see harness/batch.py); 'local' runs ngspice here")
+    p_run.add_argument("--results", default="",
+                       help="record points already simulated and scored by "
+                            "sim/tools/fleet_points.py, from this directory")
     p_run.set_defaults(func=cmd_run)
 
     p_selftest = sub.add_parser("selftest", help="negative-control corner-switching self-test")

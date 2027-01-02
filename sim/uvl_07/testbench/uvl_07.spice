@@ -1,4 +1,4 @@
-* uvl_07: VDDL UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL(t), 1.0 nF load.
+* uvl_07: VDDL UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL(t), 1.0 nF load. Level shifter starts low.
 * ---- DUT: design/gate_driver.spice (klt netlist of design/gate_driver.sch) ----
 XIINP in vddl ing vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 XIIP1 inb ing vddl vddl sg13_lv_pmos w=1u l=0.13u ng=1 m=1
@@ -76,6 +76,7 @@ RUH1 vddh uht 1.8meg m=1
 RUH2 uht vss 1meg m=1
 VSP vddh vhp 0
 VSN vsn vss 0
+.ic v(a)='vdd_val' v(b)=0
 VH vddh 0 dc 'vdd_val'
 VL vddl 0 pwl(0 0 'vddl_val*1m' 'vddl_val' 1.5m 'vddl_val' '(1.5+vddl_val)*1m' 0 3.0m 0)
 VGND vss 0 dc 0

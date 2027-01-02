@@ -114,7 +114,7 @@ def supplies(inductance: str, decoupling: bool) -> list[str]:
     ] if decoupling else [])
 
 
-def transient(slug, lines, description, profile, analysis, measurements, checks):
+def transient(slug, lines, description, profile, analysis, measurements, checks, options=()):
     """One solver trace for both the functional rows and every stress screen."""
     return {
         "slug": slug, "spice": "\n".join(lines) + "\n",
@@ -124,6 +124,7 @@ def transient(slug, lines, description, profile, analysis, measurements, checks)
             "nominal_supply_v": NOMINAL_VDDH, "supply_tolerance": VDDH_TOL,
             "temperatures_c": [-40, 27, 125], "corners": ["mos"],
             "params": {"vddl_val": VDDL_OF_VDDH}, "analyses": [analysis],
+            **({"options": list(options)} if options else {}),
             "measure": {name: "@trace" for name in measurements}, "checks": checks,
             "soa": {"bounds": SOA_BOUNDS, "profile": profile},
             "evidence": {"record_kind": "corner-matrix", "data_provenance":
@@ -217,7 +218,15 @@ RAMP_CHECKS_L = {
 }
 
 
-def ramp(slug: str, rail: str, in_src: str, in_desc: str) -> dict:
+#: Ramp solver settings, chosen by sim/tools/ramp_convergence.py.
+RAMP_MAX_STEP = "25n"
+RAMP_OPTIONS = ("method=gear",)
+
+
+def ramp(slug: str, rail: str, in_src: str, in_desc: str, shifter: str = "") -> dict:
+    """``shifter`` presets the latch a/b that VDDL = 0 leaves undriven. Without
+    it the operating point lands on the unstable a = b balance and solver
+    round-off picks the state."""
     high = rail == "VDDH"
     param = "vdd_val" if high else "vddl_val"
     # Both slopes are exactly 1 V/ms. The falling ramp starts at a common
@@ -226,8 +235,11 @@ def ramp(slug: str, rail: str, in_src: str, in_desc: str) -> dict:
     pulse = (f"pwl(0 0 '{param}*1m' '{param}' {start}m '{param}' "
              f"'({start}+{param})*1m' 0 {stop}m 0)")
     desc = f"{rail} UVLO threshold ramp at 1 V/ms, IN = {in_desc}, 1.0 nF load."
+    if shifter:
+        desc += f" Level shifter starts {shifter}."
+    preset = {"": [], "low": [".ic v(a)='vdd_val' v(b)=0"], "high": [".ic v(a)=0 v(b)='vdd_val'"]}[shifter]
     lines = [
-        f"* {slug}: {desc}", dut_block(),
+        f"* {slug}: {desc}", dut_block(), *preset,
         "VH vddh 0 " + (pulse if high else "dc 'vdd_val'"),
         "VL vddl 0 " + ("dc 'vddl_val'" if high else pulse),
         "VGND vss 0 dc 0", f"BIN in 0 {in_src}", "VCL out cl 0", "CCL cl 0 1.0n",
@@ -235,8 +247,9 @@ def ramp(slug: str, rail: str, in_src: str, in_desc: str) -> dict:
     checks = dict(RAMP_CHECKS_H if high else RAMP_CHECKS_L)
     # UVL.10 needs a separate 1 V/us step to the point-specific threshold
     # minus 0.3 V. Retain the slow-ramp delay without claiming that test.
-    return transient(slug, lines, desc, rail.lower(), f"tran 0.25u {stop}m 0 0.25u",
-                     [*checks, "t_assert", "t_release", "t_falling"], checks)
+    return transient(slug, lines, desc, rail.lower(), f"tran 0.25u {stop}m 0 {RAMP_MAX_STEP}",
+                     [*checks, "t_assert", "t_release", "t_falling", "v_det_r", "v_det_f", "v_ba_det"],
+                     checks, RAMP_OPTIONS)
 
 
 SEQ_CHECKS_ABS = {
@@ -260,12 +273,12 @@ def rail_absent(slug: str, absent: str, in_desc: str, in_card: str) -> dict:
         lines += ["VH vddh_b 0 pwl(0 0 'vdd_val*1u' 'vdd_val' 5u 'vdd_val' '(5+vdd_val)*1u' 0 10u 0)", "VH0 vddh vddh_b 0",
                   "VL vddl 0 dc 0",
                   "Biin iin 0 v=abs(i(vin))", "Bil il 0 v=abs(i(vl))", "Bih ih 0 v=abs(i(vh0))"]
-        on, off, stop = "from=4.5u to=4.9u", "from=9.5u to=9.9u", "10.01u"
+        on, off, stop = "from=4.6u to=4.9u", "from=9.6u to=9.9u", "10.01u"
     else:
         lines += ["VH vddh 0 dc 0", "VL vddl_b 0 pwl(0 0 'vddl_val*1u' 'vddl_val' 3u 'vddl_val' '(3+vddl_val)*1u' 0 6u 0)",
                   "VL0 vddl vddl_b 0",
                   "Biin iin 0 v=abs(i(vin))", "Bil il 0 v=abs(i(vl0))", "Bih ih 0 v=abs(i(vh))"]
-        on, off, stop = "from=2.5u to=2.9u", "from=5.5u to=5.9u", "6.01u"
+        on, off, stop = "from=2.6u to=2.9u", "from=5.6u to=5.9u", "6.01u"
     if in_card == "toggle":
         # Explicit breakpoints every 100 ps on each 1 ns ramp, with an
         # adaptive step during the half-microsecond plateaus.
@@ -315,8 +328,10 @@ def benches() -> list[dict]:
     out.append(iq())
     out.append(ramp("uvh_hi", "VDDH", "v=v(vddl)", "VDDL (sustained high)"))
     out.append(ramp("uvh_lo", "VDDH", "v=0.7*v(vddl)", "0.7 VDDL (logic-limit high)"))
-    out.append(ramp("uvl_track", "VDDL", "v=v(vddl)", "VDDL(t)"))
-    out.append(ramp("uvl_07", "VDDL", "v=0.7*v(vddl)", "0.7 VDDL(t)"))
+    out.append(ramp("uvl_track", "VDDL", "v=v(vddl)", "VDDL(t)", "low"))
+    out.append(ramp("uvl_07", "VDDL", "v=0.7*v(vddl)", "0.7 VDDL(t)", "low"))
+    out.append(ramp("uvl_track_on", "VDDL", "v=v(vddl)", "VDDL(t)", "high"))
+    out.append(ramp("uvl_07_on", "VDDL", "v=0.7*v(vddl)", "0.7 VDDL(t)", "high"))
     out.append(rail_absent("seq_vddl_absent_toggle", "VDDL", "0 <-> 1.32 V at 1 MHz, 1 ns edges",
                            "toggle"))
     out.append(rail_absent("seq_vddl_absent_hi", "VDDL", "1.32 V held", "VIN in 0 dc 1.32"))

@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Simulate and score bench points on a fleet instance, returning only JSON.
+
+Submitted by ``repo-script-submit.py`` (see sim/README.md), one shard per bench
+or per convergence set. Not for running a grid on a shared worker.
+
+  fleet_points.py grid <bench>...            the bench's P45 grid as committed
+  fleet_points.py convergence <bench>...     sim/tools/ramp_convergence.py's cases
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import os
+import shutil
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+SIM_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SIM_DIR))
+
+from harness import corners, fleet, osdi, pdk as pdk_mod, runner, testbench  # noqa: E402
+from tools import ramp_convergence  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("grid", "convergence"))
+    parser.add_argument("benches", nargs="+")
+    parser.add_argument("--out", type=Path, default=SIM_DIR / "_fleet")
+    parser.add_argument("--corners", default="mos", help="comma-separated, grid mode only")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count())
+    parser.add_argument("--timeout", type=int, default=2400)
+    args = parser.parse_args()
+    os.environ.setdefault("PDK", os.environ.get("PDK_VARIANT", "ihp-sg13g2"))
+    pdk = pdk_mod.find_pdk(SIM_DIR)
+    osdi.check(pdk)
+    ngspice = runner.ngspice_version()
+    tasks = []
+    for bench in args.benches:
+        tb = testbench.load(str(SIM_DIR / bench))
+        points = corners.build_grid(corners.resolve_corners(args.corners.split(",")), tb.temperatures_c,
+                                    corners.supply_points(tb.nominal_supply_v, tb.supply_tolerance))
+        if args.mode == "grid":
+            tasks += [(tb, point, args.out / bench) for point in points]
+        else:
+            tasks += [(variant, point, args.out / "convergence" / bench / label)
+                      for point in points if point.corner_id in ramp_convergence.POINTS[bench]
+                      for label, variant in ramp_convergence.variants(tb)]
+
+    def one(task):
+        tb, point, out = task
+        work = Path(tempfile.mkdtemp(prefix=f"{tb.name}-"))
+        tb = dataclasses.replace(tb)  # freeze() binds a testbench to one directory
+        testbench.freeze(tb, work / "frozen")
+        result = runner.run_point(tb, pdk, point, work, args.timeout, num_threads=1)
+        fleet.save(out, tb, pdk, result, ngspice)
+        shutil.rmtree(work)
+        print(out.relative_to(args.out), point.corner_id, result.status, f"{result.seconds:.0f}s", flush=True)
+
+    with ThreadPoolExecutor(args.jobs) as pool:
+        list(pool.map(one, tasks))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
