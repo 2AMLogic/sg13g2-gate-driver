@@ -1,0 +1,98 @@
+* seq_vddh_absent_toggle: VDDH held at 0 V while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.
+* ---- DUT: design/gate_driver.spice (klt netlist of design/gate_driver.sch) ----
+XIIP1 inb in vddl vddl sg13_lv_pmos w=5u l=0.13u ng=1 m=1
+XIIN1 inb in vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XIIP2 in2 inb vddl vddl sg13_lv_pmos w=8u l=0.13u ng=1 m=1
+XIIN2 in2 inb vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
+XLSP1 a b vddh vddh sg13_hv_pmos w=2.5u l=1.0u ng=1 m=1
+XLSP2 b a vddh vddh sg13_hv_pmos w=2.5u l=1.0u ng=1 m=1
+XLSN1 a in2 vss vss sg13_hv_nmos w=28u l=0.6u ng=1 m=1
+XLSN2 b inb vss vss sg13_hv_nmos w=28u l=0.6u ng=1 m=1
+XLSN3 a b vss vss sg13_hv_nmos w=5u l=0.6u ng=1 m=1
+XLSN4 b a vss vss sg13_hv_nmos w=5u l=0.6u ng=1 m=1
+XLSA a a a vss sg13_hv_nmos w=20u l=0.6u ng=1 m=1
+XLSB b b b vss sg13_hv_nmos w=20u l=0.6u ng=1 m=1
+XLSR b u vss vss sg13_hv_nmos w=4u l=0.6u ng=1 m=1
+XBBP1 pgbb a vddh vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBP2 pgb ng pgbb vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBN1 pgb a vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBN2 pgb ng vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBP3 ngbb b vddh vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBP4 ng pgb ngbb vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBN3 ng b vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBN4 ng pgb vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBC1 pgb pgb pgb vss sg13_hv_nmos w=95u l=0.6u ng=1 m=1
+XBBC2 ng ng ng vss sg13_hv_nmos w=107u l=0.6u ng=1 m=1
+XPG1P pg1 pgb vddh vddh sg13_hv_pmos w=6u l=0.5u ng=1 m=1
+XPG1N pg1 pgb vss vss sg13_hv_nmos w=3.0u l=0.6u ng=1 m=1
+XPG2P pg2 pg1 vddh vddh sg13_hv_pmos w=20u l=0.5u ng=1 m=1
+XPG2N pg2 pg1 vss vss sg13_hv_nmos w=10.0u l=0.6u ng=1 m=1
+XPG3P pg pg2 vddh vddh sg13_hv_pmos w=90u l=0.5u ng=1 m=1
+XPG3Q pg uvok vddh vddh sg13_hv_pmos w=40u l=0.5u ng=1 m=1
+XPG3N pgu pg2 pgd vss sg13_hv_nmos w=40u l=0.6u ng=1 m=2
+XPG3M pgd uvok vss vss sg13_hv_nmos w=40u l=0.6u ng=1 m=2
+XOPM outp pg vhp vddh sg13_hv_pmos w=20u l=0.5u ng=1 m=120
+XNG1P ng1 ng vddh vddh sg13_hv_pmos w=6u l=0.5u ng=1 m=1
+XNG1N ng1 ng vss vss sg13_hv_nmos w=3.0u l=0.6u ng=1 m=1
+XNG2P ng2 ng1 vddh vddh sg13_hv_pmos w=12u l=0.5u ng=1 m=1
+XNG2N ng2 ng1 vss vss sg13_hv_nmos w=6.0u l=0.6u ng=1 m=1
+XNG3P ng3 ng2 vddh vddh sg13_hv_pmos w=24u l=0.5u ng=1 m=1
+XNG3N ng3 ng2 vss vss sg13_hv_nmos w=12.0u l=0.6u ng=1 m=1
+XNG4P ngu ng3 vddh vddh sg13_hv_pmos w=20u l=0.5u ng=1 m=1
+XNG4Q ngu uvok vddh vddh sg13_hv_pmos w=20u l=0.5u ng=1 m=1
+XNG4N ngf ng3 ngd vss sg13_hv_nmos w=55u l=0.6u ng=1 m=1
+XNG4M ngd uvok vss vss sg13_hv_nmos w=55u l=0.6u ng=1 m=1
+XONM outn ngf vsn vss sg13_hv_nmos w=20u l=0.6u ng=1 m=80
+XCLM out u vss vss sg13_hv_nmos w=120u l=0.6u ng=1 m=1
+XCDE vss vdc vss vss sg13_hv_nmos w=10u l=10u ng=1 m=20
+XUHP1 uref uref vddh vddh sg13_hv_pmos w=4u l=2u ng=1 m=1
+XUHN urefn urefn vss vss sg13_hv_nmos w=20u l=0.6u ng=1 m=1
+XUHP2 uhq uref vddh vddh sg13_hv_pmos w=4u l=2u ng=1 m=1
+XUHK uhq vss vddh vddh sg13_hv_pmos w=0.3u l=20u ng=1 m=1
+XUHNA uhq uht vss vss sg13_hv_nmos w=5.1u l=7.5u ng=1 m=1
+XUHP3 uhq uref uhsw vddh sg13_hv_pmos w=0.85u l=2u ng=1 m=1
+XUHP4 uhsw uhqb vddh vddh sg13_hv_pmos w=4u l=0.5u ng=1 m=1
+XUH1P uhqb uhq vddh vddh sg13_hv_pmos w=6u l=0.6u ng=1 m=1
+XUH1N uhqb uhq vss vss sg13_hv_nmos w=3.0u l=0.6u ng=1 m=1
+XULP2 ulq uref vddh vddh sg13_hv_pmos w=1.4u l=2u ng=1 m=1
+XULNA ulq vddl vss vss sg13_hv_nmos w=2.5u l=3u ng=1 m=1
+XULP3 ulq uref ulsw vddh sg13_hv_pmos w=2.1u l=2u ng=1 m=1
+XULP4 ulsw ulok vddh vddh sg13_hv_pmos w=4u l=0.5u ng=1 m=1
+XULIP ulok ulq vddh vddh sg13_hv_pmos w=6u l=0.6u ng=1 m=1
+XULIN ulok ulq vss vss sg13_hv_nmos w=3.0u l=0.6u ng=1 m=1
+XUNDP u uhqb vddh vddh sg13_hv_pmos w=8u l=0.6u ng=1 m=1
+XUNDQ u ulok vddh vddh sg13_hv_pmos w=8u l=0.6u ng=1 m=1
+XUNDN u uhqb ud vss sg13_hv_nmos w=8u l=0.6u ng=1 m=1
+XUNDM ud ulok vss vss sg13_hv_nmos w=8u l=0.6u ng=1 m=1
+XUVKP uvok u vddh vddh sg13_hv_pmos w=20u l=0.6u ng=1 m=1
+XUVKN uvok u vss vss sg13_hv_nmos w=10u l=0.6u ng=1 m=1
+RUH0 uref urefn 220k m=1
+RUHK uhqb vss 10meg m=1
+RUH1 vddh uht 1660k m=1
+RUH2 uht vss 1140k m=1
+VSP vddh vhp 0
+VSN vsn vss 0
+RON outn out 3 m=1
+ROP outp out 1.2 m=1
+RCD vddh vdc 15 m=1
+RNG ngu ngf 650 m=1
+RPG pgu pg 250 m=1
+VSW vddl_b 0 pwl(0 0 'vddl_val*1u' 'vddl_val' 3u 'vddl_val' '(3+vddl_val)*1u' 0 6u 0)
+VLS vddl_b vddl 0
+VHS 0 vddh 0
+VGND vss 0 dc 0
+VIN in 0 pwl(0n 0 0.1n 0.132 0.2n 0.264 0.3n 0.396 0.4n 0.528 0.5n 0.66 0.6n 0.792 0.7n 0.924 0.8n 1.056 0.9n 1.188 1n 1.32
++ 500n 1.32 500.1n 1.188 500.2n 1.056 500.3n 0.924 500.4n 0.792 500.5n 0.66 500.6n 0.528 500.7n 0.396 500.8n 0.264 500.9n 0.132 501n 0
++ 1000n 0 1000.1n 0.132 1000.2n 0.264 1000.3n 0.396 1000.4n 0.528 1000.5n 0.66 1000.6n 0.792 1000.7n 0.924 1000.8n 1.056 1000.9n 1.188 1001n 1.32
++ 1500n 1.32 1500.1n 1.188 1500.2n 1.056 1500.3n 0.924 1500.4n 0.792 1500.5n 0.66 1500.6n 0.528 1500.7n 0.396 1500.8n 0.264 1500.9n 0.132 1501n 0
++ 2000n 0 2000.1n 0.132 2000.2n 0.264 2000.3n 0.396 2000.4n 0.528 2000.5n 0.66 2000.6n 0.792 2000.7n 0.924 2000.8n 1.056 2000.9n 1.188 2001n 1.32
++ 2500n 1.32 2500.1n 1.188 2500.2n 1.056 2500.3n 0.924 2500.4n 0.792 2500.5n 0.66 2500.6n 0.528 2500.7n 0.396 2500.8n 0.264 2500.9n 0.132 2501n 0
++ 3000n 0 3000.1n 0.132 3000.2n 0.264 3000.3n 0.396 3000.4n 0.528 3000.5n 0.66 3000.6n 0.792 3000.7n 0.924 3000.8n 1.056 3000.9n 1.188 3001n 1.32
++ 3500n 1.32 3500.1n 1.188 3500.2n 1.056 3500.3n 0.924 3500.4n 0.792 3500.5n 0.66 3500.6n 0.528 3500.7n 0.396 3500.8n 0.264 3500.9n 0.132 3501n 0
++ 4000n 0 4000.1n 0.132 4000.2n 0.264 4000.3n 0.396 4000.4n 0.528 4000.5n 0.66 4000.6n 0.792 4000.7n 0.924 4000.8n 1.056 4000.9n 1.188 4001n 1.32
++ 4500n 1.32 4500.1n 1.188 4500.2n 1.056 4500.3n 0.924 4500.4n 0.792 4500.5n 0.66 4500.6n 0.528 4500.7n 0.396 4500.8n 0.264 4500.9n 0.132 4501n 0
++ 5000n 0 5000.1n 0.132 5000.2n 0.264 5000.3n 0.396 5000.4n 0.528 5000.5n 0.66 5000.6n 0.792 5000.7n 0.924 5000.8n 1.056 5000.9n 1.188 5001n 1.32
++ 5500n 1.32 5500.1n 1.188 5500.2n 1.056 5500.3n 0.924 5500.4n 0.792 5500.5n 0.66 5500.6n 0.528 5500.7n 0.396 5500.8n 0.264 5500.9n 0.132 5501n 0
++ 6000n 0 6000.1n 0.132 6000.2n 0.264 6000.3n 0.396 6000.4n 0.528 6000.5n 0.66 6000.6n 0.792 6000.7n 0.924 6000.8n 1.056 6000.9n 1.188 6001n 1.32)
+VCL out cl 0
+CCL cl 0 1.0n
