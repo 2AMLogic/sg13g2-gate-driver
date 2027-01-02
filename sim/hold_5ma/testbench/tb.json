@@ -21,9 +21,8 @@
   ],
   "options": [
     "method=gear",
-    "trtol=0.1",
     "reltol=1e-4",
-    "chgtol=1e-18"
+    "chgtol=1e-14"
   ],
   "measure": {
     "v_hold_1_lo": "@trace",

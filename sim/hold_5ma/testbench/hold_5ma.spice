@@ -108,3 +108,48 @@ VIN in 0 pwl(0 0
 IFRC 0 out pwl(0 0 2.5u 0 3u 5m)
 VCL out cl 0
 CCL cl 0 1.0n
+Ea rep_a 0 a 0 1
+Ca rep_a 0 10p
+Ia rep_a 0 1m
+Eb rep_b 0 b 0 1
+Cb rep_b 0 10p
+Ib rep_b 0 1m
+Epg rep_pg 0 pg 0 1
+Cpg rep_pg 0 10p
+Ipg rep_pg 0 1m
+Engf rep_ngf 0 ngf 0 1
+Cngf rep_ngf 0 10p
+Ingf rep_ngf 0 1m
+Eout rep_out 0 out 0 1
+Cout rep_out 0 10p
+Iout rep_out 0 1m
+Eu rep_u 0 u 0 1
+Cu rep_u 0 10p
+Iu rep_u 0 1m
+Euvok rep_uvok 0 uvok 0 1
+Cuvok rep_uvok 0 10p
+Iuvok rep_uvok 0 1m
+Euhqb rep_uhqb 0 uhqb 0 1
+Cuhqb rep_uhqb 0 10p
+Iuhqb rep_uhqb 0 1m
+Eulq rep_ulq 0 ulq 0 1
+Culq rep_ulq 0 10p
+Iulq rep_ulq 0 1m
+Eulok rep_ulok 0 ulok 0 1
+Culok rep_ulok 0 10p
+Iulok rep_ulok 0 1m
+Euhq rep_uhq 0 uhq 0 1
+Cuhq rep_uhq 0 10p
+Iuhq rep_uhq 0 1m
+Einb rep_inb 0 inb 0 1
+Cinb rep_inb 0 10p
+Iinb rep_inb 0 1m
+Ein2 rep_in2 0 in2 0 1
+Cin2 rep_in2 0 10p
+Iin2 rep_in2 0 1m
+Eng rep_ng 0 ng 0 1
+Cng rep_ng 0 10p
+Ing rep_ng 0 1m
+Epgb rep_pgb 0 pgb 0 1
+Cpgb rep_pgb 0 10p
+Ipgb rep_pgb 0 1m

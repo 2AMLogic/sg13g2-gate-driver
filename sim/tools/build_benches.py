@@ -466,14 +466,14 @@ def assertion(rail: str, swing: str, measured: dict) -> dict:
     wave[rail] += f" 20u '{top[rail]}' '20u+({top[rail]}-(thr_val-0.3))*1u' 'thr_val-0.3'"
     lines = [f"* {slug}: {desc}", dut_block(), f"VH vddh 0 {wave['vddh']})", f"VL vddl 0 {wave['vddl']})",
              "VGND vss 0 dc 0", f"BIN in 0 v={'1' if swing == 'full' else '0.7'}*v(vddl)",
-             "VCL out cl 0", "CCL cl 0 1.0n", "VTHR thr 0 dc 'thr_val'", *monitors()]
+             "VCL out cl 0", "CCL cl 0 1.0n", "VTHR thr 0 dc 'thr_val'", *monitors(load=True)]
     checks = {
         "out_before_gap": {"min": -0.05, "description": "precondition: OUT high before the step"},
         "t_assert": {"max": 500e-9, "description": "UVL.10 (proposed) OUT <= 0.20 V within 500 ns of the falling threshold"},
         "vout_post": {"max": 0.20, "description": "UVL.8 (proposed) OUT <= 0.20 V after the assertion window"},
     }
     return transient(slug, lines, desc, "step", "tran 1n 25u 0 5n", [*checks, "v_end_margin"], checks,
-                     RAMP_OPTIONS, {"thr_val": {cid: pair[1] for cid, pair in measured[rail, swing].items()}})
+                     SEQUENCE_OPTIONS, {"thr_val": {cid: pair[1] for cid, pair in measured[rail, swing].items()}})
 
 
 #: UVL.9 rail states (VDDH, VDDL); each undervoltage rail is approached from below.
@@ -497,11 +497,11 @@ def hold() -> dict:
         vin += [f"{at + 10}u 0", f"{at + 10.001:.3f}u '{top}'", f"{at + 19.9:.1f}u '{top}'", f"{at + 19.901:.3f}u 0"]
     lines = [f"* {slug}: {desc}", dut_block(), "VH vddh 0 pwl(" + " ".join(h) + ")",
              "VL vddl 0 pwl(" + " ".join(l) + ")", "VGND vss 0 dc 0", "VIN in 0 pwl(" + "\n+ ".join(vin) + ")",
-             f"IFRC 0 out {force}", "VCL out cl 0", "CCL cl 0 1.0n"]
+             f"IFRC 0 out {force}", "VCL out cl 0", "CCL cl 0 1.0n", *monitors(load=True)]
     names = [f"v_hold_{k + 1}_{t}" for k in range(len(HOLD_STATES)) for t in ("lo", "hi")]
     checks = {n: {"max": 0.20, "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = "
                   + "/".join(HOLD_STATES[int(n[7]) - 1])} for n in names}
-    return transient(slug, lines, desc, "hold", "tran 1n 124u 0 20n", names, checks, RAMP_OPTIONS)
+    return transient(slug, lines, desc, "hold", "tran 1n 124u 0 20n", names, checks, SEQUENCE_OPTIONS)
 
 
 def benches(measured: dict | None = None) -> list[dict]:
