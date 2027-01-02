@@ -207,7 +207,7 @@
     }
   },
   "analyses": [
-    "tran 1n 6450u 0 2u"
+    "tran 1n 6450u 0 1u"
   ],
   "options": [
     "method=gear",

@@ -1,0 +1,354 @@
+{
+  "name": "pwr_both_ms_hi7",
+  "netlist": "pwr_both_ms_hi7.spice",
+  "description": "Startup and shutdown at 1 V/ms, both rails together, IN = 0.7 VDDL(t), 1.0 nF load.",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "point_params": {
+    "vhr_val": {
+      "tt_-40c_2.85v": 2.5002,
+      "tt_-40c_3.00v": 2.5002,
+      "tt_-40c_3.15v": 2.5002,
+      "tt_27c_2.85v": 2.4386,
+      "tt_27c_3.00v": 2.4386,
+      "tt_27c_3.15v": 2.4386,
+      "tt_125c_2.85v": 2.4185,
+      "tt_125c_3.00v": 2.4185,
+      "tt_125c_3.15v": 2.4185,
+      "ff_-40c_2.85v": 2.332,
+      "ff_-40c_3.00v": 2.332,
+      "ff_-40c_3.15v": 2.332,
+      "ff_27c_2.85v": 2.267,
+      "ff_27c_3.00v": 2.267,
+      "ff_27c_3.15v": 2.267,
+      "ff_125c_2.85v": 2.2354,
+      "ff_125c_3.00v": 2.2354,
+      "ff_125c_3.15v": 2.2354,
+      "ss_-40c_2.85v": 2.6577,
+      "ss_-40c_3.00v": 2.6577,
+      "ss_-40c_3.15v": 2.6577,
+      "ss_27c_2.85v": 2.5992,
+      "ss_27c_3.00v": 2.5992,
+      "ss_27c_3.15v": 2.5992,
+      "ss_125c_2.85v": 2.5897,
+      "ss_125c_3.00v": 2.5897,
+      "ss_125c_3.15v": 2.5897,
+      "fs_-40c_2.85v": 2.3586,
+      "fs_-40c_3.00v": 2.3586,
+      "fs_-40c_3.15v": 2.3586,
+      "fs_27c_2.85v": 2.2886,
+      "fs_27c_3.00v": 2.2886,
+      "fs_27c_3.15v": 2.2886,
+      "fs_125c_2.85v": 2.2517,
+      "fs_125c_3.00v": 2.2517,
+      "fs_125c_3.15v": 2.2517,
+      "sf_-40c_2.85v": 2.6325,
+      "sf_-40c_3.00v": 2.6325,
+      "sf_-40c_3.15v": 2.6325,
+      "sf_27c_2.85v": 2.5786,
+      "sf_27c_3.00v": 2.5786,
+      "sf_27c_3.15v": 2.5786,
+      "sf_125c_2.85v": 2.5745,
+      "sf_125c_3.00v": 2.5745,
+      "sf_125c_3.15v": 2.5745
+    },
+    "vhf_val": {
+      "tt_-40c_2.85v": 2.3632,
+      "tt_-40c_3.00v": 2.3632,
+      "tt_-40c_3.15v": 2.3632,
+      "tt_27c_2.85v": 2.2746,
+      "tt_27c_3.00v": 2.2746,
+      "tt_27c_3.15v": 2.2746,
+      "tt_125c_2.85v": 2.1942,
+      "tt_125c_3.00v": 2.1942,
+      "tt_125c_3.15v": 2.1942,
+      "ff_-40c_2.85v": 2.1997,
+      "ff_-40c_3.00v": 2.1997,
+      "ff_-40c_3.15v": 2.1997,
+      "ff_27c_2.85v": 2.1092,
+      "ff_27c_3.00v": 2.1092,
+      "ff_27c_3.15v": 2.1092,
+      "ff_125c_2.85v": 2.0213,
+      "ff_125c_3.00v": 2.0213,
+      "ff_125c_3.15v": 2.0213,
+      "ss_-40c_2.85v": 2.5162,
+      "ss_-40c_3.00v": 2.5162,
+      "ss_-40c_3.15v": 2.5162,
+      "ss_27c_2.85v": 2.4292,
+      "ss_27c_3.00v": 2.4292,
+      "ss_27c_3.15v": 2.4292,
+      "ss_125c_2.85v": 2.3555,
+      "ss_125c_3.00v": 2.3555,
+      "ss_125c_3.15v": 2.3555,
+      "fs_-40c_2.85v": 2.2248,
+      "fs_-40c_3.00v": 2.2248,
+      "fs_-40c_3.15v": 2.2248,
+      "fs_27c_2.85v": 2.1285,
+      "fs_27c_3.00v": 2.1285,
+      "fs_27c_3.15v": 2.1285,
+      "fs_125c_2.85v": 2.0322,
+      "fs_125c_3.00v": 2.0322,
+      "fs_125c_3.15v": 2.0322,
+      "sf_-40c_2.85v": 2.492,
+      "sf_-40c_3.00v": 2.492,
+      "sf_-40c_3.15v": 2.492,
+      "sf_27c_2.85v": 2.4104,
+      "sf_27c_3.00v": 2.4104,
+      "sf_27c_3.15v": 2.4104,
+      "sf_125c_2.85v": 2.3447,
+      "sf_125c_3.00v": 2.3447,
+      "sf_125c_3.15v": 2.3447
+    },
+    "vlr_val": {
+      "tt_-40c_2.85v": 0.949,
+      "tt_-40c_3.00v": 0.966,
+      "tt_-40c_3.15v": 0.9821,
+      "tt_27c_2.85v": 0.9338,
+      "tt_27c_3.00v": 0.952,
+      "tt_27c_3.15v": 0.9694,
+      "tt_125c_2.85v": 0.9178,
+      "tt_125c_3.00v": 0.9383,
+      "tt_125c_3.15v": 0.9581,
+      "ff_-40c_2.85v": 0.9075,
+      "ff_-40c_3.00v": 0.9235,
+      "ff_-40c_3.15v": 0.9386,
+      "ff_27c_2.85v": 0.893,
+      "ff_27c_3.00v": 0.9102,
+      "ff_27c_3.15v": 0.9266,
+      "ff_125c_2.85v": 0.8778,
+      "ff_125c_3.00v": 0.8973,
+      "ff_125c_3.15v": 0.9161,
+      "ss_-40c_2.85v": 0.9869,
+      "ss_-40c_3.00v": 1.005,
+      "ss_-40c_3.15v": 1.022,
+      "ss_27c_2.85v": 0.9708,
+      "ss_27c_3.00v": 0.9902,
+      "ss_27c_3.15v": 1.0085,
+      "ss_125c_2.85v": 0.9538,
+      "ss_125c_3.00v": 0.9754,
+      "ss_125c_3.15v": 0.9962,
+      "fs_-40c_2.85v": 0.9209,
+      "fs_-40c_3.00v": 0.9376,
+      "fs_-40c_3.15v": 0.9534,
+      "fs_27c_2.85v": 0.9055,
+      "fs_27c_3.00v": 0.9234,
+      "fs_27c_3.15v": 0.9405,
+      "fs_125c_2.85v": 0.8888,
+      "fs_125c_3.00v": 0.909,
+      "fs_125c_3.15v": 0.9285,
+      "sf_-40c_2.85v": 0.9759,
+      "sf_-40c_3.00v": 0.9932,
+      "sf_-40c_3.15v": 1.0095,
+      "sf_27c_2.85v": 0.9608,
+      "sf_27c_3.00v": 0.9794,
+      "sf_27c_3.15v": 0.997,
+      "sf_125c_2.85v": 0.9454,
+      "sf_125c_3.00v": 0.9663,
+      "sf_125c_3.15v": 0.9863
+    },
+    "vlf_val": {
+      "tt_-40c_2.85v": 0.8326,
+      "tt_-40c_3.00v": 0.8447,
+      "tt_-40c_3.15v": 0.8562,
+      "tt_27c_2.85v": 0.801,
+      "tt_27c_3.00v": 0.8139,
+      "tt_27c_3.15v": 0.8262,
+      "tt_125c_2.85v": 0.7524,
+      "tt_125c_3.00v": 0.7668,
+      "tt_125c_3.15v": 0.7806,
+      "ff_-40c_2.85v": 0.7903,
+      "ff_-40c_3.00v": 0.8016,
+      "ff_-40c_3.15v": 0.8124,
+      "ff_27c_2.85v": 0.7595,
+      "ff_27c_3.00v": 0.7716,
+      "ff_27c_3.15v": 0.7832,
+      "ff_125c_2.85v": 0.7121,
+      "ff_125c_3.00v": 0.7257,
+      "ff_125c_3.15v": 0.7388,
+      "ss_-40c_2.85v": 0.8719,
+      "ss_-40c_3.00v": 0.8848,
+      "ss_-40c_3.15v": 0.897,
+      "ss_27c_2.85v": 0.8395,
+      "ss_27c_3.00v": 0.8532,
+      "ss_27c_3.15v": 0.8661,
+      "ss_125c_2.85v": 0.7897,
+      "ss_125c_3.00v": 0.8048,
+      "ss_125c_3.15v": 0.8194,
+      "fs_-40c_2.85v": 0.8064,
+      "fs_-40c_3.00v": 0.8183,
+      "fs_-40c_3.15v": 0.8296,
+      "fs_27c_2.85v": 0.7748,
+      "fs_27c_3.00v": 0.7875,
+      "fs_27c_3.15v": 0.7996,
+      "fs_125c_2.85v": 0.726,
+      "fs_125c_3.00v": 0.7402,
+      "fs_125c_3.15v": 0.7538,
+      "sf_-40c_2.85v": 0.8577,
+      "sf_-40c_3.00v": 0.87,
+      "sf_-40c_3.15v": 0.8816,
+      "sf_27c_2.85v": 0.826,
+      "sf_27c_3.00v": 0.8391,
+      "sf_27c_3.15v": 0.8515,
+      "sf_125c_2.85v": 0.7776,
+      "sf_125c_3.00v": 0.7922,
+      "sf_125c_3.15v": 0.8062
+    }
+  },
+  "analyses": [
+    "tran 1n 6450u 0 2u"
+  ],
+  "options": [
+    "method=gear",
+    "reltol=1e-4",
+    "chgtol=1e-14"
+  ],
+  "measure": {
+    "vout_uv": "@trace",
+    "t_assert": "@trace",
+    "t_follow": "@trace",
+    "v_hi_gap": "@trace"
+  },
+  "checks": {
+    "vout_uv": {
+      "max": 0.2,
+      "description": "UVL.8 (proposed) OUT <= 0.20 V while either rail is undervoltage, outside the 500 ns assertion window"
+    },
+    "t_assert": {
+      "max": 5e-07,
+      "description": "UVL.10 (proposed) OUT <= 0.20 V within 500 ns of the first falling threshold"
+    },
+    "t_follow": {
+      "max": 1e-05,
+      "description": "UVL.11 (proposed) OUT follows IN within 10 us of both rails reaching their supply values"
+    },
+    "v_hi_gap": {
+      "min": -0.05,
+      "description": "UVL.7 (proposed) high level after release >= VDDH - 50 mV"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "sequence"
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. All resistors ideal, no resistor variation."
+  }
+}
