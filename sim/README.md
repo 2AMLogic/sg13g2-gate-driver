@@ -91,8 +91,10 @@ from 2 mV below its falling one. This guard covers the small spread of the same
 threshold between runs. With both rails ramping, UVL.10 starts at the first
 falling threshold. `t_assert` is zero when OUT was already low. UVL.11
 requires every later settled level to follow IN within 50 mV.
-The sequence benches use the inductive solver settings because the ramp
-settings stop ngspice at IN corners with the other rail at zero.
+The hold, step and sequence benches use the inductive solver settings because
+the ramp settings stop ngspice at corners with a rail at zero. The 1 V/ms
+sequences add `trtol=1`, without which they overstate stress peaks
+([run notes](run-notes.md)).
 
 For IN.2, `t_*_over` is the longest time above 5 µA attributed to one IN
 edge. Held-input runs allow none. IHP publishes no injection rating for these

@@ -1,5 +1,61 @@
 # Gate-driver run notes
 
+## Redesign for SOA.1, latch release and sequencing, 2027-01-02 UTC
+
+The records of this pass supersede every earlier gate-driver grid. They use
+a new netlist, so none of the older values carry over.
+
+**Cause of the SOA.1 failures.** With 2 nH in each lead the superseded
+`sw_full_l2` record has 121 SOA.1 violations at the five 27 °C, 3.15 V
+points. The worst is 3.387 V on `xuvkp` VGS at ff. They all follow the on-die
+supply, which reaches 3.385 V relative to die ground there. The output NMOS
+gate rose in about 0.5 ns. The load current then decayed through the leads
+and lifted die ground by more than 1 V, which the record shows as IN at
+−1.109 V relative to die ground. The supply pair then rang above its source.
+Lower drive alone did not remove this. The new final gate drivers limit
+the turn-on slew with a resistor and leave turn-off fast, and a small
+series resistor in each output leg damps the ring. An earlier trial with
+strong predrivers added short supply spikes of its own, so those stages are
+now smaller and a damped on-die capacitor carries their edges.
+
+**Latch.** The shifter latch held whatever state VDDL = 0 left in it. `LSR`
+now resets it while either rail is undervoltage. Both forced states run on
+both VDDL ramps at all 45 points.
+
+**Bench corrections.** The first latch preset used a piecewise-linear control
+source. Starting high, ngspice stopped with "Timestep too small" at its 2 µs
+corner at every point of a 15-point trial. The preset now decays smoothly.
+Several first records of this pass are superseded for bench reasons:
+
+- `hold_5ma` stopped at 29 points with the ramp solver settings. It now uses
+  the inductive switching settings, like the `step_*` and `pwr_*` benches.
+- `step_vddl_*` ramped VDDH as well, and the scorer takes the rail with the
+  larger swing as the stepped one. VDDH is now constant in those two benches.
+  The next record of each has the right data but the wrong claim text, so a
+  third one corrects the claim. The same applies to `hold_5ma`.
+- `pwr_*_ms_*` ran at the default `trtol`. At ss, −40 °C, 3.15 V,
+  `pwr_lfirst_ms_lo` then read 3.668 V on `xpg3n` VDS. With `trtol=1` it reads
+  3.500 V, and the largest peak moves to `xng4n` at 3.504 V. `trtol=0.3`
+  changes that by 0.4 mV. Tightening `chgtol` alone did not expose the error.
+  Some runs also stopped on `V(inb)`. All 12 benches now use `trtol=1`.
+  The same trial on `pwr_lfirst_us_lo` at sf, −40 °C, 3.15 V moves its largest
+  peak by 2.5 mV and changes no verdict, so the 1 V/µs benches keep the default.
+
+These trials are single-point diagnostics and have no records of their own.
+
+**Both rails falling at 1 V/ms.** With IN high, OUT falls 18–58 µs after VDDL
+passes the threshold of its matching ramp, so UVL.8 and UVL.10 miss at all 45
+points. That ramp holds VDDH constant. Here VDDH has already dropped by about
+0.4 V when VDDL trips, and the VDDL threshold moves with VDDH by 0.08–0.10 V/V
+over the three supplies of the ramp records. That slope alone predicts each
+measured delay to within 7 %. At 1 V/µs the same shift costs well under 0.1 µs.
+
+**Fleet runs.** The grids ran on the Spot batch fleet and import scored JSON
+through `--results`. Record wall times measure import. `chain` jobs repeat
+the four matching ramps before the benches that need their thresholds.
+Several submissions waited out or were refused the shared vCPU budget and
+were submitted again.
+
 ## Switching at the §2 maximum step, 2027-01-02 UTC
 
 The four new switching records supersede the 07:22 and 07:24 grids.

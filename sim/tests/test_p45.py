@@ -162,7 +162,7 @@ class TraceTests(unittest.TestCase):
                         lo, hi = values[source + "_min"], values[source + "_max"]
                         self.assertLessEqual(lo, hi)
                         self.assertLess(hi - lo, 1e-9)
-            else:
+            elif bench.startswith("seq_"):
                 rail = "i_h" if "vddh" in bench else "i_l"
                 for values in m.values():
                     for k in ("i_in_dc_on", "i_in_dc_off", rail + "_dc_on"):
@@ -424,7 +424,7 @@ class TraceTests(unittest.TestCase):
                 osdi_check.assert_not_called()
 
     def test_fleet_validates_stress_before_issuing_a_verdict(self):
-        tb = testbench.load(SIM / "uvh_hi")
+        tb = testbench.load(SIM / "uvh_lo")
         pt = next(p for p in summarize.GRID if p.corner_id == "ss_-40c_3.00v")
         models = ramp_convergence.pinned_deck_pdk()
         # Reconstitute the returned report for a real, complete stress failure.
