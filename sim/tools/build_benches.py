@@ -166,8 +166,12 @@ def switching(slug: str, low: str, high: str, inductance: str) -> dict:
     if inductance != "0":
         # Make the local truncation error track the on-die ringing as well
         # as the load capacitor behind LOUT. The followers draw no current.
-        for node in ("pg", "ngf", "out", "vss", "vddh"):
+        probes = ("pg", "ngf", "out", "vss", "vddh")
+        for node in probes:
             lines.extend([f"E{node} rep_{node} 0 {node} 0 1", f"C{node} rep_{node} 0 1n"])
+        # Give the ideal followers a DC load so the branch-current convergence
+        # test has a nonzero reference even after the replicas stop slewing.
+        lines.extend(f"I{node} rep_{node} 0 1m" for node in probes)
         return transient(slug, lines, desc, "switching", SWITCHING_TRAN,
                          [*SW_CHECKS, *pins], checks, ("method=gear", "reltol=1e-4", "chgtol=1e-14"))
     bench = transient(slug, lines, desc, "switching", SWITCHING_TRAN,

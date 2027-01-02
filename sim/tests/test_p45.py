@@ -38,7 +38,8 @@ class TraceTests(unittest.TestCase):
             # The first argument sets the print step. Only tmax enforces §2.
             self.assertEqual(tb.analyses[0].split(), ["tran", "0.1n", "3.01u", "0", "100p"])
             for card in ("LOUT out load 2n", "VCL load cl 0", "LG vss_b vss_l 2n",
-                         "LH vddh_b vddh_l 2n", "LESL vddh_b cb 1n", "CBOARD cb vss_b 100n"):
+                         "LH vddh_b vddh_l 2n", "LESL vddh_b cb 1n", "CBOARD cb vss_b 100n",
+                         "Evddh rep_vddh 0 vddh 0 1", "Ivddh rep_vddh 0 1m"):
                 self.assertEqual(card in bench["spice"], ringing)
             for key in ("i_src", "i_sink", "i_st_r", "q_st_f"):
                 self.assertEqual(key in tb.checks, not ringing)

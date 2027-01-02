@@ -102,3 +102,8 @@ Evss rep_vss 0 vss 0 1
 Cvss rep_vss 0 1n
 Evddh rep_vddh 0 vddh 0 1
 Cvddh rep_vddh 0 1n
+Ipg rep_pg 0 1m
+Ingf rep_ngf 0 1m
+Iout rep_out 0 1m
+Ivss rep_vss 0 1m
+Ivddh rep_vddh 0 1m
