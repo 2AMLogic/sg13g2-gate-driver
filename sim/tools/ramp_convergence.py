@@ -73,6 +73,16 @@ def pinned_deck_pdk():
                       osdi_rel=tuple(config["osdi"]), design_include_rel=config.get("design_include"))
 
 
+#: ngspice could not advance. Allowed only for the trapezoidal VDDH cross-checks.
+STOPPED = "step failure"
+fleet_source = ("ngspice", "commit", "deck_sha256", "scoring_sha256")
+
+
+def may_stop(key):
+    bench, _, _, method, _ = key
+    return bench.startswith("uvh") and method == "trap"
+
+
 def cases():
     """Index by the full identity, independent of what a partial collection returned."""
     expected = {}
@@ -99,6 +109,10 @@ def validate(rows):
         tb, point = pending.pop(key)
         fleet.validate_source(tb, models, point, row, key)
         versions.add(row["ngspice"])
+        if row["status"] == STOPPED and may_stop(key):
+            if any(row[k] for k in FIELDS if k not in (*KEY, "status", *fleet_source)):
+                raise ValueError(f"stopped run with readings {key}")
+            continue
         if set(row) != set(FIELDS) or not all(row.values()):
             raise ValueError(f"incomplete row {key}")
         if not all(math.isfinite(float(row[k])) for k in (*MEASUREMENTS, *PEAKS, "peak_t_s")):
@@ -124,6 +138,10 @@ def collect(directory: Path) -> None:
         result, = fleet.load_results(tb, models, [point], folder)
         files.remove(folder / f"{cid}.json")
         stress = result.soa
+        if result.status != "ok" and may_stop(key) and "Timestep too small" in result.message:
+            # Keep the early stop in the table without any partial reading.
+            rows.append({**dict.fromkeys(FIELDS, ""), **dict(zip(KEY, key)), **result.scoring, "status": STOPPED})
+            continue
         if result.status != "ok" or not stress or stress["verdict"] not in ("PASS", "FAIL"):
             raise ValueError(f"{key}: incomplete simulation {result.message}")
         results = stress["results"]
@@ -168,15 +186,19 @@ def render() -> str:
     validate(rows)
     groups = {(bench, cid): [] for bench, ids in POINTS.items() for cid in ids}
     for row in rows:
-        if row["start"] != "free":
+        if row["start"] != "free" and row["status"] != STOPPED:
             groups[row["bench"], row["point"]].append(row)
+    stopped = sum(r["status"] == STOPPED for r in rows)
+    single = sum(all(r["method"] == "gear" for r in group) for group in groups.values())
     agree = sum(len({r["status"] for r in group}) == 1 for group in groups.values())
     peak_ranges = [limits(group, "peak_v") for group in groups.values()]
     spread = max(hi - lo for lo, hi in peak_ranges)
     lines = ["# UVLO ramp solver convergence", "",
-             f"Gear and trapezoidal integration give the same stress verdict across all three "
-             f"settings at {agree}/{len(groups)} points with defined starting states. "
-             f"The largest spread in peak magnitude is {spread * 1e6:.3g} µV.", "",
+             f"All completed runs give the same stress verdict at {agree}/{len(groups)} points with "
+             f"defined starting states. The largest spread in peak magnitude is {spread * 1e6:.3g} µV.", "",
+             f"{stopped} of the trapezoidal VDDH ramps stopped with \"Timestep too small\" and give no "
+             f"reading. Every Gear run completed. At {single} points no trapezoidal run completed, so "
+             "only the three Gear settings support the result there.", "",
              f"All {len(rows)} [cases](ramp-convergence.csv) use the pinned models. "
              "The full ramps use isolated voltage followers driving 10 pF capacitors to control "
              "local step size. The 2, 1 and 0.5 µs ceilings use trtol 0.1, 0.05 and 0.025 respectively. "
@@ -189,14 +211,16 @@ def render() -> str:
              "settings, with xmu 0.49 for trap. "
              "The CSV retains those runs, signed values, peak locations, shifter state and source hashes.", "",
              "| Bench | Point | Max event step (ps) | Threshold spread (µV) | Largest peak (V) | "
-             "Gate peak (V) | xuh1n VDS (V) | xpg3m VGD (V) | SOA.7 peak (V) | Stress passes |", "|" + "---|" * 10]
+             "Gate peak (V) | xuh1n VDS (V) | xpg3m VGD (V) | SOA.7 peak (V) | Stress passes | Trap runs |",
+             "|" + "---|" * 11]
     for (bench, cid), group in groups.items():
         ranges = {k: limits(group, k) for k in (*THRESHOLDS, *PEAKS)}
         width = max(ranges[k][1] - ranges[k][0] for k in THRESHOLDS)
         peaks = " | ".join(f"{ranges[k][0]:.6f}–{ranges[k][1]:.6f}" for k in PEAKS)
         passed = sum(r["status"] == "PASS" for r in group)
+        trap = sum(r["method"] == "trap" for r in group)
         lines.append(f"| `{bench}` | `{cid}` | {limits(group, 't_event_step')[1] * 1e12:.3f} | "
-                     f"{width * 1e6:.4g} | {peaks} | {passed}/{len(group)} |")
+                     f"{width * 1e6:.4g} | {peaks} | {passed}/{len(group)} | {trap}/3 |")
     return "\n".join(lines) + "\n"
 
 

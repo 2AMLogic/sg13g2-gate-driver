@@ -93,8 +93,9 @@ def add_peak(values, row):
 def metrics(tb):
     if ringing(tb.name):
         return ("out_max", "out_min", "dt_r", "dt_f", "t_pd_r", "t_pd_f", "hv_gate_v", "hv_vds_v")
-    return tuple(k for k in tb.measure if k.startswith(("dt_", "q_st_", "i_st_", "signed_"))
-                 or (tb.name.startswith("seq_") and k.startswith("i_") and k in tb.checks))
+    names = tuple(k for k in tb.measure if k.startswith(("dt_", "q_st_", "i_st_", "signed_"))
+                  or (tb.name.startswith("seq_") and k.startswith("i_") and k in tb.checks))
+    return names + (("hv_gate_v", "hv_vds_v") if tb.name.startswith("sw_") else ())
 
 
 def cases():
@@ -104,7 +105,7 @@ def cases():
         record = max((SIM_DIR / bench / "records").glob("*.md"))
         bundle = SIM_DIR / bench / "corners" / record.stem
         points = summarize.load_points(bundle)
-        if ringing(bench):
+        if bench.startswith("sw_"):
             with (bundle / "stress.csv").open() as f:
                 for row in csv.DictReader(f):
                     add_peak(points[row["corner_id"]]["measurements"], row)
@@ -144,7 +145,7 @@ def collect(directory):
                     raise ValueError(f"{key}: incomplete simulation {result.message}")
                 rows.append(row)
                 continue
-            if ringing(bench):
+            if bench.startswith("sw_"):
                 for peak in result.soa["results"]:
                     add_peak(values, peak)
         row.update(status="ok", **{k: values[k] for k in metrics(tb)})
@@ -221,9 +222,9 @@ def render(data):
              "Each range includes P45, both methods and at least one finer run.", "",
              "P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching "
              "and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the "
-             "0 nH runs at 75 ps with trtol 3. The 2 nH comparisons use chgtol 1e-14, "
+             "0 nH runs at 75 ps with trtol 3. The inductive comparisons use chgtol 1e-14, "
              "undamped trapezoidal integration at 100 ps and Gear at 75 ps with reltol 5e-5. "
-             "Full swing also includes trapezoidal runs at 75 ps with reltol 5e-5. "
+             "`sw_full_l2` also includes trapezoidal runs at 75 ps with reltol 5e-5. "
              "The absent-rail runs use both methods at 1 ns and 500 ps, with trtol 3 at 500 ps. "
              "The 0 nH and absent-rail benches use chgtol 1e-18 and damp the trapezoidal "
              "current error with xmu 0.49.", "",
@@ -233,13 +234,13 @@ def render(data):
     for suffix, title, columns in (
         ("_l0", "0 nH", ("Rising DT (ps)", "Falling DT (ps)", "Larger charge (pC)",
                          "Larger peak (mA)", "Quiet current (nA)")),
-        ("_l2", "2 nH", ("OUT minimum (V)", "OUT maximum (V)", "≤ 3.30 V")),
+        ("_l2", "Inductive leads", ("Falling DT (ps)", "OUT minimum (V)", "OUT maximum (V)")),
         ("", "Absent rails", ("Largest graded peak (µA)", "Larger IN mean (nA)", "Absent mean (nA)")),
     ):
         lines.extend([f"## {title}", "", "| Bench | Point | Complete | " + " | ".join(columns) + " |",
                       "|" + "---|" * (3 + len(columns))])
         for (bench, cid), group in groups.items():
-            if not (bench.endswith(suffix) if suffix else bench.startswith("seq_")):
+            if not {"_l0": bench.endswith("_l0"), "_l2": ringing(bench), "": bench.startswith("seq_")}[suffix]:
                 continue
 
             def span(scale, *keys):
@@ -251,8 +252,7 @@ def render(data):
                 items = (span(1e12, "dt_r"), span(1e12, "dt_f"), span(1e12, "q_st_r", "q_st_f"),
                          span(1e3, "i_st_r", "i_st_f"), f"{quiet * 1e9:.4g}")
             elif suffix == "_l2":
-                items = (span(1, "out_min"), span(1, "out_max"),
-                         "pass" if max(v["out_max"] for v in group.values()) <= 3.30 else "fail")
+                items = (span(1e12, "dt_f"), span(1, "out_min"), span(1, "out_max"))
             else:
                 rail = "i_h" if "vddh" in bench else "i_l"
                 items = (span(1e6, "i_in_pk", rail + "_pk"), span(1e9, "i_in_dc_on", "i_in_dc_off"),
@@ -269,7 +269,7 @@ def render(data):
                       "| Bench | Point | Terminal | Magnitude (V) | Row | Result |",
                       "|---|---|---|---|---|---|"]
             for (bench, cid), group in groups.items():
-                if not ringing(bench):
+                if not bench.startswith("sw_"):
                     continue
                 for metric in ("hv_gate_v", "hv_vds_v"):
                     values = [v[metric] for v in group.values()]
