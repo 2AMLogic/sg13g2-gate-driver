@@ -26,8 +26,7 @@
   "options": [
     "method=gear",
     "reltol=1e-4",
-    "chgtol=1e-18",
-    "trtol=1"
+    "chgtol=1e-18"
   ],
   "measure": {
     "t_pd_r": "@trace",

@@ -92,3 +92,13 @@ VIN in 0 pulse('0.3*vddl_val' '0.7*vddl_val' 0 1n 1n 499n 1u)
 LOUT out load 2n
 VCL load cl 0
 CCL cl 0 1.0n
+Epg rep_pg 0 pg 0 1
+Cpg rep_pg 0 1n
+Engf rep_ngf 0 ngf 0 1
+Cngf rep_ngf 0 1n
+Eout rep_out 0 out 0 1
+Cout rep_out 0 1n
+Evss rep_vss 0 vss 0 1
+Cvss rep_vss 0 1n
+Evddh rep_vddh 0 vddh 0 1
+Cvddh rep_vddh 0 1n

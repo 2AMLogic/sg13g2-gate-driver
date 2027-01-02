@@ -162,10 +162,14 @@ def switching(slug: str, low: str, high: str, inductance: str) -> dict:
               if inductance == "0" or not k.startswith(("i_", "q_"))}
     pins = [f"{pin}_{extreme}" for pin in ("vddh", "vddl", "in") for extreme in ("min", "max")]
     if inductance != "0":
-        return transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 0.1n",
-                         [*SW_CHECKS, *pins], checks)
+        # Make the local truncation error track the on-die ringing as well
+        # as the load capacitor behind LOUT. The followers draw no current.
+        for node in ("pg", "ngf", "out", "vss", "vddh"):
+            lines.extend([f"E{node} rep_{node} 0 {node} 0 1", f"C{node} rep_{node} 0 1n"])
+        return transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 1n",
+                         [*SW_CHECKS, *pins], checks, ("method=gear", "reltol=1e-4", "chgtol=1e-14"))
     bench = transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 1n",
-                      [*SW_CHECKS, *pins], checks, (*CURRENT_OPTIONS, "trtol=1"))
+                      [*SW_CHECKS, *pins], checks, CURRENT_OPTIONS)
     # Diagnostic subwindows only. ST.1 and ST.2 still use the full half-cycle.
     signed_range(bench["tb"], "vsn", "vsn", "from=2100.5n to=2400.5n")
     signed_range(bench["tb"], "vsp", "vsp", "from=2600.5n to=2900.5n")

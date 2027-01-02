@@ -41,7 +41,7 @@ def row_name(slug, name):
 
 
 def unit(name):
-    if name.startswith(("i_", "iq_")):
+    if name.startswith(("i_", "iq_", "signed_")):
         return "A"
     if name.startswith(("t_", "dt_")):
         return "s"
