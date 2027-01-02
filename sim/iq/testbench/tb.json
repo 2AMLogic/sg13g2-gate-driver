@@ -1,0 +1,55 @@
+{
+  "name": "iq",
+  "netlist": "iq.spice",
+  "description": "Static VDDH and VDDL current with OUT open, both input states.",
+  "claim": "IQ.1-2 (proposed) at 27 C; -40 and 125 C values are recorded, not graded.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 10n 40.01u 0 10n",
+    "meas tran iq_h_in0 avg i(vh0) from=19u to=20u",
+    "meas tran iq_l_in0 avg i(vl) from=19u to=20u",
+    "meas tran iq_h_in1 avg i(vh0) from=39u to=40u",
+    "meas tran iq_l_in1 avg i(vl) from=39u to=40u",
+    "meas tran v_out_open find v(out) at=39.9u"
+  ],
+  "measure": {
+    "iq_h_in0": "-iq_h_in0",
+    "iq_h_in1": "-iq_h_in1",
+    "iq_l_in0": "-iq_l_in0",
+    "iq_l_in1": "-iq_l_in1"
+  },
+  "checks": {
+    "iq_h_in0": {
+      "max": 6e-05,
+      "description": "IQ.1 (proposed) static VDDH current, IN = 0, <= 60 uA (graded at 27 C)"
+    },
+    "iq_h_in1": {
+      "max": 6e-05,
+      "description": "IQ.1 (proposed) static VDDH current, IN = VDDL, <= 60 uA (graded at 27 C)"
+    },
+    "iq_l_in0": {
+      "max": 1e-05,
+      "description": "IQ.2 (proposed) static VDDL current, IN = 0, <= 10 uA (graded at 27 C)"
+    },
+    "iq_l_in1": {
+      "max": 1e-05,
+      "description": "IQ.2 (proposed) static VDDL current, IN = VDDL, <= 10 uA (graded at 27 C)"
+    }
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, mean over the last 1 us after 20 us settling"
+  }
+}

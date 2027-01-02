@@ -1,0 +1,103 @@
+* sw_full_l2_soa: switching bench, IN 0 <-> vddl_val, series inductance 2n in OUT/VDDH/GND.
+* Measures TIM.1-4, DRV.1-2, DT.1, ST.1-2 and the section-1 output excursion
+* on the third cycle at 1 MHz, 50 % duty, 1 ns edges, 1.0 nF load, 100 ps max step.
+* ---- DUT: design/gate_driver.spice (klt netlist of design/gate_driver.sch) ----
+XIINP in vddl ing vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XIIP1 inb ing vddl vddl sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XIIN1 inb ing vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XIIP2 in2 inb vddl vddl sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XIIN2 in2 inb vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XLSP1 a b vddh vddh sg13_hv_pmos w=2.5u l=3u ng=1 m=1
+XLSP2 b a vddh vddh sg13_hv_pmos w=2.5u l=3u ng=1 m=1
+XLSN1 a in2 vss vss sg13_hv_nmos w=6u l=0.6u ng=1 m=1
+XLSN2 b inb vss vss sg13_hv_nmos w=6u l=0.6u ng=1 m=1
+XLSN3 a b vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XLSN4 b a vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XLSA a a a vss sg13_hv_nmos w=25u l=0.6u ng=1 m=1
+XLSB b b b vss sg13_hv_nmos w=25u l=0.6u ng=1 m=1
+XBBP1 pgbb a vddh vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBP2 pgb ng pgbb vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBN1 pgb a vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBN2 pgb ng vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBP3 ngbb b vddh vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBP4 ng pgb ngbb vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XBBN3 ng b vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBN4 ng pgb vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XBBC1 pgb pgb pgb vss sg13_hv_nmos w=45u l=0.6u ng=1 m=1
+XBBC2 ng ng ng vss sg13_hv_nmos w=45u l=0.6u ng=1 m=1
+XPG1P pg1 pgb vddh vddh sg13_hv_pmos w=8u l=0.5u ng=1 m=1
+XPG1N pg1 pgb vss vss sg13_hv_nmos w=4u l=0.6u ng=1 m=1
+XPG2P pg2 pg1 vddh vddh sg13_hv_pmos w=32u l=0.5u ng=1 m=1
+XPG2N pg2 pg1 vss vss sg13_hv_nmos w=16u l=0.6u ng=1 m=1
+XPG3P pg pg2 vddh vddh sg13_hv_pmos w=150u l=0.5u ng=1 m=2
+XPG3Q pg uvok vddh vddh sg13_hv_pmos w=150u l=0.5u ng=1 m=2
+XPG3N pg pg2 pgd vss sg13_hv_nmos w=30u l=0.6u ng=1 m=2
+XPG3M pgd uvok vss vss sg13_hv_nmos w=30u l=0.6u ng=1 m=2
+XOPM out pg vhp vddh sg13_hv_pmos w=20u l=0.5u ng=1 m=120
+XNG1P ng1 ng vddh vddh sg13_hv_pmos w=8u l=0.5u ng=1 m=1
+XNG1N ng1 ng vss vss sg13_hv_nmos w=4u l=0.6u ng=1 m=1
+XNG2P ng2 ng1 vddh vddh sg13_hv_pmos w=32u l=0.5u ng=1 m=1
+XNG2N ng2 ng1 vss vss sg13_hv_nmos w=16u l=0.6u ng=1 m=1
+XNG3P ng3 ng2 vddh vddh sg13_hv_pmos w=128u l=0.5u ng=1 m=1
+XNG3N ng3 ng2 vss vss sg13_hv_nmos w=64u l=0.6u ng=1 m=1
+XNG4P ngf ng3 vddh vddh sg13_hv_pmos w=100u l=0.5u ng=1 m=2
+XNG4Q ngf uvok vddh vddh sg13_hv_pmos w=100u l=0.5u ng=1 m=2
+XNG4N ngf ng3 ngd vss sg13_hv_nmos w=100u l=0.6u ng=1 m=2
+XNG4M ngd uvok vss vss sg13_hv_nmos w=100u l=0.6u ng=1 m=2
+XONM out ngf vsn vss sg13_hv_nmos w=20u l=0.6u ng=1 m=60
+XCLM out u vss vss sg13_hv_nmos w=120u l=0.6u ng=1 m=1
+XUHP1 uref uref vddh vddh sg13_hv_pmos w=4u l=2u ng=1 m=1
+XUHN urefn urefn vss vss sg13_hv_nmos w=20u l=0.6u ng=1 m=1
+XUHP2 uhq uref vddh vddh sg13_hv_pmos w=4u l=2u ng=1 m=1
+XUHK uhq vss vddh vddh sg13_hv_pmos w=0.3u l=20u ng=1 m=1
+XUHNA uhq uht vss vss sg13_hv_nmos w=4.4u l=3u ng=1 m=1
+XUHP3 uhq uhqb vddh vddh sg13_hv_pmos w=0.3u l=16u ng=1 m=1
+XUH1P uhqb uhq vddh vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XUH1N uhqb uhq vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XULP2 ulq uref vddh vddh sg13_hv_pmos w=1.2u l=2u ng=1 m=1
+XULNA ulq vddl vss vss sg13_hv_nmos w=1.1u l=2.4u ng=1 m=1
+XULNH ulq ulqb vss vss sg13_hv_nmos w=1.8u l=2.4u ng=1 m=1
+XULD1 ulq ulq ulqd vss sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XULD2 ulqd ulqd ulqe vss sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XULD3 ulqe ulqe vss vss sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XUL1P ulqb ulq vddl vddl sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XUL1N ulqb ulq vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XULH ulh ulqb vss vss sg13_hv_nmos w=4u l=0.6u ng=1 m=1
+XULHP ulh vss vddh vddh sg13_hv_pmos w=0.5u l=20u ng=1 m=1
+XULHCP ulhc ulh vddh vddh sg13_hv_pmos w=2u l=0.6u ng=1 m=1
+XULHCN ulhc ulh vss vss sg13_hv_nmos w=2u l=0.6u ng=1 m=1
+XUNDP u uhqb vddh vddh sg13_hv_pmos w=20u l=0.6u ng=1 m=1
+XUNDQ u ulhc vddh vddh sg13_hv_pmos w=20u l=0.6u ng=1 m=1
+XUNDN u uhqb ud vss sg13_hv_nmos w=10u l=0.6u ng=1 m=1
+XUNDM ud ulhc vss vss sg13_hv_nmos w=10u l=0.6u ng=1 m=1
+XUVKP uvok u vddh vddh sg13_hv_pmos w=20u l=0.6u ng=1 m=1
+XUVKN uvok u vss vss sg13_hv_nmos w=10u l=0.6u ng=1 m=1
+RUH0 uref urefn 220k m=1
+RUHK uhqb vss 10meg m=1
+RUH1 vddh uht 1.8meg m=1
+RUH2 uht vss 1meg m=1
+VSP vddh vhp 0
+VSN vsn vss 0
+VH vddh_b 0 dc 'vdd_val'
+VL vddl 0 dc 'vddl_val'
+VGND vss_b 0 dc 0
+LH vddh_b vddh_l 2n
+LG vss_b vss_l 2n
+RHP vddh_l vddh_r 0.02
+RGP vss_l vss_r 0.02
+VH0 vddh vddh_r 0
+VG0 vss vss_r 0
+LESL vddh_b cb 1n
+CBOARD cb vss_b 100n
+VIN in 0 pulse('0' 'vddl_val' 0 1n 1n 499n 1u)
+VCL out cl 0
+CCL cl 0 1.0n
+Bmid mid 0 v=v(vddl)/2
+Bmidh midh 0 v=v(vddh)/2
+Bn10 n10 0 v=0.1*v(vddh)
+Bn90 n90 0 v=0.9*v(vddh)
+Bpgt pgt 0 v=v(vhp)-0.4
+Bngt ngt 0 v=v(vsn)+0.4
+Bisn isn 0 v=max(i(vsn),0)
+Bisp isp 0 v=max(i(vsp),0)
+Bhigap higap 0 v=v(out)-v(vddh)

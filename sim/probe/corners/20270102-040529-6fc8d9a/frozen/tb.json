@@ -1,0 +1,45 @@
+{
+  "name": "probe",
+  "netlist": "probe.spice",
+  "description": "Per-corner device probe: VGS at 1 uA and saturation current per 10 um of sg13_hv and sg13_lv NMOS/PMOS.",
+  "claim": "Device characterization only; no spec row is graded.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "analyses": [
+    "dc vg1 0 3.3 0.005",
+    "meas dc vgs_hvn find v(vg1) when i(vd1)=-1u",
+    "set p_hvn=$&vgs_hvn",
+    "dc vg3 3.0 0 -0.005",
+    "meas dc vgs_hvp find v(vg3) when i(vd3)=1u",
+    "set p_hvp=$&vgs_hvp",
+    "dc vg5 0 1.32 0.002",
+    "meas dc vgs_lvn find v(vg5) when i(vd5)=-1u",
+    "set p_lvn=$&vgs_lvn",
+    "dc vg7 1.2 0 -0.002",
+    "meas dc vgs_lvp find v(vg7) when i(vd7)=1u",
+    "set p_lvp=$&vgs_lvp",
+    "op"
+  ],
+  "measure": {
+    "vgs_hvn": "$p_hvn",
+    "vsg_hvp": "3.0-$p_hvp",
+    "vgs_lvn": "$p_lvn",
+    "vsg_lvp": "1.2-$p_lvp",
+    "idsat_hvn": "-i(vd2)",
+    "idsat_hvp": "i(vd4)",
+    "idsat_lvn": "-i(vd6)",
+    "idsat_lvp": "i(vd8)"
+  },
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "ngspice dc/op of the four MOS families at each P45 process/temperature point; no spec row is graded."
+  }
+}

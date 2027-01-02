@@ -379,9 +379,14 @@ def _simulate_and_record(
     snapshot and record. Returns the exit code, or ``None`` if a reserved
     record could not be written. ``raw_evidence`` (report.load_raw_evidence)
     decides whether the record may carry simulator output."""
-    results = run_grid(
-        tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
-    )
+    if getattr(args, "backend", "local") == "batch":
+        from . import batch
+        results, report = batch.run_grid_batch(tb, pdk, points, workdir, workdir, log_dir)
+        print(f"klt sim: status {report.get('status')} -- {workdir / 'report.json'}")
+    else:
+        results = run_grid(
+            tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
+        )
 
     if raw_evidence == RAW_EVIDENCE_COMMITTED:
         for result in results:  # why a point failed, e.g. an SOA violation
@@ -617,6 +622,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--sabotage", action="store_true",
                         help="force every corner to typical (implies --no-write)")
     p_run.add_argument("--allow-toolchain-drift", action="store_true")
+    p_run.add_argument("--backend", choices=("local", "batch"), default="local",
+                       help="'batch' ships the composed grid as one klt sim deck-list request "
+                            "(see harness/batch.py); 'local' runs ngspice here")
     p_run.set_defaults(func=cmd_run)
 
     p_selftest = sub.add_parser("selftest", help="negative-control corner-switching self-test")

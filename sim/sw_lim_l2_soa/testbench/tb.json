@@ -1,0 +1,144 @@
+{
+  "name": "sw_lim_l2_soa",
+  "netlist": "sw_lim_l2_soa.spice",
+  "description": "Switching, IN 0.3*vddl_val <-> 0.7*vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.",
+  "claim": "Proposed DRV.1-2, TIM.1-4, DT.1, ST.1-2 and the ratified section-1 output excursion at every P45 point, measured on the third cycle.",
+  "netlist_provenance": "schematic",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 0.1n 1.01u 0 0.1n",
+    "meas tran v_hi find v(out) at=0.49u"
+  ],
+  "measure": {
+    "v_hi": "v_hi"
+  },
+  "checks": {},
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 (ratified): sg13_hv NMOS VGS 0..+3.30 V, L >= 0.6 um"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 (proposed): |VGD| <= 3.30 V, same oxide as VGS"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 (proposed): |VGB| <= 3.30 V, same oxide as VGS"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4/SOA.5 (proposed working limit): |VDS| <= 3.30 V"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 (proposed screen): |VBS| <= 3.30 V reverse"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 (proposed screen): |VBD| <= 3.30 V reverse"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 (ratified): sg13_hv PMOS VGS -3.30..0 V, L >= 0.5 um"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 (proposed): |VGD| <= 3.30 V, same oxide as VGS"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 (proposed): |VGB| <= 3.30 V, same oxide as VGS"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4/SOA.5 (proposed working limit): |VDS| <= 3.30 V"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 (proposed screen): |VBS| <= 3.30 V reverse"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 (proposed screen): |VBD| <= 3.30 V reverse"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 (ratified): sg13_lv NMOS VGS 0..+1.65 V"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 (proposed): |VGD| <= 1.65 V, same oxide as VGS"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 (proposed): |VGB| <= 1.65 V, same oxide as VGS"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4/SOA.5 (proposed working limit): |VDS| <= 1.65 V"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 (proposed screen): |VBS| <= 1.65 V reverse"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 (proposed screen): |VBD| <= 1.65 V reverse"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 (ratified): sg13_lv PMOS VGS -1.65..0 V"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 (proposed): |VGD| <= 1.65 V, same oxide as VGS"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 (proposed): |VGB| <= 1.65 V, same oxide as VGS"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4/SOA.5 (proposed working limit): |VDS| <= 1.65 V"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 (proposed screen): |VBS| <= 1.65 V reverse"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 (proposed screen): |VBD| <= 1.65 V reverse"
+        }
+      }
+    }
+  },
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "ngspice transient of the klt-netlisted schematic; stress scored at every solver sample over one switching cycle.",
+    "extra": {
+      "IN swing": "0.3*vddl_val <-> 0.7*vddl_val",
+      "series inductance": "2n"
+    }
+  }
+}

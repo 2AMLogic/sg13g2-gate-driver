@@ -1,0 +1,36 @@
+* Frozen netlist snapshot for record 20270102-040529-6fc8d9a
+* sha256     : 2f9eac57817ce97d328af3637129adef0f80dd7d784d7681b7fd88c428bc09b4
+* This is a verbatim copy taken at record time. Do not edit.
+* Device probe: per-corner Vth (VGS at 1 uA) and drive currents of the four
+* SG13G2 MOS families. Flat fragment for the harness; not the gate driver.
+.param wl=10u
+* HV NMOS: VGS sweep at VDS = 1.5 V, and a saturation device at VGS = VDS = 3.0 V
+Vg1 vg1 0 dc 0
+Vd1 vd1 0 dc 1.5
+XHN1 vd1 vg1 0 0 sg13_hv_nmos w=wl l=0.6u ng=1 m=1
+Vg2 vg2 0 dc 3.0
+Vd2 vd2 0 dc 3.0
+XHN2 vd2 vg2 0 0 sg13_hv_nmos w=wl l=0.6u ng=1 m=1
+* HV PMOS: source and body at vddh (3.0 V)
+Vs1 vs1 0 dc 3.0
+Vg3 vg3 0 dc 0
+Vd3 vd3 0 dc 1.5
+XHP1 vd3 vg3 vs1 vs1 sg13_hv_pmos w=wl l=0.5u ng=1 m=1
+Vg4 vg4 0 dc 0
+Vd4 vd4 0 dc 0
+XHP2 vd4 vg4 vs1 vs1 sg13_hv_pmos w=wl l=0.5u ng=1 m=1
+* LV NMOS: VGS sweep at VDS = 0.6 V, saturation device at 1.2 V
+Vg5 vg5 0 dc 0
+Vd5 vd5 0 dc 0.6
+XLN1 vd5 vg5 0 0 sg13_lv_nmos w=wl l=0.13u ng=1 m=1
+Vg6 vg6 0 dc 1.2
+Vd6 vd6 0 dc 1.2
+XLN2 vd6 vg6 0 0 sg13_lv_nmos w=wl l=0.13u ng=1 m=1
+* LV PMOS
+Vs2 vs2 0 dc 1.2
+Vg7 vg7 0 dc 1.2
+Vd7 vd7 0 dc 0.6
+XLP1 vd7 vg7 vs2 vs2 sg13_lv_pmos w=wl l=0.13u ng=1 m=1
+Vg8 vg8 0 dc 0
+Vd8 vd8 0 dc 0
+XLP2 vd8 vg8 vs2 vs2 sg13_lv_pmos w=wl l=0.13u ng=1 m=1

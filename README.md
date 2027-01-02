@@ -12,7 +12,7 @@ The design targets a 1.2 V PWM input and a high-current 3.0 V CMOS output at a
 
 ```
 Area (measured, post-layout): not yet measured
-Design stage: spec
+Design stage: schematic-sim
 ```
 
 <!-- The two fields above are correct as they stand for a repo where nothing is
@@ -31,16 +31,95 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Schematic-sim stage (issue #3).** The first gate driver schematic exists
+([`design/gate_driver.sch`](design/gate_driver.sch), netlisted by `klt netlist`
+to [`design/gate_driver.spice`](design/gate_driver.spice)) and is simulated by
+the benches under [`sim/`](sim/) — switching, quiescent current and UVLO
+threshold ramps over the proposed P45 grid. Nothing is laid out, taped out or
+measured.
 
-**What does not exist yet:** no schematic, no design testbench, no layout. The only simulation is a single-point harness smoke bench ([`sim/smoke/`](sim/smoke/)), which is not the gate driver and supports no spec row.
+**What the schematic is** (one flat sheet, 68 devices, all `sg13_hv`/`sg13_lv`):
+
+- **Input receiver** (`sg13_lv`): a pass gate held by `VDDL`, then two
+  inverters give full-swing `IN`/`INB` at the logic rail. With `VDDL` absent
+  the pass gate is off, so an input driven to 1.32 V has no path into the
+  `VDDL` pin (IN.2).
+- **Level shifter**: cross-coupled `sg13_hv` PMOS load with `sg13_hv` NMOS
+  pull-downs and NMOS keepers, driven by the LV receiver.
+- **Break-before-make**: two cross-coupled NOR gates (`pgb = a ∨ ng`,
+  `ng = b ∨ pgb`) separate the output devices' gate signals by one gate delay
+  (MOS-capacitor loads `BBC1`/`BBC2` set ~1 ns); tapered chains drive the
+  output gates. The last gate of each chain is a NAND with the UVLO signal,
+  so `PG` is forced high and `NGF` low while either rail is undervoltage.
+- **Output stage**: `sg13_hv` PMOS 2.4 mm / NMOS 1.2 mm (non-overlapping),
+  plus a 120 µm `sg13_hv` NMOS low clamp gated by UVLO. `VSP`/`VSN` are 0 V
+  sense sources in the output devices' source leads (ST.1–ST.2).
+- **Dual-rail UVLO**: one resistor-referenced current mirrored to two
+  current-mode detectors — a long-L `sg13_hv` NMOS gated by 0.357 `VDDH` and one
+  gated by `VDDL` — each with a ratiometric hysteresis device, a level shift
+  into the `VDDH` domain, and a NAND (`U`) that is high while either rail is
+  undervoltage. The reference is device-threshold based, not a bandgap: the
+  `VDDH` release moves from about 1.95 V (ff, 125 °C) to 2.70 V (ss, −40 °C),
+  so every point still releases at the 2.85 V low line but the proposed UVL.1–3
+  bands are not met at the corners (see `sim/p45-summary.md`). `GND` is the net `vss` (the stress checker refuses a device
+  net named `gnd`); `OUT`, `VDDH` and `VSS` are separate nets so the ringing
+  benches can put inductance in each path.
+
+**How it is run.** `python3 sim/tools/build_benches.py` renders every bench
+(`sim/<slug>/testbench/`) from the committed netlist; `klt netlist --check`
+is the staleness gate for the netlist against the schematic. Each experiment
+is a harness run (`python3 -m harness.cli run <slug> --backend batch`) that
+ships the composed P45 decks to the Spot batch fleet as one `klt sim`
+deck-list request ([`sim/harness/batch.py`](sim/harness/batch.py)); the
+per-point logs, decks and stress reports come back into the harness's
+append-only record under `sim/<slug>/records/`. Raw waveforms stay local
+([`sim/evidence.json`](sim/evidence.json)).
+
+**P45 evidence** (45 points: 5 MOS corners × −40/27/125 °C × LL/NOM/HH,
+simulated on the batch fleet; every point's value, limit and verdict is in
+[`sim/p45-summary.md`](sim/p45-summary.md), each experiment's record under
+`sim/<slug>/records/`):
+
+- **Switching, 1.0 nF, 0 nH** (`sw_full_l0`, `sw_lim_l0`): the full-swing bench
+  passes every proposed row at all 45 points (delay ≤ 19.7 ns, rise ≤ 13.9 ns,
+  fall ≤ 9.8 ns, dead-time 0.66–1.9 ns, shoot-through ≤ 17 pC and ≤ 4 mA per
+  edge, output excursion within ±7 mV); DT.1 reads 0.496 ns at one fast point
+  (ff/−40 °C/3.15 V). The logic-limit swing misses TIM.1 at one point (20.5 ns
+  at ss/−40 °C/2.85 V). DRV.1–2 at 27 °C: peak source ≥ 220 mA, peak sink
+  ≥ 290 mA on every point.
+- **Ringing, 2 nH** (`sw_full_l2`, `sw_lim_l2`): every point simulates; the
+  10–90 % edge-time measurements cross the ringing multiple times at some
+  points and are not graded there.
+- **Quiescent current** (`iq`): `VDDH` ≤ 20.7 µA and `VDDL` ≤ 11 nA at 27 °C
+  on all 15 graded points (IQ.1–2 proposed).
+- **Rail-absent** (`seq_*`): `OUT` stays ≤ 2 mV while a rail is absent and
+  the settled and pulse currents into `IN` and into the absent rail's source
+  are under 30 µA peak and 20 nA settled on all 45 points (IN.2 proposed).
+- **UVLO ramps** (`uvh_*`, `uvl_*`, 1 V/ms): the detectors release and assert
+  on every point with hysteresis, sub-µs assertion and complete release, and
+  `OUT` ≤ 0.2 V while undervoltage; the proposed UVL.1–6 threshold bands are
+  **not** met at the process/temperature corners (the `VDDH` release spans
+  1.99–2.70 V, the `VDDL` release 0.70–0.94 V), see below.
+- **Terminal stress** (`*_soa`): every device pair at every solver sample over
+  a switching cycle and the UVLO ramps, scored against SOA.1 (ratified) and
+  the proposed SOA.3–6 screens in the records.
+
+**Known gaps of this milestone** (all recorded, none relaxed): the UVLO
+reference is device-threshold based, so its thresholds move with process and
+temperature far more than the proposed bands allow — meeting UVL.1–6 needs a
+bandgap-class reference; the startup/shutdown order matrix, 1 V/µs ramps,
+UVL.9 hold strength, the IN.2 "time above the sustained limit" metric, P75
+cross points, mismatch Monte Carlo, the single-lead and 1 nH ringing setups,
+and `rppd` resistor corners are not run yet.
 
 **Not being built yet, and what it waits on:**
 
-- **Output stage.** Size the devices for the peak currents and control slew so bounce and ringing fit the 150 mV budget above the 3.15 V maximum `VDDH` ([spec](spec/target-spec.md), §1).
-- **UVLO reference.** Reuses [`sg13g2-bandgap`](https://github.com/2AMLogic/sg13g2-bandgap) or a self-biased threshold comparator verified across −40 °C to 125 °C.
-- **High-current output layout.** Waits for transient SOA and peak-current sizing plus `TopMetal1`/`TopMetal2` electromigration checks.
+- **Output stage layout.** Waits for transient SOA and peak-current sizing
+  plus `TopMetal1`/`TopMetal2` electromigration checks.
+- **UVLO reference upgrade.** Reuses [`sg13g2-bandgap`](https://github.com/2AMLogic/sg13g2-bandgap)
+  or an equivalent to meet the proposed UVL bands.
+- **High-current output layout.** Waits for transient SOA and peak-current
+  sizing plus `TopMetal1`/`TopMetal2` electromigration checks.
 
 ## Built agent-native
 
