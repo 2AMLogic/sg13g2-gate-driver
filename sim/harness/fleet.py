@@ -54,6 +54,32 @@ def scoring_sha256(tb) -> str:
     return digest.hexdigest()
 
 
+#: Results scored before UVL.10 was timed from the exact falling threshold.
+#: That change edited only ``traces.undervoltage`` and ``traces.sequence``, which
+#: no profile below uses, so these hashes stand for the same scoring. Each maps
+#: to the one current hash it equals. Any later change to the scorer or to a
+#: bench's limits changes that hash and retires the entry.
+SAME_SCORING = {
+    # switching: sw_*_l0, then the inductive benches
+    "7c49cdc5ebdface4501ce93379295a745523c5b1ab9c1ba9e1d4536222b54440":
+        "65e733d6849393d798be8afd0d45b4f739d82c93ba277ec58edabfc4c9ea970d",
+    "5c5ec75d9fd83cafe1b9f303ffef93b94ae1462bae230374c2b2a2a8b1fd60d7":
+        "fd9cd878e9478270defd2010b37b231ef5bb3b9cbf0cb1999dd9b4c61e604229",
+    # absent: seq_vddh_absent_toggle, seq_vddl_absent_hi, seq_vddl_absent_toggle
+    "18d3a5652801d4cff96e25053cc2878b2eef465f5c514b36d602a29b5e8c870c":
+        "2d71ef74e9dd475fefdaed86100dcca5423c2b00cf8050a3d2c5758e1beb5617",
+    "9cd68dab2ddf10a8f60ebe09ba77d09334867f1bc0997d6349c1a442bae24744":
+        "7a7384e72af191c7d4d8830f3ab3e9ddce3bfb3122654e300e5604956983fbcc",
+    "bcceb0217b2457961d95cf7622fc504bcde4b64276f0cb69ca57fcfe3f9b152d":
+        "8ab727effc55dc77d2cfd63991eb7f4edb39b634f894ed821042c817f98c75de",
+    # ramp: uvh_*, then uvl_*
+    "6ad6201fbd39efc92a328e615cc6ee5af2092206c78cf03b77a0fc8cd65f93bf":
+        "d41d39e38003bb73f0e3faabf016e267ec844071570d49accf0e02f78cd7dc83",
+    "3dea2b7c4753f3d894847fae7ad6327ab11777acd74037c4c5c04d20d15a6113":
+        "a17da65e3f017ee6775166dbec5ae338fed6c570366a118fadfd58bbbbfce8c9",
+}
+
+
 def scoring_source(tb, pdk, point, ngspice, commit, num_threads=1):
     """Identify the same inputs for local records and returned fleet points."""
     return {"commit": commit, "ngspice": ngspice, "scoring_sha256": scoring_sha256(tb),
@@ -64,7 +90,8 @@ def validate_source(tb, pdk, point, data, source):
     """Check either an imported point or a committed convergence row."""
     if data.get("deck_sha256") != deck_sha256(tb, pdk, point):
         raise FleetError(f"{source}: simulated from a different deck")
-    if data.get("scoring_sha256") != scoring_sha256(tb):
+    scored = data.get("scoring_sha256")
+    if SAME_SCORING.get(scored, scored) != scoring_sha256(tb):
         raise FleetError(f"{source}: different scoring code or limits")
     if not re.fullmatch(r"[0-9a-f]{40}", data.get("commit", "")):
         raise FleetError(f"{source}: missing source commit")

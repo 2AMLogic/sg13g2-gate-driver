@@ -139,9 +139,11 @@ def switching(time, volts):
     return values
 
 
-#: Spread allowed between a threshold read on a 1 V/ms ramp and the same
-#: threshold in another run before a rail counts as on its far side.
-THRESHOLD_GUARD_V = 2e-3
+#: A rail counts as released this far below its stored rising threshold. Stored
+#: thresholds are rounded to 0.1 mV, and repeated runs differ by microvolts.
+#: At 1 V/ms the guard is 100 ns. The falling threshold, which starts the
+#: UVL.8 and UVL.10 clock, has no guard.
+RELEASE_GUARD_V = 1e-4
 ASSERT_WINDOW_S = 500e-9
 
 
@@ -150,12 +152,14 @@ def undervoltage(time, rail, rising, falling):
     Undervoltage from power-off to the rising threshold, and again from the
     falling threshold until the next rising one."""
     low, flags, falls = True, [], []
-    for t, v in zip(time, rail):
-        if low and v >= rising - THRESHOLD_GUARD_V:
+    for i, v in enumerate(rail):
+        if low and v >= rising - RELEASE_GUARD_V:
             low = False
-        elif not low and v <= falling - THRESHOLD_GUARD_V:
+        elif not low and v <= falling:
             low = True
-            falls.append(t)
+            # The rails are linear between samples, which can be 2 us apart.
+            fraction = (rail[i - 1] - falling) / (rail[i - 1] - v)
+            falls.append(time[i - 1] + fraction * (time[i] - time[i - 1]))
         flags.append(low)
     return flags, falls
 
@@ -180,10 +184,10 @@ def sequence(time, volts):
     graded = [o for t, o, h, l in zip(time, out, h_low, l_low)
               if (h or l) and not first <= t < first + ASSERT_WINDOW_S]
     values["vout_uv"] = max(graded)
-    fell = bisect_left(time, first)
-    low = next((i for i in range(fell, len(time)) if out[i] <= 0.20), None)
-    if low is not None:
-        # Zero when OUT was already low at the crossing.
+    low = next((i for i in range(bisect_left(time, first), len(time)) if out[i] <= 0.20), None)
+    if interpolate(time, out, first) <= 0.20:
+        values["t_assert"] = 0.0  # OUT was already low at the crossing
+    elif low is not None:
         values["t_assert"] = time[low] - first
     start, end = dwell(vddh, vddl)
     high = [i > l / 2 for i, l in zip(volts["in"], vddl)]

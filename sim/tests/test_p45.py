@@ -222,7 +222,7 @@ class TraceTests(unittest.TestCase):
              "v(vhr)": [2.6] * 16, "v(vhf)": [2.3] * 16, "v(vlr)": [.9] * 16, "v(vlf)": [.8] * 16}
         m = traces.sequence(t, v)
         self.assertEqual((m["vout_uv"], m["t_follow"], m["v_hi_gap"]), (0, 0, 0))
-        self.assertEqual(m["t_assert"], 0)  # the first sample past the threshold is already low
+        self.assertAlmostEqual(m["t_assert"] / us, 0.2)  # 2.3 V is crossed at 124.7 us, between samples
         self.assertNotIn("v_lo", m)
         v["out"] = [*good[:12], 3, 0, 0, 0]  # back high 500 ns after the crossing
         self.assertEqual(traces.sequence(t, v)["vout_uv"], 3)
@@ -236,6 +236,32 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(m["v_lo"], 3)
         v["v(vhr)"] = [3.2] * 16
         self.assertEqual(traces.sequence(t, v), {})  # never released: every row is missing
+
+    def test_sequence_times_assertion_from_the_exact_threshold_at_1_v_per_ms(self):
+        """A guard in volts must not turn into extra microseconds on a slow ramp."""
+        us = 1e-6
+        checks = {k: benches.SEQUENCE_CHECKS[k] for k in ("t_assert", "vout_uv")}
+        for rail in ("vddh", "vddl"):
+            for delay, failing in ((-5, set()), (0.4, set()), (0.6, {"t_assert", "vout_uv"}),
+                                   (1.9, {"t_assert", "vout_uv"}), (2.6, {"t_assert", "vout_uv"})):
+                with self.subTest(rail=rail, delay=delay):
+                    # VDDH crosses 2.3 V (VDDL 0.8 V) at 5001 us, between two rail samples.
+                    cross = 5001
+                    fall = cross + delay
+                    t = sorted({0, 3000, 4000, *range(4002, 9000, 2), fall - 0.01, fall, fall + 0.05})
+                    swept = {"vddh": (3.0, 2.3), "vddl": (1.2, 0.8)}
+                    v = {r: [min(top, x / 1000) for x in t] for r, (top, _) in swept.items()}
+                    for r, (top, level) in swept.items():
+                        start = cross - (top - level) * 1000 + (0 if r == rail else 2000)
+                        v[r] = [max(0, a - max(0, x - start) / 1000) for a, x in zip(v[r], t)]
+                    v["in"] = v["vddl"]
+                    v["out"] = [h if 3000 <= x < fall else 0 for x, h in zip(t, v["vddh"])]
+                    v.update({f"v({n})": [x] * len(t) for n, x in
+                              (("vhr", 2.6), ("vhf", 2.3), ("vlr", 0.9), ("vlf", 0.8))})
+                    m = traces.sequence([x * us for x in t], v)
+                    self.assertAlmostEqual(m["t_assert"] / us, max(0, delay), places=6)
+                    point = runner.PointResult(summarize.GRID[0], "ok", m)
+                    self.assertEqual({f["measurement"] for f in report.evaluate_checks(checks, [point], {})}, failing)
 
     def test_sequence_tracking_needs_both_levels(self):
         t = [x * 1e-7 for x in range(0, 400)]
@@ -469,6 +495,20 @@ class TraceTests(unittest.TestCase):
             tb.soa["bounds"]["sg13_hv_nmos"]["vds"]["max_v"] = 3.0
             with self.assertRaisesRegex(fleet.FleetError, "scoring code or limits"):
                 fleet.load_results(tb, models, [pt], Path(tmp))
+
+    def test_earlier_scoring_is_accepted_only_where_it_is_unchanged(self):
+        models = ramp_convergence.pinned_deck_pdk()
+        pt = summarize.GRID[0]
+        old = {new: old for old, new in fleet.SAME_SCORING.items()}
+        tb = testbench.load(SIM / "sw_full_l2")
+        source = {"deck_sha256": fleet.deck_sha256(tb, models, pt), "commit": "a" * 40,
+                  "scoring_sha256": old[fleet.scoring_sha256(tb)]}
+        fleet.validate_source(tb, models, pt, source, "earlier")
+        tb.checks["out_max"]["max"] += 0.1  # any other scoring input retires the entry
+        with self.assertRaisesRegex(fleet.FleetError, "scoring code or limits"):
+            fleet.validate_source(tb, models, pt, source, "earlier")
+        for slug in ("pwr_both_ms_hi", "pwr_hfirst_ms_lo", "pwr_lfirst_us_tog"):
+            self.assertNotIn(fleet.scoring_sha256(testbench.load(SIM / slug)), old)
 
     def test_local_record_supplies_a_valid_convergence_baseline(self):
         bench = "seq_vddh_absent_toggle"

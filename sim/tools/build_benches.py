@@ -385,8 +385,8 @@ def thresholds(ramps: dict[str, dict]) -> dict:
 
 
 def threshold_pair(measurements):
-    """Rounded to 0.1 mV: far inside harness.traces.THRESHOLD_GUARD_V, and the
-    same on every host that repeats the ramp."""
+    """Rounded to 0.1 mV, so that every host that repeats the ramp gets the same
+    value. The error is at most 50 ns on a 1 V/ms ramp."""
     return round(measurements["v_hr"], 4), round(measurements["v_hf"], 4)
 
 
