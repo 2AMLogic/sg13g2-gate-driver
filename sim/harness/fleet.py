@@ -35,7 +35,10 @@ def source_commit() -> str:
     archive = "$Format:%H$"
     if not archive.startswith("$"):
         return archive
-    return git_provenance(Path(__file__).resolve().parents[2])["commit"]
+    commit = git_provenance(Path(__file__).resolve().parents[2])["commit"]
+    if commit == "unknown":
+        raise FleetError("cannot identify scoring commit, use a Git checkout or git archive")
+    return commit
 
 
 def scoring_sha256(tb) -> str:

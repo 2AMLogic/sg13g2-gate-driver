@@ -7,7 +7,7 @@ harness bring-up bench, not the gate driver and not PVT coverage.
 ## Gate-driver evidence (part of issue #3)
 
 [Summary](p45-summary.md) · [Point table](p45-points.csv) ·
-[Historical runs and ringing diagnosis](run-notes.md)
+[Ramp convergence](ramp-convergence.md) · [Run notes and ringing diagnosis](run-notes.md)
 
 The renderer embeds [the netlisted schematic](../design/gate_driver.spice)
 in each flat bench. The five `mos_*` corners apply to both MOS libraries.
@@ -35,9 +35,19 @@ midpoint. Pin extrema cover the entire transient relative to die ground.
 The point table includes pin minima/maxima, nominal-supply points, both
 temperatures outside IQ/DRV grading and ungraded ringing currents.
 
-Threshold ramps use `method=gear` and 25 ns maximum steps, compared with
-other settings by `tools/ramp_convergence.py` (results pending). With VDDL at
-zero nothing drives the level-shifter latch (`a`/`b`), so the VDDL benches
+Threshold ramps use Gear integration with `trtol=0.1`, `reltol=1e-4`,
+`chgtol=1e-18` and a 2 µs ceiling. Each of 16 internal or output voltages
+drives a 10 pF capacitor through a unity-gain voltage source. The sources
+draw no input current. Capacitor charge error makes ngspice shorten its
+steps around fast transitions while retaining the complete 1 V/ms ramp.
+`t_event_step` records the largest interval across the two detector trips,
+OUT release, completion, assertion and return below 0.20 V. A reported
+complete ramp must resolve all six crossings within 1 ns per step.
+[The solver comparison](ramp-convergence.md) repeats selected ramps with
+both trapezoidal and Gear integration, tightening the ceiling and error
+tolerance together.
+
+With VDDL at zero nothing drives the level-shifter latch (`a`/`b`), so the VDDL benches
 preset each state with `.ic`. Otherwise round-off picks it. `v_det_r` and
 `v_det_f` are VDDL or VDDH when the detector output `uvok` crosses VDDH/2.
 `v_ba_det` is V(b) − V(a) at the rising trip. Release is the first rising-ramp
@@ -62,9 +72,9 @@ warnings and failures. Truncated traces cannot pass.
 
 To regenerate the benches, first follow [the netlisting instructions](../design/README.md).
 After setting up the PDK below, run from the repository root. The
-switching and IQ records used local ngspice 47, one simulator thread per deck and NumPy 2.6.0
-for the large trace tables. The default harness tests and summary check
-need only Python. Install NumPy for simulations and the signed-bias test.
+records used local ngspice 47, one simulator thread per deck and NumPy 2.6.0
+for the large trace tables. Rebuilding the reports from committed data needs only
+Python. Install NumPy for simulations and the signed-bias test.
 
 ```bash
 python3 -m pip install numpy
@@ -81,18 +91,29 @@ python3 sim/tools/summarize.py
 python3 sim/tools/summarize.py --check
 ```
 
-The newest ramp and absent-rail records predate the current benches, so
-`summarize.py --check` fails until the reruns are recorded. Resolved ramp
-traces are too large to copy back from the batch fleet. `fleet_points.py`
-scores them there through `repo-script-submit.py` and returns one JSON file per
-point. The harness refuses a file whose deck hash differs from the bench:
+For large runs, `fleet_points.py` scores on the simulation host. It works
+from a Git checkout or a `git archive` exported by `repo-script-submit.py`.
+Use a clean output directory for each solver plan. A batch job can run one
+bench at a time. Collect all six convergence directories before importing.
+These commands run the comparison and illustrate a single grid import.
 
 ```bash
-python3 sim/tools/fleet_points.py grid uvl_track           # on the instance
-python3 sim/tools/fleet_points.py convergence uvl_track    # solver comparison
+python3 sim/tools/fleet_points.py convergence uvh_hi uvh_lo uvl_track uvl_07 uvl_track_on uvl_07_on --jobs 4
 python3 sim/tools/ramp_convergence.py --collect sim/_fleet/convergence
-cd sim && python3 -m harness.cli run uvl_track --results _fleet/uvl_track --subset-reason "..."
+python3 sim/tools/ramp_convergence.py --check
+python3 sim/tools/fleet_points.py grid uvl_track --jobs 4
+cd sim
+python3 -m harness.cli run uvl_track --results _fleet/uvl_track \
+    --subset-reason "P45 uses +/-5% VDDH and paired VDDL. Generic +/-10% is outside SUP.2."
 ```
+
+Every scored file carries the source commit, simulator version and hashes of
+the portable deck and scoring inputs. Both importers reject changed decks,
+measurements, stress limits or trace scoring code. The convergence checker
+reconstructs the expected decks from the committed PDK metadata without
+opening model files. Missing, duplicate, unexpected and aborted cases fail
+the check. The unpreset VDDL diagnostics run once per input swing because
+removing the preset makes the low and high benches electrically identical.
 
 Runs with failed limits or incomplete points write records and exit 1.
 For a correction use `--supersedes` with the prior record ID. The optional
@@ -103,9 +124,12 @@ mismatched bundles stop regeneration before it writes either output.
 
 ## Pins
 
-IHP-Open-PDK **v0.3.0** and **ngspice >= 46** (`toolchain.json`); OSDI models
-compiled from that PDK's Verilog-A by OpenVAF-Reloaded v24.0.1mob, whose
-download (with libLLVM 21 on Linux) is sha256-checked by `tools/build-osdi.sh`.
+The harness pins IHP-Open-PDK **v0.3.0** and **ngspice >= 46** in
+`toolchain.json`. PDK discovery reads `SOURCES`, `.fetched-version`, the
+`version` field in a fleet install's `.pdk-store.json` or an exact Git tag.
+`tools/build-osdi.sh` verifies the compiler download and builds OSDI models
+from the PDK's Verilog-A with OpenVAF-Reloaded v24.0.1mob and libLLVM 21
+on Linux.
 
 ## Reproduce
 

@@ -142,6 +142,23 @@ class TraceTests(unittest.TestCase):
         self.assertEqual({tuple(r[k] for k in rc.KEY) for r in rows}, set(rc.cases()))
         self.assertEqual(rc.render(), rc.REPORT.read_text())
 
+    def test_convergence_baseline_matches_the_recorded_grid(self):
+        rc = ramp_convergence
+        with rc.CSV.open() as f:
+            rows = list(csv.DictReader(f))
+        for bench, ids in rc.POINTS.items():
+            record = max((SIM / bench / "records").glob("*.md"))
+            points = summarize.load_points(SIM / bench / "corners" / record.stem)
+            baseline = [r for r in rows if r["bench"] == bench and r["start"] != "free"
+                        and r["method"] == "gear" and r["max_step"] == benches.RAMP_MAX_STEP]
+            self.assertCountEqual([r["point"] for r in baseline], ids)
+            for row in baseline:
+                point = points[row["point"]]
+                self.assertEqual(row["deck_sha256"], point["scoring"]["deck_sha256"])
+                self.assertEqual(row["status"], point["soa"]["verdict"])
+                for key in rc.MEASUREMENTS:
+                    self.assertEqual(row[key], f"{point['measurements'][key]:.10g}")
+
     def test_convergence_check_rejects_incomplete_duplicate_or_stale_cases(self):
         rc = ramp_convergence
         with rc.CSV.open() as f:

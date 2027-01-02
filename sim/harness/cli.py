@@ -400,7 +400,11 @@ def _simulate_and_record(
     decides whether the record may carry simulator output."""
     if getattr(args, "results", ""):
         from . import fleet
-        results = fleet.load_results(tb, pdk, points, Path(args.results), log_dir)
+        try:
+            results = fleet.load_results(tb, pdk, points, Path(args.results), log_dir)
+        except (OSError, ValueError, KeyError, fleet.FleetError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1 if record_id is None else None
     elif getattr(args, "backend", "local") == "batch":
         from . import batch
         results, report = batch.run_grid_batch(tb, pdk, points, workdir, workdir, log_dir)

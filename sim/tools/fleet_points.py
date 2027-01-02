@@ -42,7 +42,10 @@ def main() -> int:
         print(toolchain.format_drifts(drifts), file=sys.stderr)
         return 3
     osdi.check(pdk)
-    commit = fleet.source_commit()
+    try:
+        commit = fleet.source_commit()
+    except fleet.FleetError as exc:
+        parser.error(str(exc))
     tasks = []
     for bench in args.benches:
         tb = testbench.load(str(SIM_DIR / bench))

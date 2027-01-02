@@ -44,8 +44,8 @@ layout and extraction remain open.
 ### P45 results
 
 The [summary](sim/p45-summary.md) and [per-point table](sim/p45-points.csv)
-cover 12 benches at 45 points each. Of 540 simulations, 534 completed.
-Five ramps ended early and one switching run timed out. Missing required
+cover 14 benches at 45 points each. Of 630 simulations, 629 completed.
+One inductive switching run timed out. Missing required
 measurements count as failures. See [run notes and the ringing replay](sim/run-notes.md)
 and [reproduction commands](sim/README.md).
 
@@ -66,21 +66,26 @@ and [reproduction commands](sim/README.md).
   diagnostic. A replay of the old 447 mA peak showed the PMOS turning
   back on. Adding the missing OUT inductor suppressed that second turn-on
   at the replayed point.
-- The recorded UVLO ramps are **not converged**, so their release, hysteresis
-  and peak-stress values are not results yet. They used 250 ns trapezoidal
-  steps. The largest recorded peak, 26.1 V VGD on `xbbp3`, and the VDDL
-  release voltages change with the step or integration method. No threshold
-  ramp passes the complete stress checks in those records. Reruns with 25 ns
-  gear steps and a [convergence comparison](sim/tools/ramp_convergence.py)
-  are not recorded yet, and the current summary check fails until they are.
-- **Open design defect:** with VDDL at zero, nothing drives the level-shifter
-  latch. If it starts high, OUT can release as soon as the VDDL detector
-  trips, even where that is below the 0.85 V band. If it starts low, OUT
-  waits until the shifter flips, which can hide a low detector trip. The
-  VDDL benches now preset each state and record the detector separately.
-- Three 1 V/µs absent-rail cases pass the measured UVL.8 and IN.2 checks.
-  The largest peak and settled mean currents are 42.371 µA and 1.6523 µA.
-  The settled windows began on an IN edge, so the mean can include edge charge.
+- On both VDDH ramps, release meets the proposed band at 18/45 points,
+  assertion at 27/45 and hysteresis at 21/45. Terminal stress passes at
+  42/45. At ss, −40 °C, all three supplies exceed the proposed 0.30 V
+  forward-bias limit on `xlsp2` (0.310 V).
+- **Open design defect.** VDDL at zero leaves the level-shifter latch
+  undriven. On both VDDL ramps, the detector trips in the proposed release
+  band at 24/45 points. With the latch initially high, OUT releases in
+  band at 24/45 and hysteresis meets its target at only 1/45. With the
+  latch initially low, OUT waits for the shifter. Release then appears
+  in band at 37/45, masking 16 low trips. At fs, 125 °C, 3.15 V with IN
+  tracking VDDL, the detector trips at 0.654 V and OUT releases at 0.856 V.
+- Each VDDL ramp passes terminal stress at 31/45 points. The largest peak
+  is 3.470 V on `xuh1n` VDS at ss, −40 °C, 3.15 V, above the proposed
+  SOA.5 limit. None of the six ramps shows a ratified SOA.1 violation.
+  The [solver comparison](sim/ramp-convergence.md) includes both integration
+  methods at the worst points. The widest P45 step across a measured
+  ramp event is 0.165 ns.
+- All 135 absent-rail runs pass the measured UVL.8 and IN.2 checks.
+  The largest graded peak and settled mean currents are 42.371 µA and
+  1.6502 µA. Averaging starts 100 ns after the last toggle edge.
 
 ### Work remaining in issue #3
 

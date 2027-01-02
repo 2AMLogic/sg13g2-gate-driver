@@ -19,20 +19,20 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 
 ## `seq_vddh_absent_toggle` — VDDH absent while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.
 
-[Record](seq_vddh_absent_toggle/records/20270102-043714-213ae96.md) · [Measurements](seq_vddh_absent_toggle/corners/20270102-043714-213ae96/points.json)
+[Record](seq_vddh_absent_toggle/records/20270102-064108-18e3d61.md) · [Measurements](seq_vddh_absent_toggle/corners/20270102-064108-18e3d61/points.json)
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `out_max` | UVL.8 | ≤ 0.2 V | 1.7465e-09 V (`ss_-40c_2.85v`) | 45 / 45 | 0 |
 | `i_in_pk` | IN.2 | ≤ 1 mA | 42.371 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
 | `i_h_pk` | IN.2 | ≤ 1 mA | 27.458 µA (`sf_-40c_3.15v`) | 45 / 45 | 0 |
-| `i_in_dc_on` | IN.2 | ≤ 5 µA | 0.23141 µA (`sf_-40c_3.15v`) | 45 / 45 | 0 |
-| `i_in_dc_off` | IN.2 | ≤ 5 µA | 0.004987 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
-| `i_h_dc_on` | IN.2 | ≤ 5 µA | 1.6523 µA (`fs_27c_2.85v`) | 45 / 45 | 0 |
+| `i_in_dc_on` | IN.2 | ≤ 5 µA | 0.25046 µA (`sf_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_in_dc_off` | IN.2 | ≤ 5 µA | 0.0079291 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_h_dc_on` | IN.2 | ≤ 5 µA | 1.6502 µA (`fs_27c_2.85v`) | 45 / 45 | 0 |
 
 ## `seq_vddl_absent_hi` — VDDL absent while the other rail cycles at 1 V/us; IN = 1.32 V held.
 
-[Record](seq_vddl_absent_hi/records/20270102-043714-213ae96.md) · [Measurements](seq_vddl_absent_hi/corners/20270102-043714-213ae96/points.json)
+[Record](seq_vddl_absent_hi/records/20270102-064110-18e3d61.md) · [Measurements](seq_vddl_absent_hi/corners/20270102-064110-18e3d61/points.json)
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
@@ -41,26 +41,26 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 | `i_l_pk` | IN.2 | ≤ 5 µA | 0.046921 µA (`sf_-40c_2.85v`) | 45 / 45 | 0 |
 | `i_in_dc_on` | IN.2 | ≤ 5 µA | 1.6867e-05 µA (`ff_125c_2.85v`) | 45 / 45 | 0 |
 | `i_in_dc_off` | IN.2 | ≤ 5 µA | 1.6867e-05 µA (`ff_125c_2.85v`) | 45 / 45 | 0 |
-| `i_l_dc_on` | IN.2 | ≤ 5 µA | 0.00022542 µA (`ss_27c_3.15v`) | 45 / 45 | 0 |
+| `i_l_dc_on` | IN.2 | ≤ 5 µA | 0.00021889 µA (`ss_27c_3.15v`) | 45 / 45 | 0 |
 
 ## `seq_vddl_absent_toggle` — VDDL absent while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.
 
-[Record](seq_vddl_absent_toggle/records/20270102-043714-213ae96.md) · [Measurements](seq_vddl_absent_toggle/corners/20270102-043714-213ae96/points.json)
+[Record](seq_vddl_absent_toggle/records/20270102-064111-18e3d61.md) · [Measurements](seq_vddl_absent_toggle/corners/20270102-064111-18e3d61/points.json)
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
 | `out_max` | UVL.8 | ≤ 0.2 V | 0.0016492 V (`ss_27c_2.85v`) | 45 / 45 | 0 |
 | `i_in_pk` | IN.2 | ≤ 1 mA | 1.4154 µA (`ss_125c_2.85v`) | 45 / 45 | 0 |
 | `i_l_pk` | IN.2 | ≤ 1 mA | 0.8362 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
-| `i_in_dc_on` | IN.2 | ≤ 5 µA | 0.0049953 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
-| `i_in_dc_off` | IN.2 | ≤ 5 µA | 0.0049878 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
-| `i_l_dc_on` | IN.2 | ≤ 5 µA | 0.0124 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_in_dc_on` | IN.2 | ≤ 5 µA | 0.0079374 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_in_dc_off` | IN.2 | ≤ 5 µA | 0.0079299 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_l_dc_on` | IN.2 | ≤ 5 µA | 0.01433 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
 
 ## `sw_full_l0` — Switching, IN 0 <-> vddl_val, 0 in OUT/VDDH/GND paths, 1.0 nF.
 
 [Record](sw_full_l0/records/20270102-043141-213ae96.md) · [Measurements](sw_full_l0/corners/20270102-043141-213ae96/points.json)
 
-[Terminal stress](sw_full_l0/corners/20270102-043141-213ae96/stress.csv) passes at 45/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. 7665 peaks above model thresholds.
+[Terminal stress](sw_full_l0/corners/20270102-043141-213ae96/stress.csv) passes at 45/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak 3.264 V VBD on `xlsp2` at `ff_125c_3.15v`. 7665 peaks above model thresholds.
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
@@ -86,7 +86,7 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 
 [Record](sw_full_l2/records/20270102-043141-213ae96.md) · [Measurements](sw_full_l2/corners/20270102-043141-213ae96/points.json)
 
-[Terminal stress](sw_full_l2/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 1 unevaluable. **5 points with observed SOA.1 violations**. 8812 peaks above model thresholds.
+[Terminal stress](sw_full_l2/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 1 unevaluable. **5 points with observed SOA.1 violations**. Largest peak 3.527 V VBD on `xopm` at `ff_-40c_3.15v`. 8812 peaks above model thresholds.
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
@@ -106,7 +106,7 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 
 [Record](sw_lim_l0/records/20270102-043141-213ae96.md) · [Measurements](sw_lim_l0/corners/20270102-043141-213ae96/points.json)
 
-[Terminal stress](sw_lim_l0/corners/20270102-043141-213ae96/stress.csv) passes at 45/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. 7660 peaks above model thresholds.
+[Terminal stress](sw_lim_l0/corners/20270102-043141-213ae96/stress.csv) passes at 45/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak 3.264 V VBD on `xlsp2` at `ff_125c_3.15v`. 7660 peaks above model thresholds.
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
@@ -132,7 +132,7 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 
 [Record](sw_lim_l2/records/20270102-043141-213ae96.md) · [Measurements](sw_lim_l2/corners/20270102-043141-213ae96/points.json)
 
-[Terminal stress](sw_lim_l2/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 0 unevaluable. **5 points with observed SOA.1 violations**. 9061 peaks above model thresholds.
+[Terminal stress](sw_lim_l2/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 0 unevaluable. **5 points with observed SOA.1 violations**. Largest peak 3.634 V VBD on `xlsp2` at `ff_-40c_3.15v`. 9061 peaks above model thresholds.
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
@@ -150,64 +150,108 @@ Only SOA.1 at its published polarity, geometry and temperature is ratified. Othe
 
 ## `uvh_hi` — VDDH UVLO threshold ramp at 1 V/ms, IN = VDDL (sustained high), 1.0 nF load.
 
-[Record](uvh_hi/records/20270102-043141-213ae96.md) · [Measurements](uvh_hi/corners/20270102-043141-213ae96/points.json)
+[Record](uvh_hi/records/20270102-063815-d0fe8b1.md) · [Measurements](uvh_hi/corners/20270102-063815-d0fe8b1/points.json)
 
-[Terminal stress](uvh_hi/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 2 unevaluable. **0 points with observed SOA.1 violations**. 4963 peaks above model thresholds.
+[Terminal stress](uvh_hi/corners/20270102-063815-d0fe8b1/stress.csv) passes at 42/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak -3.195 V VDS on `xbbp4` at `sf_-40c_3.15v`. 3715 peaks above model thresholds.
+
+OUT release (`v_hr`) falls in the proposed band at 18/45 points. Detector trip (`v_det_r`, diagnostic) spans 1.988–2.7211 V and falls in that band at 18/45. An in-band release masks a low detector trip at 0 points. The widest interval across an event is 164.9 ps. [Solver comparison](ramp-convergence.md).
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.1 | ≥ 2.4 V, ≤ 2.7 V | 1.9878 V (`ff_125c_2.85v`) | 17 / 45 | 2 |
-| `v_hf` | UVL.2 | ≥ 2.2 V, ≤ 2.55 V | 1.9001 V (`ff_125c_3.15v`) | 26 / 45 | 2 |
-| `hyst` | UVL.3 | ≥ 0.12 V, ≤ 0.35 V | 0.087695 V (`ff_125c_2.85v`) | 20 / 45 | 2 |
-| `t_compl` | UVL.1 | ≤ 10000 ns | 8.0673 ns (`ff_27c_3.15v`) | 43 / 45 | 2 |
-| `compl_min` | UVL.1 | ≥ 0 V | 0.10328 V (`sf_125c_2.85v`) | 43 / 45 | 2 |
-| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.17027 V (`tt_27c_3.15v`) | 43 / 45 | 2 |
-| `vout_post` | UVL.8 | ≤ 0.2 V | 0.036818 V (`ss_125c_3.15v`) | 43 / 45 | 2 |
+| `v_hr` | UVL.1 | ≥ 2.4 V, ≤ 2.7 V | 1.988 V (`ff_125c_2.85v`) | 18 / 45 | 0 |
+| `v_hf` | UVL.2 | ≥ 2.2 V, ≤ 2.55 V | 1.8999 V (`ff_125c_2.85v`) | 27 / 45 | 0 |
+| `hyst` | UVL.3 | ≥ 0.12 V, ≤ 0.35 V | 0.088035 V (`ff_125c_3.00v`) | 21 / 45 | 0 |
+| `t_compl` | UVL.1 | ≤ 10000 ns | 7.6012 ns (`fs_125c_3.15v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.1 | ≥ 0 V | 7.8975e-05 V (`fs_-40c_2.85v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19995 V (`tt_27c_2.85v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 0.016832 V (`ff_125c_3.00v`) | 45 / 45 | 0 |
 
 ## `uvh_lo` — VDDH UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL (logic-limit high), 1.0 nF load.
 
-[Record](uvh_lo/records/20270102-043141-213ae96.md) · [Measurements](uvh_lo/corners/20270102-043141-213ae96/points.json)
+[Record](uvh_lo/records/20270102-063833-d0fe8b1.md) · [Measurements](uvh_lo/corners/20270102-063833-d0fe8b1/points.json)
 
-[Terminal stress](uvh_lo/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 2 unevaluable. **0 points with observed SOA.1 violations**. 4984 peaks above model thresholds.
+[Terminal stress](uvh_lo/corners/20270102-063833-d0fe8b1/stress.csv) passes at 42/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak -3.195 V VDS on `xbbp4` at `sf_-40c_3.15v`. 3722 peaks above model thresholds.
 
-| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
-|---|---|---|---|---|---|
-| `v_hr` | UVL.1 | ≥ 2.4 V, ≤ 2.7 V | 1.9878 V (`ff_125c_3.00v`) | 18 / 45 | 2 |
-| `v_hf` | UVL.2 | ≥ 2.2 V, ≤ 2.55 V | 1.9 V (`ff_125c_2.85v`) | 27 / 45 | 2 |
-| `hyst` | UVL.3 | ≥ 0.12 V, ≤ 0.35 V | 0.087695 V (`ff_125c_3.00v`) | 16 / 45 | 2 |
-| `t_compl` | UVL.1 | ≤ 10000 ns | 8.8221 ns (`tt_125c_3.15v`) | 43 / 45 | 2 |
-| `compl_min` | UVL.1 | ≥ 0 V | 0.091147 V (`sf_-40c_3.15v`) | 43 / 45 | 2 |
-| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.15053 V (`sf_-40c_3.15v`) | 43 / 45 | 2 |
-| `vout_post` | UVL.8 | ≤ 0.2 V | 0.036817 V (`ss_125c_2.85v`) | 43 / 45 | 2 |
-
-## `uvl_07` — VDDL UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL(t), 1.0 nF load.
-
-[Record](uvl_07/records/20270102-043141-213ae96.md) · [Measurements](uvl_07/corners/20270102-043141-213ae96/points.json)
-
-[Terminal stress](uvl_07/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 1 unevaluable. **8 points with observed SOA.1 violations**. 8805 peaks above model thresholds.
+OUT release (`v_hr`) falls in the proposed band at 18/45 points. Detector trip (`v_det_r`, diagnostic) spans 1.988–2.7211 V and falls in that band at 18/45. An in-band release masks a low detector trip at 0 points. The widest interval across an event is 117.3 ps. [Solver comparison](ramp-convergence.md).
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.63739 V (`fs_125c_3.00v`) | 31 / 45 | 1 |
-| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51963 V (`ff_125c_2.85v`) | 32 / 45 | 1 |
-| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.026387 V (`fs_125c_3.00v`) | 18 / 45 | 1 |
-| `t_compl` | UVL.4 | ≤ 10000 ns | 7.875 ns (`ff_125c_2.85v`) | 44 / 45 | 1 |
-| `compl_min` | UVL.4 | ≥ 0 V | 0.015589 V (`tt_27c_3.15v`) | 44 / 45 | 1 |
-| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19581 V (`tt_-40c_3.15v`) | 44 / 45 | 1 |
-| `vout_post` | UVL.8 | ≤ 0.2 V | 0.042142 V (`fs_27c_3.15v`) | 44 / 45 | 1 |
+| `v_hr` | UVL.1 | ≥ 2.4 V, ≤ 2.7 V | 1.988 V (`ff_125c_2.85v`) | 18 / 45 | 0 |
+| `v_hf` | UVL.2 | ≥ 2.2 V, ≤ 2.55 V | 1.8999 V (`ff_125c_3.15v`) | 27 / 45 | 0 |
+| `hyst` | UVL.3 | ≥ 0.12 V, ≤ 0.35 V | 0.088035 V (`ff_125c_3.00v`) | 21 / 45 | 0 |
+| `t_compl` | UVL.1 | ≤ 10000 ns | 7.564 ns (`fs_125c_3.00v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.1 | ≥ 0 V | 0.00046302 V (`ss_27c_3.00v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19996 V (`ff_27c_3.15v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 0.016832 V (`ff_125c_3.00v`) | 45 / 45 | 0 |
 
-## `uvl_track` — VDDL UVLO threshold ramp at 1 V/ms, IN = VDDL(t), 1.0 nF load.
+## `uvl_07` — VDDL UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL(t), 1.0 nF load. Level shifter starts low.
 
-[Record](uvl_track/records/20270102-043141-213ae96.md) · [Measurements](uvl_track/corners/20270102-043141-213ae96/points.json)
+[Record](uvl_07/records/20270102-063826-d0fe8b1.md) · [Measurements](uvl_07/corners/20270102-063826-d0fe8b1/points.json)
 
-[Terminal stress](uvl_track/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 0 unevaluable. **6 points with observed SOA.1 violations**. 9068 peaks above model thresholds.
+[Terminal stress](uvl_07/corners/20270102-063826-d0fe8b1/stress.csv) passes at 31/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak 3.47 V VGB on `xundn` at `ss_-40c_3.15v`. 8552 peaks above model thresholds.
+
+OUT release (`v_hr`) falls in the proposed band at 37/45 points. Detector trip (`v_det_r`, diagnostic) spans 0.51999–0.95354 V and falls in that band at 24/45. An in-band release masks a low detector trip at 16 points. The widest interval across an event is 113.8 ps. [Solver comparison](ramp-convergence.md).
 
 | Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.65402 V (`fs_125c_3.15v`) | 30 / 45 | 0 |
-| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51963 V (`ff_125c_2.85v`) | 33 / 45 | 0 |
-| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.029872 V (`fs_125c_3.15v`) | 19 / 45 | 0 |
-| `t_compl` | UVL.4 | ≤ 10000 ns | 7.875 ns (`ff_125c_3.00v`) | 45 / 45 | 0 |
-| `compl_min` | UVL.4 | ≥ 0 V | 0.11002 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
-| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19687 V (`tt_-40c_3.15v`) | 45 / 45 | 0 |
-| `vout_post` | UVL.8 | ≤ 0.2 V | 0.042287 V (`ss_125c_3.15v`) | 45 / 45 | 0 |
+| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.80998 V (`ff_125c_2.85v`) | 37 / 45 | 0 |
+| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51964 V (`ff_125c_2.85v`) | 33 / 45 | 0 |
+| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.30441 V (`ff_125c_3.15v`) | 42 / 45 | 0 |
+| `t_compl` | UVL.4 | ≤ 10000 ns | 5.7838 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.4 | ≥ 0 V | 0.00016716 V (`ss_-40c_2.85v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19998 V (`fs_27c_3.15v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 3.7159e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+
+## `uvl_07_on` — VDDL UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL(t), 1.0 nF load. Level shifter starts high.
+
+[Record](uvl_07_on/records/20270102-063838-d0fe8b1.md) · [Measurements](uvl_07_on/corners/20270102-063838-d0fe8b1/points.json)
+
+[Terminal stress](uvl_07_on/corners/20270102-063838-d0fe8b1/stress.csv) passes at 31/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak 3.47 V VGB on `xundn` at `ss_-40c_3.15v`. 6260 peaks above model thresholds.
+
+OUT release (`v_hr`) falls in the proposed band at 24/45 points. Detector trip (`v_det_r`, diagnostic) spans 0.51999–0.95354 V and falls in that band at 24/45. An in-band release masks a low detector trip at 0 points. The widest interval across an event is 123 ps. [Solver comparison](ramp-convergence.md).
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
+|---|---|---|---|---|---|
+| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.51999 V (`ff_125c_2.85v`) | 24 / 45 | 0 |
+| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51964 V (`ff_125c_2.85v`) | 33 / 45 | 0 |
+| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.00029419 V (`ff_125c_3.15v`) | 1 / 45 | 0 |
+| `t_compl` | UVL.4 | ≤ 10000 ns | 5.8029 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.4 | ≥ 0 V | 0.00025576 V (`tt_-40c_3.00v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19987 V (`fs_125c_3.15v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 3.7159e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+
+## `uvl_track` — VDDL UVLO threshold ramp at 1 V/ms, IN = VDDL(t), 1.0 nF load. Level shifter starts low.
+
+[Record](uvl_track/records/20270102-063805-d0fe8b1.md) · [Measurements](uvl_track/corners/20270102-063805-d0fe8b1/points.json)
+
+[Terminal stress](uvl_track/corners/20270102-063805-d0fe8b1/stress.csv) passes at 31/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak 3.47 V VGB on `xundn` at `ss_-40c_3.15v`. 8551 peaks above model thresholds.
+
+OUT release (`v_hr`) falls in the proposed band at 37/45 points. Detector trip (`v_det_r`, diagnostic) spans 0.51999–0.95354 V and falls in that band at 24/45. An in-band release masks a low detector trip at 16 points. The widest interval across an event is 101.7 ps. [Solver comparison](ramp-convergence.md).
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
+|---|---|---|---|---|---|
+| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.80998 V (`ff_125c_2.85v`) | 37 / 45 | 0 |
+| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51964 V (`ff_125c_2.85v`) | 33 / 45 | 0 |
+| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.30441 V (`ff_125c_3.15v`) | 42 / 45 | 0 |
+| `t_compl` | UVL.4 | ≤ 10000 ns | 5.7947 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.4 | ≥ 0 V | 0.00044723 V (`ss_27c_3.00v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19996 V (`tt_125c_3.00v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 3.7156e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+
+## `uvl_track_on` — VDDL UVLO threshold ramp at 1 V/ms, IN = VDDL(t), 1.0 nF load. Level shifter starts high.
+
+[Record](uvl_track_on/records/20270102-063821-d0fe8b1.md) · [Measurements](uvl_track_on/corners/20270102-063821-d0fe8b1/points.json)
+
+[Terminal stress](uvl_track_on/corners/20270102-063821-d0fe8b1/stress.csv) passes at 31/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. Largest peak 3.47 V VGB on `xundn` at `ss_-40c_3.15v`. 6262 peaks above model thresholds.
+
+OUT release (`v_hr`) falls in the proposed band at 24/45 points. Detector trip (`v_det_r`, diagnostic) spans 0.51999–0.95354 V and falls in that band at 24/45. An in-band release masks a low detector trip at 0 points. The widest interval across an event is 118.1 ps. [Solver comparison](ramp-convergence.md).
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
+|---|---|---|---|---|---|
+| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.51999 V (`ff_125c_2.85v`) | 24 / 45 | 0 |
+| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51964 V (`ff_125c_2.85v`) | 33 / 45 | 0 |
+| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.00029422 V (`ff_125c_3.15v`) | 1 / 45 | 0 |
+| `t_compl` | UVL.4 | ≤ 10000 ns | 5.8244 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.4 | ≥ 0 V | 0.00030224 V (`fs_125c_2.85v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19993 V (`ss_-40c_3.15v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 3.7154e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |

@@ -1,6 +1,6 @@
 # Gate-driver run notes
 
-## Why the 04:31:41 ramp records are being replaced
+## Replacement UVLO and absent-rail runs, 2027-01-02 UTC
 
 Review of PR 15 showed that the VDDL release voltage and the ramp stress
 peaks change with the maximum step and the integration method. At VDDL = 0
@@ -10,17 +10,47 @@ then chose the side. A latch that started high let OUT follow the detector.
 One that started low delayed OUT until the shifter flipped. Both states are
 physically possible, so this is a design defect as well as a bench defect.
 
-The benches now preset each state, use 25 ns gear steps and record the
-detector trip separately from OUT release. `tools/ramp_convergence.py`
-defines the solver comparison. Treat the release, hysteresis and stress
-values in the 04:31:41 ramp records as dependent on solver settings.
+The six new ramp benches record the detector and OUT separately. They use
+the two latch presets for VDDL and start VDDH at zero for the other two
+ramps. Isolated capacitive probes control the transient step around the
+edges. The [P45 summary](p45-summary.md) uses the 06:38 ramp records and
+the 06:41 absent-rail records. The latter move the settled-current windows
+off the IN edges. With either rail absent, averaging over the quiet part
+of the plateau gives a worst graded mean of 1.6502 µA.
 
-## Replacement evidence, 2027-01-02 UTC
+All nine grids ran locally from a Git archive of `938b312` with the
+pinned PDK, ngspice 47 and NumPy 2.6.0. The two earlier fleet shards
+with unknown PDK versions were excluded. The records import scored JSON
+through `--results`. Their timestamps and wall times measure import.
+Per-point `seconds` measure simulation, and `scoring` identifies the
+source commit, deck and scoring inputs. A dirty recording tree includes
+the earlier bundles written during the same pass.
 
-The [P45 summary](p45-summary.md) uses the 04:31:41 switching and threshold
-runs and the 04:37:14 IQ and absent-rail runs. Each record names the earlier
-record it supersedes. For each switching and threshold stimulus the same
-trace now supplies the measurements and stress table. These tables also
+The [solver comparison](ramp-convergence.md) covers full 1 V/ms ramps.
+The original 250 ns trapezoidal records included 26.1 V VGD on `xbbp3`.
+The intermediate 25 ns Gear run understated `xuh1n` VDS at fs, 125 °C,
+3.15 V. Both methods now resolve about 3.425 V there, a proposed SOA.5
+failure. The largest VDDL peak is 3.470 V at ss, −40 °C, 3.15 V.
+On VDDH the limiting stress is forward bias on `xlsp2`, which exceeds
+0.30 V at all three cold ss points for both input levels.
+
+A preliminary comparison at a 4 µs ceiling and trtol 0.2 stopped early
+on `uvl_07_on` at ss, −40 °C, 2.85 V and on several unpreset starts.
+That setting was dropped for every bench. Free starts also stalled with
+plain trapezoidal integration at fs, 125 °C, 3.15 V. Only the unpreset
+diagnostics use slight trapezoidal damping (`xmu=0.49`). The reported
+comparisons of defined starts use unmodified Gear and trapezoidal methods.
+The CSV records the source commit for each simulation. The checker
+requires every planned run, including the free starts. All 48 free starts
+followed the low-preset path in this comparison. They cannot establish a
+power-up guarantee for the undriven latch.
+
+## Switching and IQ evidence, 2027-01-02 UTC
+
+The summary retains the 04:31:41 switching runs and 04:37:14 IQ run.
+Each replacement record names the earlier record it supersedes. The same
+trace supplies the measurements and stress table for each switching and
+threshold stimulus. These tables also
 supersede the historical standalone `*_soa` runs. This includes both input
 swings with 2 nH in all three paths. The historical 2 nH labels are wrong
 about OUT, and their “ratified” §1 excursion labels should read **proposed**.
@@ -37,8 +67,6 @@ The `sw_full_l2` run at `fs_-40c_3.15v` advanced only to about 7.60 ns by
 316 s wall time. It was stopped after exceeding the normal 300 s limit
 (exit −15). There was no complete waveform. The affected measurements and
 stress count as failures. Other solver errors are listed in the records.
-The large stack-node excursions on the ramps remain **open stress failures**.
-There is no timestep-convergence evidence that would justify dismissing them.
 
 ## Why the earlier logic-limit run reported 447 mA
 
@@ -81,4 +109,4 @@ The [batch note on PR 15](https://github.com/2AMLogic/sg13g2-gate-driver/pull/15
 reports a separate 900 s output-copy timeout on `uvh_hi_soa`. No matching
 public klayout-tools issue existed then. The gap is now filed as
 [klayout-tools#12637](https://github.com/2AMLogic/klayout-tools/issues/12637).
-Ramp traces are scored on the fleet instead, so they are never copied back.
+Scoring on the simulation host avoids transferring raw ramp traces.

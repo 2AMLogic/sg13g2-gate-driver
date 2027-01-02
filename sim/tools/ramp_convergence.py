@@ -169,7 +169,17 @@ def render() -> str:
             raise ValueError("unexpected convergence CSV columns")
         rows = list(reader)
     validate(rows)
+    groups = {(bench, cid): [] for bench, ids in POINTS.items() for cid in ids}
+    for row in rows:
+        if row["start"] != "free":
+            groups[row["bench"], row["point"]].append(row)
+    agree = sum(len({r["status"] for r in group}) == 1 for group in groups.values())
+    peak_ranges = [limits(group, "peak_v") for group in groups.values()]
+    spread = max(hi - lo for lo, hi in peak_ranges)
     lines = ["# UVLO ramp solver convergence", "",
+             f"Gear and trapezoidal integration give the same stress verdict across all three "
+             f"settings at {agree}/{len(groups)} points with defined starting states. "
+             f"The largest spread in peak magnitude is {spread * 1e6:.3g} µV.", "",
              f"All {len(rows)} [cases](ramp-convergence.csv) use the pinned models. "
              "The full ramps use isolated voltage followers driving 10 pF capacitors to control "
              "local step size. The 2, 1 and 0.5 µs ceilings use trtol 0.1, 0.05 and 0.025 respectively. "
@@ -180,19 +190,16 @@ def render() -> str:
              "Peak ranges use absolute voltages. Gate peak covers normal-polarity HV VGS. "
              "Free starts omit the latch preset and are diagnostic only. They use the 2 and 1 µs "
              "settings, with xmu 0.49 for trap to damp oscillations at the unstable operating point. "
-             "The CSV retains those "
-             "runs, signed values, peak locations, shifter state and source hashes.", "",
-             "| Bench | Point | Max event step (ps) | Threshold spread (mV) | Largest peak (V) | "
+             "The CSV retains those runs, signed values, peak locations, shifter state and source hashes.", "",
+             "| Bench | Point | Max event step (ps) | Threshold spread (µV) | Largest peak (V) | "
              "Gate peak (V) | xuh1n VDS (V) | xpg3m VGD (V) | SOA.7 peak (V) | Stress passes |", "|" + "---|" * 10]
-    for bench, ids in POINTS.items():
-        for cid in ids:
-            group = [r for r in rows if r["bench"] == bench and r["point"] == cid and r["start"] != "free"]
-            ranges = {k: limits(group, k) for k in (*THRESHOLDS, *PEAKS)}
-            width = max(ranges[k][1] - ranges[k][0] for k in THRESHOLDS)
-            peaks = " | ".join(f"{ranges[k][0]:.5f}–{ranges[k][1]:.5f}" for k in PEAKS)
-            passed = sum(r["status"] == "PASS" for r in group)
-            lines.append(f"| `{bench}` | `{cid}` | {limits(group, 't_event_step')[1] * 1e12:.3f} | "
-                         f"{width * 1e3:.5g} | {peaks} | {passed}/{len(group)} |")
+    for (bench, cid), group in groups.items():
+        ranges = {k: limits(group, k) for k in (*THRESHOLDS, *PEAKS)}
+        width = max(ranges[k][1] - ranges[k][0] for k in THRESHOLDS)
+        peaks = " | ".join(f"{ranges[k][0]:.6f}–{ranges[k][1]:.6f}" for k in PEAKS)
+        passed = sum(r["status"] == "PASS" for r in group)
+        lines.append(f"| `{bench}` | `{cid}` | {limits(group, 't_event_step')[1] * 1e12:.3f} | "
+                     f"{width * 1e6:.4g} | {peaks} | {passed}/{len(group)} |")
     return "\n".join(lines) + "\n"
 
 
