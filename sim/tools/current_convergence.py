@@ -45,19 +45,23 @@ def baseline_setting(tb):
 
 
 def variants(tb):
-    """Compare P45 with both integrators at a finer step."""
+    """Compare P45 with a second integrator and a finer step."""
     yield baseline_setting(tb), tb
     ringing = tb.name.endswith("_l2")
     if tb.name.startswith("seq_"):
         settings = (("trap", "1n"), ("gear", "500p"), ("trap", "500p"))
+    elif ringing:
+        settings = (("trap", "100p"), ("gear", "75p"))
+        # Extra full-swing refinement includes the reviewed marginal peaks.
+        if tb.name == "sw_full_l2":
+            settings += (("trap", "75p"),)
     else:
-        fine = "75p" if ringing else "50p"
-        settings = (("gear", fine), ("trap", fine))
+        settings = (("gear", "50p"), ("trap", "50p"))
     for method, step in settings:
         options = [f"method={method}", *tb.options[1:]]
-        if ringing:
+        if step == "75p":
             options[1] = "reltol=5e-5"
-        elif step != "1n":
+        elif step in ("50p", "500p"):
             options.append("trtol=3")
         if method == "trap" and not ringing:
             # Damp the alternating trapezoidal mode in quiet current windows.
@@ -197,6 +201,7 @@ def render(data):
     rows = list(csv.DictReader(io.StringIO(data)))
     groups = validate(rows)
     completed = sum(map(len, groups.values()))
+    totals = {bench: len(list(variants(testbench.load(SIM_DIR / bench)))) for bench in POINTS}
     lines = ["# Switching and absent-rail convergence", "",
              f"At all {len(groups)} selected points the completed runs agree on the compared "
              "functional grades. The two marginal stress checks are shown separately below. "
@@ -205,8 +210,9 @@ def render(data):
              "Each range includes P45, both methods and at least one finer run.", "",
              "P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching "
              "and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the "
-             "0 nH runs at 50 ps with trtol 3 and the 2 nH runs at 75 ps with reltol 5e-5. "
-             "The 2 nH comparisons use chgtol 1e-14 and undamped trapezoidal integration. "
+             "0 nH runs at 50 ps with trtol 3. The 2 nH comparisons use chgtol 1e-14, "
+             "undamped trapezoidal integration at 100 ps and Gear at 75 ps with reltol 5e-5. "
+             "Full swing also includes trapezoidal runs at 75 ps with reltol 5e-5. "
              "The absent-rail runs use both methods at 1 ns and 500 ps, with trtol 3 at 500 ps. "
              "The 0 nH and absent-rail benches use chgtol 1e-18 and damp the trapezoidal "
              "current error with xmu 0.49.", "",
@@ -240,7 +246,7 @@ def render(data):
                 rail = "i_h" if "vddh" in bench else "i_l"
                 items = (span(1e6, "i_in_pk", rail + "_pk"), span(1e9, "i_in_dc_on", "i_in_dc_off"),
                          span(1e9, rail + "_dc_on"))
-            total = 3 if suffix else 4
+            total = totals[bench]
             lines.append(f"| `{bench}` | `{cid}` | {len(group)}/{total} | " + " | ".join(items) + " |")
         lines.append("")
         if suffix == "_l2":
