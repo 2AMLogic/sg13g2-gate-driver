@@ -21,12 +21,16 @@ POINTS = {
 
 
 def variants(tb):
-    """Original P45 and one refinement, with an independent integration method."""
+    """Check P45 against a finer step and an independent integration method."""
     ringing = tb.name.endswith("_l2")
-    for step in ("1n", "500p"):
+    for step in (("1n", "500p", "250p") if ringing else ("1n", "500p")):
         for method in ("gear", "trap"):
             options = [f"method={method}", *tb.options[1:]]
-            if step == "500p":
+            if step == "250p":
+                # Separate the step-size check from the aggressive 500 ps
+                # charge tolerances that sometimes stop at an input edge.
+                options = [f"method={method}", "reltol=7.5e-5", "chgtol=1e-13"]
+            elif step == "500p":
                 if ringing:
                     options[1] = "reltol=5e-5"
                 else:
