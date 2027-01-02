@@ -1,0 +1,1831 @@
+[
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "tt_-40c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 11.082,
+    "deck": "corners/20270102-102037-3fc176c/tt_-40c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_-40c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "db2f914e8925bb08ede0576e7aacf569fc73d3c05c107f0b7376d7ed24df69f0",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "tt_-40c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 17.855,
+    "deck": "corners/20270102-102037-3fc176c/tt_-40c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_-40c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 0.000114001, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..0.000114001 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "16162e20f510cce88e4c9ad783b3ed1e973b2f5d97e4579e3c64ef7007138159",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..0.000114001 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "tt_-40c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 10.14,
+    "deck": "corners/20270102-102037-3fc176c/tt_-40c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_-40c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 6.3901e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..6.3901e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "75457210437212508d2d5e1e0d18472e114c8e4c18f92a01a2563d5b1b739a1f",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..6.3901e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "tt_27c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.752,
+    "deck": "corners/20270102-102037-3fc176c/tt_27c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_27c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "9a56550be3b98c814b893081d54b86cb8aa1628c5d3663b75b86f9236d8753bd",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "tt_27c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.941,
+    "deck": "corners/20270102-102037-3fc176c/tt_27c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_27c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vcl#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "871978b5e5ed151052850a6895c0a36067b7746f5cbdf8a8defe30646ae36b75",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "tt_27c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 8.916,
+    "deck": "corners/20270102-102037-3fc176c/tt_27c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_27c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 6.3901e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..6.3901e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "3a0ec135c1b26d2fa20223af680902c2ed08906d89b49f979a0f709c6c02ac18",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..6.3901e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "tt_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.02544156818067534,
+      "v_hold_1_hi": 0.02544156823070009,
+      "v_hold_2_lo": 0.025441568321900157,
+      "v_hold_2_hi": 0.025441568438323858,
+      "v_hold_3_lo": 0.019913630688123626,
+      "v_hold_3_hi": 0.019913630655005034,
+      "v_hold_4_lo": 0.01991363066521209,
+      "v_hold_4_hi": 0.019913630672565314,
+      "v_hold_5_lo": 0.025441568930376114,
+      "v_hold_5_hi": 0.02544156897101022,
+      "v_hold_6_lo": 0.02268359749791228,
+      "v_hold_6_hi": 0.022683597499761645
+    },
+    "seconds": 18.142,
+    "deck": "corners/20270102-102037-3fc176c/tt_125c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_125c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "95089454f4e9ee8d1c2b5e9a5f3952a9e73155fcc66bd2904ce847fd1f0236c2",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22641,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 547,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "tt_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.02544156818067534,
+      "v_hold_1_hi": 0.02544156823070009,
+      "v_hold_2_lo": 0.025441568321900157,
+      "v_hold_2_hi": 0.025441568438323858,
+      "v_hold_3_lo": 0.019553232455728087,
+      "v_hold_3_hi": 0.019553232427758756,
+      "v_hold_4_lo": 0.01955323243615679,
+      "v_hold_4_hi": 0.019553232442162047,
+      "v_hold_5_lo": 0.025441568921873662,
+      "v_hold_5_hi": 0.02544156896585641,
+      "v_hold_6_lo": 0.0226835974963453,
+      "v_hold_6_hi": 0.022683597498912304
+    },
+    "seconds": 17.85,
+    "deck": "corners/20270102-102037-3fc176c/tt_125c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_125c_3.00v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "31ceb21521e7e3b3bf8cb0a6c10ae8dee4999bd2ea2e288a35e30d3b3e2c45ec",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22747,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 547,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "tt_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.02544156818067534,
+      "v_hold_1_hi": 0.02544156823070009,
+      "v_hold_2_lo": 0.025441568321900157,
+      "v_hold_2_hi": 0.025441568438323858,
+      "v_hold_3_lo": 0.01924277168632768,
+      "v_hold_3_hi": 0.019242771662509008,
+      "v_hold_4_lo": 0.019242771669471578,
+      "v_hold_4_hi": 0.019242771674398192,
+      "v_hold_5_lo": 0.025441568913238656,
+      "v_hold_5_hi": 0.025441568960585123,
+      "v_hold_6_lo": 0.02268359749473259,
+      "v_hold_6_hi": 0.022683597498035057
+    },
+    "seconds": 17.35,
+    "deck": "corners/20270102-102037-3fc176c/tt_125c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/tt_125c_3.15v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "e12e4fb3ec48127f1efb0b01be6f5077cdbdaeede4ad6838e794113c222da4a7",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22728,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 547,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "ff_-40c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.017729166381011456,
+      "v_hold_1_hi": 0.017729166381011456,
+      "v_hold_2_lo": 0.017729166381011442,
+      "v_hold_2_hi": 0.017729166381011466,
+      "v_hold_3_lo": 0.014637415895618138,
+      "v_hold_3_hi": 0.014637415874596497,
+      "v_hold_4_lo": 0.014637415871151808,
+      "v_hold_4_hi": 0.014637415869737106,
+      "v_hold_5_lo": 0.017729166381011935,
+      "v_hold_5_hi": 0.017729166381011897,
+      "v_hold_6_lo": 0.016163084241658934,
+      "v_hold_6_hi": 0.016163084241658934
+    },
+    "seconds": 18.127,
+    "deck": "corners/20270102-102037-3fc176c/ff_-40c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_-40c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "937d7659ac8c6a3ed0f15791caa8bf66139a266ee9ab9b06a2c613ceb00d07d9",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22122,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 545,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "ff_-40c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 14.279,
+    "deck": "corners/20270102-102037-3fc176c/ff_-40c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_-40c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 9.4001e-05, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..9.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "07ab37e33ecd6cc7b65d5fcb0aa4c61d8dfd3d3bb5d54511e178d5edf87b93c4",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..9.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "ff_-40c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.017729166381011456,
+      "v_hold_1_hi": 0.017729166381011456,
+      "v_hold_2_lo": 0.017729166381011442,
+      "v_hold_2_hi": 0.017729166381011466,
+      "v_hold_3_lo": 0.014294445317283985,
+      "v_hold_3_hi": 0.014294445303570718,
+      "v_hold_4_lo": 0.014294445301324463,
+      "v_hold_4_hi": 0.014294445300401316,
+      "v_hold_5_lo": 0.017729166381011914,
+      "v_hold_5_hi": 0.017729166381011914,
+      "v_hold_6_lo": 0.016163084241658934,
+      "v_hold_6_hi": 0.016163084241658923
+    },
+    "seconds": 17.788,
+    "deck": "corners/20270102-102037-3fc176c/ff_-40c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_-40c_3.15v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "d00caf05e7bc48b2a46602cc4bb3cbb8ac187a04284717934827c64af9d2a036",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22194,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 545,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "ff_27c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.434,
+    "deck": "corners/20270102-102037-3fc176c/ff_27c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_27c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "b391ea86bd720dba0ecf6aec4fff74833141969bdba12b5fee0e1e7ca8a6c61b",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "ff_27c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 16.037,
+    "deck": "corners/20270102-102037-3fc176c/ff_27c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_27c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 0.000114001, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..0.000114001 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "dd99f62cf143ce199d90a448fdd276f1b4350f2d5d4dd75f4007b37e7eb1b99a",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..0.000114001 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "ff_27c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.558,
+    "deck": "corners/20270102-102037-3fc176c/ff_27c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_27c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "8aba88977410f980c4bb3edad05a11444b147c09a9a80db3cf8e2a70e0fc2093",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "ff_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.0242115665785248,
+      "v_hold_1_hi": 0.02421156730554774,
+      "v_hold_2_lo": 0.024211567554782387,
+      "v_hold_2_hi": 0.024211567602232427,
+      "v_hold_3_lo": 0.019192111625232166,
+      "v_hold_3_hi": 0.019192111574141607,
+      "v_hold_4_lo": 0.0191921115702715,
+      "v_hold_4_hi": 0.01919211156968629,
+      "v_hold_5_lo": 0.024211567979353105,
+      "v_hold_5_hi": 0.024211568026271273,
+      "v_hold_6_lo": 0.021752081343494847,
+      "v_hold_6_hi": 0.021752081325533
+    },
+    "seconds": 18.136,
+    "deck": "corners/20270102-102037-3fc176c/ff_125c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_125c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "db47c38fddc272af8563431dac9cde019fe15fdd674ee2969041017748fa54fc",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 23227,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 549,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "ff_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.0242115665785248,
+      "v_hold_1_hi": 0.02421156730554774,
+      "v_hold_2_lo": 0.024211567554782387,
+      "v_hold_2_hi": 0.024211567602232427,
+      "v_hold_3_lo": 0.018849439757824764,
+      "v_hold_3_hi": 0.018849439712031863,
+      "v_hold_4_lo": 0.018849439708292292,
+      "v_hold_4_hi": 0.018849439707719007,
+      "v_hold_5_lo": 0.024211567970554893,
+      "v_hold_5_hi": 0.024211568024776843,
+      "v_hold_6_lo": 0.02175208134317128,
+      "v_hold_6_hi": 0.02175208132548048
+    },
+    "seconds": 16.824,
+    "deck": "corners/20270102-102037-3fc176c/ff_125c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_125c_3.00v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "660855992cb840e22995c234408a268c64ba6e45bb46bd41fc65a4adf9752fef",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 23350,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 549,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "ff_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.0242115665785248,
+      "v_hold_1_hi": 0.02421156730554774,
+      "v_hold_2_lo": 0.024211567554782387,
+      "v_hold_2_hi": 0.024211567602232427,
+      "v_hold_3_lo": 0.018551632795720738,
+      "v_hold_3_hi": 0.018551632754367116,
+      "v_hold_4_lo": 0.018551632750780714,
+      "v_hold_4_hi": 0.018551632750224773,
+      "v_hold_5_lo": 0.02421156796147435,
+      "v_hold_5_hi": 0.024211568023228585,
+      "v_hold_6_lo": 0.02175208134283519,
+      "v_hold_6_hi": 0.021752081325426664
+    },
+    "seconds": 17.039,
+    "deck": "corners/20270102-102037-3fc176c/ff_125c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/ff_125c_3.15v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "7dc6148fbc4e34dad1351b037bc489712a984a834407457da308892ad51d9c32",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 23327,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 549,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "ss_-40c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 6.646,
+    "deck": "corners/20270102-102037-3fc176c/ss_-40c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_-40c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 3.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..3.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "b0e488b7fe053cfe38edaf9a3ed9a50ef2b4592ab5ecca60bc4656d3bb47a221",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..3.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "ss_-40c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 6.904,
+    "deck": "corners/20270102-102037-3fc176c/ss_-40c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_-40c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 3.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..3.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "2da4ea3e63daf201a7a3c5ebfffedf38349aeda19c1e64aca945d749b6200fe8",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..3.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "ss_-40c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 6.721,
+    "deck": "corners/20270102-102037-3fc176c/ss_-40c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_-40c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 3.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..3.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "faa871016f3c42e577002aa0c719de077d76e5091fe5d9b63ae5e9bfdb6cf336",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..3.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "ss_27c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.527,
+    "deck": "corners/20270102-102037-3fc176c/ss_27c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_27c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "2ee17945fd7dd3ae7d3d98a27907c1cce69ae1065fdf7a771b416011e7152b98",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "ss_27c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.662,
+    "deck": "corners/20270102-102037-3fc176c/ss_27c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_27c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "300d3fc65d505e372282ec54baf88b5b2e6a2d19a7688086557f5c1ecfeb2ad1",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "ss_27c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 8.534,
+    "deck": "corners/20270102-102037-3fc176c/ss_27c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_27c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "2a70fef42de03b4c69f294ced2ee146650d4e40f2adb98520cdd71fe76835cd9",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "ss_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.026719411848766614,
+      "v_hold_1_hi": 0.02671941180727129,
+      "v_hold_2_lo": 0.02671941179976694,
+      "v_hold_2_hi": 0.02671941180274999,
+      "v_hold_3_lo": 0.020584173099537674,
+      "v_hold_3_hi": 0.020584173019151695,
+      "v_hold_4_lo": 0.020584173009313502,
+      "v_hold_4_hi": 0.020584173008083437,
+      "v_hold_5_lo": 0.02671941192877108,
+      "v_hold_5_hi": 0.026719411945905682,
+      "v_hold_6_lo": 0.023608902501488685,
+      "v_hold_6_hi": 0.02360890251155609
+    },
+    "seconds": 16.78,
+    "deck": "corners/20270102-102037-3fc176c/ss_125c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_125c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "f4ead63bd92d6143fc7ad7ca9ca26ddb53ba93f3c0e0e3b2e6e325ed0d3fcff8",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22350,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 545,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "ss_125c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 10.321,
+    "deck": "corners/20270102-102037-3fc176c/ss_125c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_125c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "e0d912dcd7e07a407d1063c3bfa6f9702544577cdcbfc7dbea8978e99a44aaa5",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "ss_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.026719411848766614,
+      "v_hold_1_hi": 0.02671941180727129,
+      "v_hold_2_lo": 0.02671941179976694,
+      "v_hold_2_hi": 0.02671941180274999,
+      "v_hold_3_lo": 0.01987074704995048,
+      "v_hold_3_hi": 0.019870746993641032,
+      "v_hold_4_lo": 0.019870746986823062,
+      "v_hold_4_hi": 0.019870746986202927,
+      "v_hold_5_lo": 0.02671941192799902,
+      "v_hold_5_hi": 0.02671941194507822,
+      "v_hold_6_lo": 0.023608902501016642,
+      "v_hold_6_hi": 0.023608902511069365
+    },
+    "seconds": 16.775,
+    "deck": "corners/20270102-102037-3fc176c/ss_125c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/ss_125c_3.15v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "425eb46cdcd7efede3b16342a57953dfe3e3f20fd19a81e7815abcbc4d1cf440",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22831,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 545,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "fs_-40c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 14.149,
+    "deck": "corners/20270102-102037-3fc176c/fs_-40c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_-40c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 9.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..9.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "c6233f36c270797bcbc7c29fd6438205fd01f5670fe324269966d01530707f18",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..9.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "fs_-40c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 10.55,
+    "deck": "corners/20270102-102037-3fc176c/fs_-40c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_-40c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "f2610b95b6954c9f7917569039395cdc069d9a2ea3069a7839de0fa17a25453e",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "fs_-40c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 11.593,
+    "deck": "corners/20270102-102037-3fc176c/fs_-40c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_-40c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 8.3901e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..8.3901e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "47a33785c15e9eaa15147aed666773dbce3f954baaea1fbb6873730c3aa3d023",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..8.3901e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "fs_27c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.020643132633293464,
+      "v_hold_1_hi": 0.020643132633065477,
+      "v_hold_2_lo": 0.02064313263286823,
+      "v_hold_2_hi": 0.02064313263269571,
+      "v_hold_3_lo": 0.01669574625020172,
+      "v_hold_3_hi": 0.01669574620852979,
+      "v_hold_4_lo": 0.016695746201670924,
+      "v_hold_4_hi": 0.016695746198859454,
+      "v_hold_5_lo": 0.020643132630609046,
+      "v_hold_5_hi": 0.020643132630609087,
+      "v_hold_6_lo": 0.018654666563504646,
+      "v_hold_6_hi": 0.018654666563504816
+    },
+    "seconds": 17.198,
+    "deck": "corners/20270102-102037-3fc176c/fs_27c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_27c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "825b283fe3daa3a5b850e239fc9e2c6735dee94ffd3c67a08af0e807067c0aad",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 23156,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 545,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "fs_27c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 11.398,
+    "deck": "corners/20270102-102037-3fc176c/fs_27c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_27c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "87bd5d3e32ba87a8b8ba6c5a9f471836902339ba7aa49bf2f1d9ea9e3262fe4b",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "fs_27c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 10.374,
+    "deck": "corners/20270102-102037-3fc176c/fs_27c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_27c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 6.3901e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..6.3901e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "0af48218468e2eeb0cca49a789d60c7f86dbe9a88c072fefb56c07900e5fce51",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..6.3901e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "fs_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.024810726976393287,
+      "v_hold_1_hi": 0.024810727166605887,
+      "v_hold_2_lo": 0.02481072748111721,
+      "v_hold_2_hi": 0.02481072778600774,
+      "v_hold_3_lo": 0.019547645729225772,
+      "v_hold_3_hi": 0.01954764568925494,
+      "v_hold_4_lo": 0.01954764569117412,
+      "v_hold_4_hi": 0.01954764569200675,
+      "v_hold_5_lo": 0.02481072832080493,
+      "v_hold_5_hi": 0.024810728368932455,
+      "v_hold_6_lo": 0.02220852583280905,
+      "v_hold_6_hi": 0.022208525824271776
+    },
+    "seconds": 16.38,
+    "deck": "corners/20270102-102037-3fc176c/fs_125c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_125c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "c953079238e526a12ab9969e51b89bdb1745d3195f3d826d5bd4ff904db508ea",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22601,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 543,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "fs_125c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 16.24,
+    "deck": "corners/20270102-102037-3fc176c/fs_125c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_125c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 0.000114001, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..0.000114001 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "ef286989e9c58e289946ab6626cd6ba0e41641a1b8343af061566a6fd561634a",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..0.000114001 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "fs_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.024810726976393287,
+      "v_hold_1_hi": 0.024810727166605887,
+      "v_hold_2_lo": 0.02481072748111721,
+      "v_hold_2_hi": 0.02481072778600774,
+      "v_hold_3_lo": 0.01889263408417324,
+      "v_hold_3_hi": 0.01889263405225802,
+      "v_hold_4_lo": 0.018892634052913956,
+      "v_hold_4_hi": 0.01889263405324217,
+      "v_hold_5_lo": 0.02481072829816282,
+      "v_hold_5_hi": 0.024810728360426415,
+      "v_hold_6_lo": 0.02220852583006153,
+      "v_hold_6_hi": 0.022208525823341718
+    },
+    "seconds": 16.703,
+    "deck": "corners/20270102-102037-3fc176c/fs_125c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/fs_125c_3.15v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "f2fe00db372162d16a1839b0fc8edd190ce2f417271e904e671f8863ebbd1c2e",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22820,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 543,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "sf_-40c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 5.607,
+    "deck": "corners/20270102-102037-3fc176c/sf_-40c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_-40c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 3.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..3.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "8761d073eb3cf5be9950651eae359691ee432aa66bd576492aaa6df312a52ac1",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..3.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "sf_-40c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 5.747,
+    "deck": "corners/20270102-102037-3fc176c/sf_-40c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_-40c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 3.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..3.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "d3a2a2a3ec8baae973084409e92ebc60034eee46d4dc2a1cb966d79e629b68de",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..3.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "sf_-40c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 5.712,
+    "deck": "corners/20270102-102037-3fc176c/sf_-40c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_-40c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 3.4001e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..3.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "252733742ee41e789a1c0e56be1420549dafb835289b8c9f787d1d93abd7981a",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..3.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "sf_27c_2.85v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 8.463,
+    "deck": "corners/20270102-102037-3fc176c/sf_27c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_27c_2.85v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "c68d0979b71365e978aa2f0b98a0e5969f094b1deb11fb139c349712890cc767",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "sf_27c_3.00v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 9.377,
+    "deck": "corners/20270102-102037-3fc176c/sf_27c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_27c_3.00v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 7.4001e-05, timestep = 2.5e-20: trouble with node \"vsp#branch\"; SOA data invalid: waveform covers 0..7.4001e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "1395d58b1a511479ae93a077511cd2b78d7250664f126f08fca58c0ee9a4e180",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..7.4001e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "sf_27c_3.15v",
+    "status": "failed",
+    "measurements": {},
+    "seconds": 7.007,
+    "deck": "corners/20270102-102037-3fc176c/sf_27c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_27c_3.15v.log",
+    "missing_measurements": [
+      "v_hold_1_lo",
+      "v_hold_1_hi",
+      "v_hold_2_lo",
+      "v_hold_2_hi",
+      "v_hold_3_lo",
+      "v_hold_3_hi",
+      "v_hold_4_lo",
+      "v_hold_4_hi",
+      "v_hold_5_lo",
+      "v_hold_5_hi",
+      "v_hold_6_lo",
+      "v_hold_6_hi"
+    ],
+    "message": "ngspice exit 1; doAnalyses: TRAN:  Timestep too small; time = 6.3901e-05, timestep = 2.5e-20: trouble with node \"vh#branch\"; SOA data invalid: waveform covers 0..6.3901e-05 s, not 0..0.000124 s; measurements missing: v_hold_1_lo, v_hold_1_hi, v_hold_2_lo, v_hold_2_hi, v_hold_3_lo, v_hold_3_hi, v_hold_4_lo, v_hold_4_hi, v_hold_5_lo, v_hold_5_hi, v_hold_6_lo, v_hold_6_hi",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "308ec711b2e317651ccb07a7cb3e7d71c6812c5f8d7f2b30b725039de2aca1db",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "ERROR",
+      "reason": "waveform covers 0..6.3901e-05 s, not 0..0.000124 s",
+      "pairs_by_bias": 0,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "sf_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.026064702646428625,
+      "v_hold_1_hi": 0.026064702645265003,
+      "v_hold_2_lo": 0.026064702675752192,
+      "v_hold_2_hi": 0.02606470271549221,
+      "v_hold_3_lo": 0.020245246222006106,
+      "v_hold_3_hi": 0.02024524616992921,
+      "v_hold_4_lo": 0.020245246173095796,
+      "v_hold_4_hi": 0.020245246178806863,
+      "v_hold_5_lo": 0.026064702995923603,
+      "v_hold_5_hi": 0.026064703028246705,
+      "v_hold_6_lo": 0.023137967764850966,
+      "v_hold_6_hi": 0.023137967772887767
+    },
+    "seconds": 13.826,
+    "deck": "corners/20270102-102037-3fc176c/sf_125c_2.85v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_125c_2.85v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "10fdd80e3ec912fb6fdc17ed3041860e76ed4504b829389e02292f8e3a4151a4",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 21986,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 549,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "sf_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.026064702646428625,
+      "v_hold_1_hi": 0.026064702645265003,
+      "v_hold_2_lo": 0.026064702675752192,
+      "v_hold_2_hi": 0.02606470271549221,
+      "v_hold_3_lo": 0.01987325375716953,
+      "v_hold_3_hi": 0.019873253714766247,
+      "v_hold_4_lo": 0.019873253717602592,
+      "v_hold_4_hi": 0.01987325372238647,
+      "v_hold_5_lo": 0.02606470299170552,
+      "v_hold_5_hi": 0.026064703024857427,
+      "v_hold_6_lo": 0.023137967763444022,
+      "v_hold_6_hi": 0.023137967771849958
+    },
+    "seconds": 13.963,
+    "deck": "corners/20270102-102037-3fc176c/sf_125c_3.00v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_125c_3.00v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "ebb4f3a3ac06b20036ab83047d7c71dfed6b46eaf8a8679864450dad3c5612fd",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22375,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 549,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "sf_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "v_hold_1_lo": 0.026064702646428625,
+      "v_hold_1_hi": 0.026064702645265003,
+      "v_hold_2_lo": 0.026064702675752192,
+      "v_hold_2_hi": 0.02606470271549221,
+      "v_hold_3_lo": 0.019553885346290545,
+      "v_hold_3_hi": 0.019553885310616026,
+      "v_hold_4_lo": 0.019553885313140333,
+      "v_hold_4_hi": 0.019553885317174752,
+      "v_hold_5_lo": 0.026064702987539393,
+      "v_hold_5_hi": 0.02606470302140566,
+      "v_hold_6_lo": 0.023137967762005683,
+      "v_hold_6_hi": 0.023137967770784182
+    },
+    "seconds": 12.237,
+    "deck": "corners/20270102-102037-3fc176c/sf_125c_3.15v.spice",
+    "log": "corners/20270102-102037-3fc176c/sf_125c_3.15v.log",
+    "scoring": {
+      "commit": "bf10f2ddf670a9209e8fdd5810f14f9a654f5342",
+      "deck_sha256": "6c3157e2b584d2c8108480eb7b8923a7328fb04132d276a44d40a0e3cbd51e99",
+      "scoring_sha256": "4794ed662c39a14a99e159009b318cb868cddb10bbb911d2a2574a882dc39506",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 22404,
+      "stop_time_s": 0.000124,
+      "pairs_by_bias": 549,
+      "violations": 0
+    }
+  }
+]

@@ -71,6 +71,15 @@ class Device:
     nets: tuple[str, str, str, str]  # drain, gate, source, body
 
 
+#: Trace profiles and the vectors each saves beyond the device nodes.
+PROFILES = {
+    "switching": ("i(vcl)", "i(vsn)", "i(vsp)"), "vddh": (), "vddl": (),
+    "sequence": ("v(vhr)", "v(vhf)", "v(vlr)", "v(vlf)"),
+    "absent": ("i(vin)", "i(vls)", "i(vhs)"),
+    "step": ("v(thr)",), "hold": (),
+}
+
+
 @dataclass(frozen=True)
 class Plan:
     devices: tuple[Device, ...]
@@ -80,7 +89,7 @@ class Plan:
 
     @property
     def currents(self) -> list[str]:
-        return ["i(vcl)", "i(vsn)", "i(vsp)"] if self.profile == "switching" else []
+        return list(PROFILES.get(self.profile, ()))
 
     @property
     def nodes(self) -> list[str]:
@@ -92,7 +101,7 @@ def validate_config(config: object) -> dict:
     """Check the shape of a manifest's ``soa`` block; return its bounds."""
     if not isinstance(config, dict) or set(config) - {"bounds", "profile"} or "bounds" not in config:
         raise SoaError("'soa' must be an object holding 'bounds'")
-    if config.get("profile", "") not in ("", "switching", "vddh", "vddl"):
+    if config.get("profile", "") not in ("", *PROFILES):
         raise SoaError("unknown trace profile")
     bounds = config["bounds"]
     if not isinstance(bounds, dict) or not bounds:
@@ -334,8 +343,7 @@ def score(plan_: Plan, path: Path, rows: int | None, temp_c: float | None = None
     if plan_.profile:
         samples = {name: v.tolist() for name, v in voltages.items()}
         voltages[_GROUND] = voltages["out"] * 0
-        measurements = (traces.switching(time, samples) if plan_.profile == "switching"
-                        else traces.ramp(time, samples, plan_.profile))
+        measurements = traces.measure(plan_.profile, time, samples)
         results = list(_profile_results(plan_, voltages, time, temp_c))
         return {"verdict": "FAIL" if any(r["status"] == "FAIL" for r in results) else "PASS",
                 "samples": len(time), "stop_time_s": plan_.stop_time_s,

@@ -1,7 +1,7 @@
 {
   "name": "sw_full_l2",
   "netlist": "sw_full_l2.spice",
-  "description": "Switching, IN 0 <-> vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.",
+  "description": "Switching, IN 0 <-> vddl_val, 2n/2n/2n H in OUT/VDDH/GND leads, 1.0 nF.",
   "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
   "nominal_supply_v": 3.0,
   "supply_tolerance": 0.05,
@@ -212,6 +212,6 @@
   },
   "evidence": {
     "record_kind": "corner-matrix",
-    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. RUH0/RUHK/RUH1/RUH2 ideal, no resistor variation."
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. All resistors ideal, no resistor variation."
   }
 }

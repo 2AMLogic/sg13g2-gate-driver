@@ -1,0 +1,209 @@
+{
+  "name": "step_vddh_hi",
+  "netlist": "step_vddh_hi.spice",
+  "description": "VDDH falls at 1 V/us to 0.3 V below its measured threshold, IN = VDDL, 1.0 nF load.",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "point_params": {
+    "thr_val": {
+      "tt_-40c_2.85v": 2.3632,
+      "tt_-40c_3.00v": 2.3632,
+      "tt_-40c_3.15v": 2.3632,
+      "tt_27c_2.85v": 2.2746,
+      "tt_27c_3.00v": 2.2746,
+      "tt_27c_3.15v": 2.2746,
+      "tt_125c_2.85v": 2.1942,
+      "tt_125c_3.00v": 2.1942,
+      "tt_125c_3.15v": 2.1942,
+      "ff_-40c_2.85v": 2.1997,
+      "ff_-40c_3.00v": 2.1997,
+      "ff_-40c_3.15v": 2.1997,
+      "ff_27c_2.85v": 2.1092,
+      "ff_27c_3.00v": 2.1092,
+      "ff_27c_3.15v": 2.1092,
+      "ff_125c_2.85v": 2.0213,
+      "ff_125c_3.00v": 2.0213,
+      "ff_125c_3.15v": 2.0213,
+      "ss_-40c_2.85v": 2.5162,
+      "ss_-40c_3.00v": 2.5162,
+      "ss_-40c_3.15v": 2.5162,
+      "ss_27c_2.85v": 2.4292,
+      "ss_27c_3.00v": 2.4292,
+      "ss_27c_3.15v": 2.4292,
+      "ss_125c_2.85v": 2.3555,
+      "ss_125c_3.00v": 2.3555,
+      "ss_125c_3.15v": 2.3555,
+      "fs_-40c_2.85v": 2.2248,
+      "fs_-40c_3.00v": 2.2248,
+      "fs_-40c_3.15v": 2.2248,
+      "fs_27c_2.85v": 2.1285,
+      "fs_27c_3.00v": 2.1285,
+      "fs_27c_3.15v": 2.1285,
+      "fs_125c_2.85v": 2.0322,
+      "fs_125c_3.00v": 2.0322,
+      "fs_125c_3.15v": 2.0322,
+      "sf_-40c_2.85v": 2.492,
+      "sf_-40c_3.00v": 2.492,
+      "sf_-40c_3.15v": 2.492,
+      "sf_27c_2.85v": 2.4104,
+      "sf_27c_3.00v": 2.4104,
+      "sf_27c_3.15v": 2.4104,
+      "sf_125c_2.85v": 2.3447,
+      "sf_125c_3.00v": 2.3447,
+      "sf_125c_3.15v": 2.3447
+    }
+  },
+  "analyses": [
+    "tran 1n 25u 0 5n"
+  ],
+  "options": [
+    "method=gear",
+    "reltol=1e-4",
+    "chgtol=1e-14"
+  ],
+  "measure": {
+    "out_before_gap": "@trace",
+    "t_assert": "@trace",
+    "vout_post": "@trace",
+    "v_end_margin": "@trace"
+  },
+  "checks": {
+    "out_before_gap": {
+      "min": -0.05,
+      "description": "precondition: OUT high before the step"
+    },
+    "t_assert": {
+      "max": 5e-07,
+      "description": "UVL.10 (proposed) OUT <= 0.20 V within 500 ns of the falling threshold"
+    },
+    "vout_post": {
+      "max": 0.2,
+      "description": "UVL.8 (proposed) OUT <= 0.20 V after the assertion window"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "step"
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. All resistors ideal, no resistor variation."
+  }
+}

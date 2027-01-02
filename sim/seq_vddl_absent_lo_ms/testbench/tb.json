@@ -1,0 +1,198 @@
+{
+  "name": "seq_vddl_absent_lo_ms",
+  "netlist": "seq_vddl_absent_lo_ms.spice",
+  "description": "VDDL held at 0 V while the other rail cycles at 1 V/ms; IN = 0 V held.",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 0.25u 10m 0 2u"
+  ],
+  "options": [
+    "method=gear",
+    "trtol=0.1",
+    "reltol=1e-4",
+    "chgtol=1e-18"
+  ],
+  "measure": {
+    "out_max": "@trace",
+    "i_in_pk": "@trace",
+    "i_l_pk": "@trace",
+    "t_in_over": "@trace",
+    "t_l_over": "@trace",
+    "i_in_dc_on": "@trace",
+    "i_in_dc_off": "@trace",
+    "i_l_dc_on": "@trace",
+    "i_l_dc_off": "@trace",
+    "signed_in_on_min": "@trace",
+    "signed_in_on_max": "@trace",
+    "signed_in_off_min": "@trace",
+    "signed_in_off_max": "@trace",
+    "signed_l_on_min": "@trace",
+    "signed_l_on_max": "@trace",
+    "signed_l_off_min": "@trace",
+    "signed_l_off_max": "@trace"
+  },
+  "checks": {
+    "out_max": {
+      "max": 0.2,
+      "description": "UVL.8 (proposed) OUT <= 0.20 V while a rail is absent"
+    },
+    "i_in_pk": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) sustained throughout held-input run"
+    },
+    "i_l_pk": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) sustained throughout held-input run"
+    },
+    "t_in_over": {
+      "max": 0,
+      "description": "IN.2 (proposed) no time above 5 uA without an IN edge"
+    },
+    "t_l_over": {
+      "max": 0,
+      "description": "IN.2 (proposed) no time above 5 uA without an IN edge"
+    },
+    "i_in_dc_on": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into or out of IN, present rail at its supply value, <= 5 uA"
+    },
+    "i_in_dc_off": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into or out of IN, present rail at 0 V, <= 5 uA"
+    },
+    "i_l_dc_on": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into the absent VDDL source, VDDH at its supply value, <= 5 uA"
+    },
+    "i_l_dc_off": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into the absent VDDL source, VDDH at 0 V, <= 5 uA"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "absent"
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. All resistors ideal, no resistor variation."
+  }
+}

@@ -21,15 +21,19 @@ REPORT = SIM_DIR / "current-convergence.md"
 KEY = ("bench", "point", "setting")
 SOURCE = ("ngspice", "commit", "deck_sha256", "scoring_sha256")
 
-# Include the previous extrema, both sides of the OUT threshold and the
-# earlier timeout. Only the 0 nH benches grade ST.1 and ST.2.
-_DIRECT = ("ff_-40c_3.15v", "sf_-40c_3.15v", "ff_125c_3.15v", "ss_-40c_3.15v",
-           "ss_125c_2.85v")
-_RING = ("fs_125c_3.15v", "ff_-40c_3.15v", "ss_-40c_3.15v", "ff_125c_3.15v",
-         "fs_-40c_3.15v", "fs_27c_3.15v", "ff_-40c_3.00v", "ss_125c_3.15v", "sf_27c_3.15v",
-         "ss_125c_2.85v", "ss_-40c_3.00v")
+# Every 27 C corner at the highest supply, where SOA.1 is ratified, the extrema
+# of OUT, delay and dead-time, and both sides of the 3.30 V limits. Only the
+# 0 nH benches grade ST.1 and ST.2.
+_DIRECT = ("ff_-40c_3.15v", "sf_-40c_3.15v", "ff_27c_3.15v", "sf_27c_3.15v",
+           "ff_125c_3.15v", "sf_125c_3.15v", "ss_-40c_2.85v", "ss_125c_2.85v")
+_RING = ("tt_27c_3.15v", "ff_27c_3.15v", "ss_27c_3.15v", "fs_27c_3.15v", "sf_27c_3.15v",
+         "ff_-40c_3.15v", "ff_-40c_3.00v", "ff_-40c_2.85v", "sf_-40c_3.15v", "sf_-40c_2.85v",
+         "fs_-40c_3.15v", "ss_-40c_2.85v", "ff_125c_3.15v", "ss_125c_2.85v")
 POINTS = {
     "sw_full_l2": _RING, "sw_lim_l2": _RING,
+    # The one DT.1 miss, and the lead setup with the largest final-gate VDS.
+    "sw_full_l1": ("ff_-40c_3.15v", "ff_27c_3.15v", "ff_125c_3.15v"),
+    "sw_full_lh2": ("ff_-40c_3.15v", "ff_27c_3.15v", "ff_125c_3.15v"),
     "sw_full_l0": _DIRECT, "sw_lim_l0": _DIRECT,
     "seq_vddh_absent_toggle": ("fs_27c_2.85v", "ff_-40c_3.15v", "ff_125c_3.15v"),
     "seq_vddl_absent_hi": ("ff_125c_2.85v", "sf_-40c_2.85v", "ss_27c_3.15v"),
@@ -44,26 +48,29 @@ def baseline_setting(tb):
     return f"{method}-{tb.analyses[0].split()[-1]}"
 
 
+def ringing(bench):
+    return bench.startswith("sw_") and not bench.endswith("_l0")
+
+
 def variants(tb):
     """Compare P45 with a second integrator and a finer step."""
     yield baseline_setting(tb), tb
-    ringing = tb.name.endswith("_l2")
     if tb.name.startswith("seq_"):
         settings = (("trap", "1n"), ("gear", "500p"), ("trap", "500p"))
-    elif ringing:
+    elif ringing(tb.name):
         settings = (("trap", "100p"), ("gear", "75p"))
         # Extra full-swing refinement includes the reviewed marginal peaks.
         if tb.name == "sw_full_l2":
             settings += (("trap", "75p"),)
     else:
-        settings = (("gear", "75p"), ("trap", "75p"))
+        settings = (("gear", "75p"), ("trap", "75p"), ("trap", "100p"))
     for method, step in settings:
         options = [f"method={method}", *tb.options[1:]]
-        if ringing and step == "75p":
+        if ringing(tb.name) and step == "75p":
             options[1] = "reltol=5e-5"
         elif step in ("75p", "500p"):
             options.append("trtol=3")
-        if method == "trap" and not ringing:
+        if method == "trap" and not ringing(tb.name):
             # Damp the alternating trapezoidal mode in quiet current windows.
             options.append("xmu=0.49")
         tran = tb.analyses[0].rsplit(" ", 1)[0] + " " + step
@@ -71,23 +78,24 @@ def variants(tb):
             tb, options=tuple(options), analyses=(tran, *tb.analyses[1:]))
 
 
-# Terminal peaks that straddled proposed limits in independent 1 ns replays.
-PEAKS = {("xul1n", "vds", "SOA.5"): "xul1n_vds", ("xopm", "vgd", "SOA.3"): "xopm_vgd"}
+# Largest HV magnitude over all devices, in the two pairs with the least margin.
+# The gate peak uses the normal drive polarity that SOA.1 and SOA.2 bound.
+PEAKS = {("vgs", "SOA.1"): "hv_gate_v", ("vgs", "SOA.2"): "hv_gate_v",
+         ("vds", "SOA.4"): "hv_vds_v", ("vds", "SOA.5"): "hv_vds_v"}
 
 
 def add_peak(values, row):
-    name = PEAKS.get((row["device"], row["pair"], row["row"]))
-    if name:
-        if name in values:
-            raise ValueError(f"duplicate {name} peak")
-        values[name] = abs(float(row["signed_v"]))
+    name = PEAKS.get((row["pair"], row["row"]))
+    if name and "_hv_" in row["model"]:
+        values[name] = max(values.get(name, 0.0), abs(float(row["signed_v"])))
 
 
 def metrics(tb):
-    if tb.name.endswith("_l2"):
-        return ("out_max", "out_min", "dt_r", "dt_f", "t_pd_r", *PEAKS.values())
-    return tuple(k for k in tb.measure if k.startswith(("dt_", "q_st_", "i_st_", "signed_"))
-                 or (tb.name.startswith("seq_") and k.startswith("i_") and k in tb.checks))
+    if ringing(tb.name):
+        return ("out_max", "out_min", "dt_r", "dt_f", "t_pd_r", "t_pd_f", "hv_gate_v", "hv_vds_v")
+    names = tuple(k for k in tb.measure if k.startswith(("dt_", "q_st_", "i_st_", "signed_"))
+                  or (tb.name.startswith("seq_") and k.startswith("i_") and k in tb.checks))
+    return names + (("hv_gate_v", "hv_vds_v") if tb.name.startswith("sw_") else ())
 
 
 def cases():
@@ -97,7 +105,7 @@ def cases():
         record = max((SIM_DIR / bench / "records").glob("*.md"))
         bundle = SIM_DIR / bench / "corners" / record.stem
         points = summarize.load_points(bundle)
-        if bench.endswith("_l2"):
+        if bench.startswith("sw_"):
             with (bundle / "stress.csv").open() as f:
                 for row in csv.DictReader(f):
                     add_peak(points[row["corner_id"]]["measurements"], row)
@@ -129,15 +137,15 @@ def collect(directory):
             values = result.measurements
             if result.status != "ok":
                 # Retain early stops without using any partial measurements.
-                if bench.endswith("_l2") and "Timestep too small" in result.message:
+                if bench.startswith("sw_") and "Timestep too small" in result.message:
                     row["status"] = "step failure"
-                elif bench.endswith("_l2") and "ngspice exit -15" in result.message:
+                elif bench.startswith("sw_") and "ngspice exit -15" in result.message:
                     row["status"] = "terminated"
                 else:
                     raise ValueError(f"{key}: incomplete simulation {result.message}")
                 rows.append(row)
                 continue
-            if bench.endswith("_l2"):
+            if bench.startswith("sw_"):
                 for peak in result.soa["results"]:
                     add_peak(values, peak)
         row.update(status="ok", **{k: values[k] for k in metrics(tb)})
@@ -167,7 +175,7 @@ def validate(rows):
         versions.add(row["ngspice"])
         group = groups.setdefault(key[:2], {})
         setting = key[-1]
-        if row["status"] in ("step failure", "terminated") and key[0].endswith("_l2") and base is None:
+        if row["status"] in ("step failure", "terminated") and key[0].startswith("sw_") and base is None:
             if any(row[k] for k in metrics(tb)):
                 raise ValueError(f"aborted measurement {key}")
             continue
@@ -207,16 +215,16 @@ def render(data):
     totals = {bench: len(list(variants(testbench.load(SIM_DIR / bench)))) for bench in POINTS}
     lines = ["# Switching and absent-rail convergence", "",
              f"At all {len(groups)} selected points the completed runs agree on the compared "
-             "functional grades. The two marginal stress checks are shown separately below. "
+             "functional grades. The largest HV terminal voltages are shown separately below. "
              f"Of {len(rows)} [solver cases](current-convergence.csv), {completed} completed. "
              "A step failure means ngspice could not advance. Terminated runs stopped externally. "
              "Neither contributes partial readings. "
              "Each range includes P45, both methods and at least one finer run.", "",
              "P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching "
-             "and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the "
-             "0 nH runs at 75 ps with trtol 3. The 2 nH comparisons use chgtol 1e-14, "
+             "and 1 ns for absent rails. The 0 nH runs repeat with both methods at 75 ps and trtol 3, "
+             "and with trapezoidal integration at 100 ps. The inductive comparisons use chgtol 1e-14, "
              "undamped trapezoidal integration at 100 ps and Gear at 75 ps with reltol 5e-5. "
-             "Full swing also includes trapezoidal runs at 75 ps with reltol 5e-5. "
+             "`sw_full_l2` also includes trapezoidal runs at 75 ps with reltol 5e-5. "
              "The absent-rail runs use both methods at 1 ns and 500 ps, with trtol 3 at 500 ps. "
              "The 0 nH and absent-rail benches use chgtol 1e-18 and damp the trapezoidal "
              "current error with xmu 0.49.", "",
@@ -226,13 +234,13 @@ def render(data):
     for suffix, title, columns in (
         ("_l0", "0 nH", ("Rising DT (ps)", "Falling DT (ps)", "Larger charge (pC)",
                          "Larger peak (mA)", "Quiet current (nA)")),
-        ("_l2", "2 nH", ("OUT minimum (V)", "OUT maximum (V)", "≤ 3.30 V")),
+        ("_l2", "Inductive leads", ("Falling DT (ps)", "OUT minimum (V)", "OUT maximum (V)")),
         ("", "Absent rails", ("Largest graded peak (µA)", "Larger IN mean (nA)", "Absent mean (nA)")),
     ):
         lines.extend([f"## {title}", "", "| Bench | Point | Complete | " + " | ".join(columns) + " |",
                       "|" + "---|" * (3 + len(columns))])
         for (bench, cid), group in groups.items():
-            if not (bench.endswith(suffix) if suffix else bench.startswith("seq_")):
+            if not {"_l0": bench.endswith("_l0"), "_l2": ringing(bench), "": bench.startswith("seq_")}[suffix]:
                 continue
 
             def span(scale, *keys):
@@ -244,8 +252,7 @@ def render(data):
                 items = (span(1e12, "dt_r"), span(1e12, "dt_f"), span(1e12, "q_st_r", "q_st_f"),
                          span(1e3, "i_st_r", "i_st_f"), f"{quiet * 1e9:.4g}")
             elif suffix == "_l2":
-                items = (span(1, "out_min"), span(1, "out_max"),
-                         "pass" if max(v["out_max"] for v in group.values()) <= 3.30 else "fail")
+                items = (span(1e12, "dt_f"), span(1, "out_min"), span(1, "out_max"))
             else:
                 rail = "i_h" if "vddh" in bench else "i_l"
                 items = (span(1e6, "i_in_pk", rail + "_pk"), span(1e9, "i_in_dc_on", "i_in_dc_off"),
@@ -254,24 +261,23 @@ def render(data):
             lines.append(f"| `{bench}` | `{cid}` | {len(group)}/{total} | " + " | ".join(items) + " |")
         lines.append("")
         if suffix == "_l2":
-            lines += ["### Marginal terminal stress at −40 °C", "",
-                      "The range covers every completed setting at the indicated point. "
-                      "A range crossing the proposed limit leaves that individual grade unresolved. "
-                      "The P45 stress tables retain the single-run readings.", "",
-                      "| Bench | Point | Terminal | Magnitude (V) | Proposed limit | Result |",
+            lines += ["### Largest HV terminal voltages", "",
+                      "The range covers every completed setting at the indicated point, over all HV "
+                      "devices. Gate is VGS in the normal drive polarity: SOA.1 (ratified) at 27 °C, "
+                      "SOA.2 (proposed) elsewhere. VDS is SOA.4–5 (proposed). A range crossing 3.30 V "
+                      "leaves that grade unresolved. The P45 stress tables retain the single-run readings.", "",
+                      "| Bench | Point | Terminal | Magnitude (V) | Row | Result |",
                       "|---|---|---|---|---|---|"]
             for (bench, cid), group in groups.items():
-                if not bench.endswith("_l2"):
+                if not bench.startswith("sw_"):
                     continue
-                for point, metric, limit, row in (("ff_-40c_3.15v", "xul1n_vds", 1.65, "SOA.5"),
-                                                  ("ss_-40c_3.00v", "xopm_vgd", 3.30, "SOA.3")):
-                    if cid != point:
-                        continue
+                for metric in ("hv_gate_v", "hv_vds_v"):
                     values = [v[metric] for v in group.values()]
-                    verdicts = {"fail" if v > limit + soa._ROUNDOFF_V else "pass" for v in values}
+                    row = "SOA.4–5" if metric == "hv_vds_v" else "**SOA.1**" if "_27c_" in cid else "SOA.2"
+                    verdicts = {"fail" if v > 3.30 + soa._ROUNDOFF_V else "pass" for v in values}
                     status = verdicts.pop() if len(verdicts) == 1 else "**unresolved**"
-                    lines.append(f"| `{bench}` | `{cid}` | `{metric}` | {min(values):.8g} to "
-                                 f"{max(values):.8g} | {row} ≤ {limit:.2f} V | {status} |")
+                    lines.append(f"| `{bench}` | `{cid}` | {'gate' if metric == 'hv_gate_v' else 'VDS'} | "
+                                 f"{min(values):.6f} to {max(values):.6f} | {row} | {status} |")
             lines.append("")
     return "\n".join(lines)
 

@@ -149,6 +149,10 @@ def compose_deck(
     ]
     for key, value in tb.params.items():
         lines.append(f".param {key}={value}")
+    for key, values in tb.point_params.items():
+        if point.corner_id not in values:
+            raise ValueError(f"{tb.name}: no {key} for {point.corner_id}")
+        lines.append(f".param {key}={values[point.corner_id]!r}")
 
     lines += ["", f"* ---- {pdk.name} models -----------------------------------------------"]
     if pdk.design_include is not None:

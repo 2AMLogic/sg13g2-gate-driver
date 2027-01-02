@@ -31,78 +31,85 @@ Design stage: schematic-sim
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Schematic simulation is partial.** This work covers part of
+**Schematic simulation at P45.** This work belongs to
 [issue #3](https://github.com/2AMLogic/sg13g2-gate-driver/issues/3).
 The [schematic](design/gate_driver.sch) and [generated netlist](design/gate_driver.spice)
-contain 70 MOS instances, four ideal resistors (RUH0, RUHK, RUH1 and RUH2)
-and two zero-volt current probes. A low-voltage receiver drives a level
-shifter and interlocked output chains. Two current-mode UVLO detectors
-control the final gates and the low clamp. UVLO and current results exclude
-resistor process and temperature variation. Physical resistor implementation,
-layout and extraction remain open.
+contain 66 MOS instances, nine ideal resistors and two zero-volt current
+probes. [The design notes](design/README.md) explain the circuit. The results
+exclude resistor process, temperature and mismatch variation. Physical
+resistors, layout and extraction remain open.
 
 ### P45 results
 
 The [summary](sim/p45-summary.md) and [per-point table](sim/p45-points.csv)
-cover 14 benches at 45 points each. All 630 simulations completed.
-Both switching swings use the §2 maximum step of 100 ps.
+cover 62 benches at 45 points each and list every missed row.
 See [the switching and backfeed comparison](sim/current-convergence.md),
-[run notes and the ringing replay](sim/run-notes.md)
-and [reproduction commands](sim/README.md).
+[the ramp comparison](sim/ramp-convergence.md),
+[the sequence comparison](sim/sequence-convergence.md), [run notes](sim/run-notes.md)
+and [reproduction commands](sim/README.md). Only SOA.1 is ratified.
+Every other limit below is proposed, and no limit changed.
 
-- At 0 nH, both input swings pass terminal stress at all 45 points.
-  Both meet proposed DT.1 and ST.1–2. The shortest falling dead-time is
-  508.9 ps at ff, −40 °C, 3.15 V, just above the 500 ps minimum.
-  Logic-limit rising delay reaches 20.487 ns at ss, −40 °C, 2.85 V.
-  Drive and quiescent current meet the proposed limits at all 15 applicable
-  27 °C points. The lowest source and sink currents are 259 and 371 mA.
-  Static current peaks at 20.736 µA on VDDH and 43.216 nA on VDDL.
-  Worst off-leg charge and current are 0.2032 pC and 0.9945 mA.
-- With 2 nH each in VDDH, GND and OUT, neither swing passes the complete
-  stress checks at any point. Five points per swing show ratified SOA.1
-  violations. At −40 °C with full swing, all completed refinements put
-  `xul1n` VDS above 1.65 V at ff, 3.15 V and `xopm` VGD magnitude above
-  3.30 V at ss, 3.00 V. The smallest `xopm` excess is only 33 µV, so
-  its grade remains sensitive to numerical error. OUT ranges from −0.502 to 3.492 V. The proposed 3.30 V
-  transient ceiling passes at 35/45 points per swing. Both swings
-  miss the proposed rising delay limit. Relative to die GND, on-die VDDH dips
-  to 1.852 V and VDDL to 0.010 V, both below the UVLO thresholds, and IN
-  reaches −1.214 V. Inductive off-leg currents are
-  diagnostic. A replay of the old 447 mA peak showed the PMOS turning
-  back on. Adding the missing OUT inductor suppressed that second turn-on
-  at the replayed point.
-- On both VDDH ramps, release meets the proposed band at 18/45 points,
-  assertion at 27/45 and hysteresis at 21/45. Terminal stress passes at
-  42/45. At ss, −40 °C, all three supplies exceed the proposed 0.30 V
-  forward-bias limit on `xlsp2` (0.310 V).
-- **Open design defect.** VDDL at zero leaves the level-shifter latch
-  undriven. On both VDDL ramps, the detector trips in the proposed release
-  band at 24/45 points. With the latch initially high, OUT releases in
-  band at 24/45 and hysteresis meets its target at only 1/45. With the
-  latch initially low, OUT waits for the shifter. Release then appears
-  in band at 37/45, masking 16 low trips. At fs, 125 °C, 3.15 V with IN
-  tracking VDDL, the detector trips at 0.654 V and OUT releases at 0.856 V.
-- Each VDDL ramp passes terminal stress at 31/45 points. The largest peak
-  is 3.470 V on `xuh1n` VDS at ss, −40 °C, 3.15 V, above the proposed
-  SOA.5 limit. None of the six ramps shows a ratified SOA.1 violation.
-  The [solver comparison](sim/ramp-convergence.md) includes both integration
-  methods at the worst points. The widest P45 step across a measured
-  ramp event is 0.165 ns.
-- All 135 absent-rail runs pass the measured UVL.8 and IN.2 checks.
-  The largest graded peak and windowed mean magnitudes are 42.383 µA and
-  1.129 nA. The largest mean into an absent rail is 0.3804 nA.
-  Averaging starts 100 ns after the start of the last toggle edge.
+**Ratified row**
+
+- **SOA.1 passes at every applicable point of all 61 benches that screen
+  stress** (every bench except `iq`), including
+  2 nH in all three leads, in each lead alone, and 1 nH in all three. SOA.1
+  covers HV gates at 27 °C only. The largest gate voltage there is 3.286 V
+  against 3.30 V (`xlsp2`, ff, 3.15 V, 0 nH). Solver settings move that value
+  by about 0.2 mV. The previous
+  circuit violated this row at five points per swing with 2 nH leads.
+
+**Gate voltage at 125 °C: a regression**
+
+At ff, 125 °C, 3.15 V the gates of `xlsp2` and `xbbp1` now exceed 3.30 V. This
+breaks the proposed SOA.2 row, which covers the temperatures outside SOA.1.
+With full-swing input the peak is 3.3039 V at 0 nH (`sw_full_l0`), 3.3034 V
+with 2 nH in VDDH alone, 3.3032 V with 2 nH in OUT alone and 3.3007 V with
+1 nH in all leads. The toggling power sequences reach 3.3028 V. SOA.3, SOA.5
+and SOA.6 also fail at 0 nH at this point. The previous circuit passed every
+stress row at 0 nH at all 45 points, with a peak of 3.264 V.
+
+**Proposed rows that pass at all points**
+
+- Delay, edge times and levels (TIM.1–4) in all 12 switching benches. The
+  slowest delay is 19.02 ns (logic-limit swing, 2 nH, ss, 125 °C, 2.85 V).
+- Drive at 27 °C: at least 231 mA source and 266 mA sink. Off-leg charge is
+  at most 0.12 pC. Static current is at most 18.9 µA on VDDH.
+- Output hold (UVL.9): at most 26.8 mV with 5 mA forced in.
+- Assertion at 1 V/µs (UVL.10): at most 413 ns on a VDDH step, 99 ns on a
+  VDDL step and 436 ns in the power sequences. When one rail falls alone at
+  1 V/ms, OUT is low within 55 ns of the threshold, with up to 50 ns of
+  threshold rounding error.
+- Tracking after release (UVL.7, UVL.11) in every rail order.
+- Rail-absent currents (IN.2) against the proposed design targets.
+
+**Level-shifter latch.** Both initial latch states give the same OUT release
+and assertion thresholds at all 45 points, and OUT follows the detector.
+
+**Proposed rows that miss**
+
+| Row | Result |
+|---|---|
+| UVL.1, UVL.2 (VDDH thresholds) | 27/45 points each. Release spans 2.235–2.658 V and assertion 2.021–2.516 V |
+| UVL.4, UVL.5 (VDDL thresholds) | 41/45 and 42/45. Release spans 0.878–1.022 V and assertion 0.712–0.897 V |
+| UVL.6 (VDDL hysteresis) | 39/45, lowest 114.6 mV against 120 mV |
+| UVL.8, UVL.10, both rails falling together at 1 V/ms with IN high | 0/45. OUT falls 21–61 µs after the threshold read on the matching ramp |
+| DT.1 with 1 nH in all leads | 44/45 per swing, 492 ps against 500 ps (ff, −40 °C, 3.15 V) |
+| Output undershoot with 2 nH in all leads | 44/45 per swing, −0.155 V against −0.15 V (fs, −40 °C, 3.15 V) |
+| SOA.2, 3, 5, 6, 7 | Listed by bench in the summary. SOA.2 reaches 3.304 V (above). The largest others are 3.506 V VDS on `xng4n` (`pwr_lfirst_ms_lo`, sf, −40 °C, 3.15 V) and 0.463 V body forward bias on `xbbp4` (`pwr_hfirst_us_lo3`, ss, −40 °C, 3.15 V) |
+
+The VDDH threshold spread is wider than its proposed band, so recentring
+alone cannot fix it. The shared-ramp UVL.10 miss follows from the VDDL
+threshold moving with VDDH by 0.07–0.10 V/V. The matching ramp holds VDDH
+constant, while here both rails fall together.
 
 ### Work remaining in issue #3
 
-Resolve stress and functional failures. Complete
-startup and shutdown in both supply orders at both rates, including IN low
-during ramps and absent-rail tests. Check UVL.7 and UVL.11 tracking, UVL.9
-with an active 5 mA load and UVL.10 on fast ramps. Slow-ramp assertion
-timing is diagnostic. Measure IN.2 time above the sustained limit, check
-injection ratings and collect stress across all sequences. Add separate
-2 nH lead tests and a combined 1 nH test. Further characterization includes
-the IN.1 sweep, named FET and load endpoints, P75, mismatch and passive corners.
+- The missed proposed rows above.
+- A stress screen on the `iq` bench.
+- IN.2 needs a sourced injection rating (G7). This repo has none.
+- Further characterization: the IN.1 sweep, named FET and load endpoints,
+  P75, mismatch, and resistor corners once real resistors replace the ideal ones.
 
 ## Built agent-native
 

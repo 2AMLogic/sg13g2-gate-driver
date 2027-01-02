@@ -224,6 +224,7 @@ MANIFEST_KEYS = (
     "analyses",
     "measure",
     "params",
+    "point_params",
     "checks",
     "options",
     "evidence",
@@ -410,6 +411,23 @@ def validate_fragment_param_ownership(tb: Testbench) -> None:
         )
 
 
+def _manifest_point_params(manifest: dict, path: Path) -> dict:
+    """Per-point parameters: every value finite, no clash with ``params``."""
+    table = manifest.get("point_params", {})
+    if not isinstance(table, dict):
+        raise ValueError(f"{path}: 'point_params' must be a JSON object")
+    for key in reserved_param_collisions(table):
+        raise ValueError(f"{path}: {_reserved_param_message(key)}")
+    taken = {str(k).strip().casefold() for k in manifest.get("params", {})}
+    for name, values in table.items():
+        if name.strip().casefold() in taken:
+            raise ValueError(f"{path}: {name!r} is in both 'params' and 'point_params'")
+        if not isinstance(values, dict) or not values or not all(
+                type(v) in (int, float) and math.isfinite(v) for v in values.values()):
+            raise ValueError(f"{path}: 'point_params.{name}' must map corner ids to finite numbers")
+    return {name: dict(values) for name, values in table.items()}
+
+
 def _manifest_params(manifest: dict, path: Path) -> dict:
     params = manifest.get("params", {})
     if not isinstance(params, dict):
@@ -459,6 +477,9 @@ class Testbench:
     analyses: tuple[str, ...] = ("op",)
     measure: dict[str, str] = field(default_factory=dict)
     params: dict[str, str | float] = field(default_factory=dict)
+    #: name -> corner id -> value. A stimulus that depends on a reading taken at
+    #: the same PVT point (a step relative to a measured threshold) uses these.
+    point_params: dict[str, dict[str, float]] = field(default_factory=dict)
     checks: dict[str, dict] = field(default_factory=dict)
     options: tuple[str, ...] = ()
     evidence: evidence_mod.BaseExtensions = field(default_factory=evidence_mod.BaseExtensions)
@@ -768,6 +789,7 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
     _check_manifest_keys(manifest, manifest_path, tuple(extra_keys))
     nominal_supply_v, supply_tolerance, temperatures_c = _pvt_axes(manifest, manifest_path)
     params = _manifest_params(manifest, manifest_path)
+    point_params = _manifest_point_params(manifest, manifest_path)
     analyses = _manifest_string_array(manifest, manifest_path, "analyses", ("op",), False)
     options = _manifest_string_array(manifest, manifest_path, "options", (), True)
 
@@ -847,6 +869,7 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
         analyses=analyses,
         measure=measure,
         params=params,
+        point_params=point_params,
         checks=checks,
         options=options,
         evidence=extensions,

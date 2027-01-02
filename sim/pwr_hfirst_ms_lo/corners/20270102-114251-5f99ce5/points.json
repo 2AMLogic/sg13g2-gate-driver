@@ -1,0 +1,1577 @@
+[
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "tt_-40c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008476076077088634,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 4.68803149109178e-11
+    },
+    "seconds": 4.863,
+    "deck": "corners/20270102-114251-5f99ce5/tt_-40c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_-40c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "348a80761fff51207c076398066f559c6625aaa1aad86a80b8ca5d4e822133e0",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5939,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 4
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "tt_-40c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008476076082668821,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 8.455968543870373e-11
+    },
+    "seconds": 4.764,
+    "deck": "corners/20270102-114251-5f99ce5/tt_-40c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_-40c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "07f5d89ecf8b5e2b811b59ffc431811183ad86f515b1b634a85bfb66b54da0c6",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5938,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 4
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "tt_-40c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008476075989254921,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.4549969303379972e-10
+    },
+    "seconds": 4.933,
+    "deck": "corners/20270102-114251-5f99ce5/tt_-40c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_-40c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "80143afcc9ee4490b6e64b68c919fcdd4085830b736844c508229f3f5b01c09f",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5940,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 4
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "tt_27c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.000782337356239884,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 8.674290517314502e-10
+    },
+    "seconds": 4.621,
+    "deck": "corners/20270102-114251-5f99ce5/tt_27c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_27c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "d62fa863a035f1c9d8310a205dc007c92329fded57134b15dbb19f24e78bdfc5",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5767,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "tt_27c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007823373594565748,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.1539251785025893e-09
+    },
+    "seconds": 4.596,
+    "deck": "corners/20270102-114251-5f99ce5/tt_27c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_27c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "813a8db8b7cae94190f57bf9314417eeea1b68dfef0a0e63fca60ea16893b559",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5768,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "tt_27c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007823373579418722,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.5716445957751965e-09
+    },
+    "seconds": 4.859,
+    "deck": "corners/20270102-114251-5f99ce5/tt_27c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_27c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "37afc6bbcdcb7e665ff5b3d50ed076c0c08d1cdce37fe707c92ba586a0d162f3",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5769,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "tt_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.008981054023404246,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.588703937171537e-07
+    },
+    "seconds": 4.373,
+    "deck": "corners/20270102-114251-5f99ce5/tt_125c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_125c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "760bde4eba7b42b616f3edceff50f2c92e2b7c3300d08fb306a22236fbd932c8",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5537,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 583,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "tt_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.008981054021341701,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.6420714414319803e-07
+    },
+    "seconds": 4.41,
+    "deck": "corners/20270102-114251-5f99ce5/tt_125c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_125c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "be40bbcb06aa59d30ac831eb9ed9278a5df2e3c77b319377abbab13588847852",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5541,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 592,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "tt",
+    "corner_sections": [
+      "mos_tt"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "tt_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.008981054021373122,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.714490240208873e-07
+    },
+    "seconds": 4.38,
+    "deck": "corners/20270102-114251-5f99ce5/tt_125c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/tt_125c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "ee18dff789bf3b6e066449dd2a91e0cdbef6f99bb9ae7360aad7f4391222fb8b",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5540,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 589,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "ff_-40c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007665204483218507,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.965804031162027e-09
+    },
+    "seconds": 5.002,
+    "deck": "corners/20270102-114251-5f99ce5/ff_-40c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_-40c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "cc9a4dfcf51381587f99470c5f14887515b09e7af1aeae0d926bc441f17eead1",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5892,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 2
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "ff_-40c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007665204502523491,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 4.378732435538154e-09
+    },
+    "seconds": 4.72,
+    "deck": "corners/20270102-114251-5f99ce5/ff_-40c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_-40c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "1ef3988f1a18390cc4e3b14e4b154afb17b933f5f3d859e17b5ad889f122023e",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5889,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 2
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "ff_-40c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007665204489371544,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 6.277111223401416e-09
+    },
+    "seconds": 4.969,
+    "deck": "corners/20270102-114251-5f99ce5/ff_-40c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_-40c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "11c1d918e123bbda9cdc45c9abcae3da3a107c597da646406d639181263681da",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5893,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 2
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "ff_27c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007775922599947591,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.2170864325104632e-08
+    },
+    "seconds": 4.874,
+    "deck": "corners/20270102-114251-5f99ce5/ff_27c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_27c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "c97fbe62d24ccaaf3853fcd0a74afb9348b4a5fab80d786a33bf903e809bf084",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5753,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 555,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "ff_27c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007775922608520818,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.62982641468067e-08
+    },
+    "seconds": 4.768,
+    "deck": "corners/20270102-114251-5f99ce5/ff_27c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_27c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "2945fff0206bb22fe0d82a6426690d0232b20303fb87be9a2cca7bb565dd0d92",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5756,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 555,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "ff_27c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0007775922580687889,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.1544466580876422e-08
+    },
+    "seconds": 4.806,
+    "deck": "corners/20270102-114251-5f99ce5/ff_27c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_27c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "291be0d764ec9b77138dde88f158d9efcd7c1bc24b8f88e03e1ca77a5b842070",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5757,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 555,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "ff_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.015301931007856118,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 8.636531508267113e-07
+    },
+    "seconds": 4.292,
+    "deck": "corners/20270102-114251-5f99ce5/ff_125c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_125c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "eced0c4a9083912b858ae24effcd4aa1f74c1e65c25430043dd39ff41a5892af",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5522,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 592,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "ff_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.015301931008684964,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 8.810635347676592e-07
+    },
+    "seconds": 4.203,
+    "deck": "corners/20270102-114251-5f99ce5/ff_125c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_125c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "1d10e49e08ff72950430d0e43b53abb638e185287cc9ed29fcbd9a57fe8e3643",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5524,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 592,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ff",
+    "corner_sections": [
+      "mos_ff"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "ff_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.015301931008694345,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 9.031381263662049e-07
+    },
+    "seconds": 4.232,
+    "deck": "corners/20270102-114251-5f99ce5/ff_125c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ff_125c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "c6677914767e516a091608d81060ad74d4e6d788fc92788e361851174727f2b5",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5524,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 589,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "ss_-40c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0009122925763212033,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.3785092355880254e-13
+    },
+    "seconds": 4.769,
+    "deck": "corners/20270102-114251-5f99ce5/ss_-40c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_-40c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "5ff98ca611aae51e4e2e55b14f1a18adf1ae6b69e904917a6c7ebd30b0e4b936",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5984,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 557,
+      "violations": 8
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "ss_-40c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.000912292576314728,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.3201571033081543e-13
+    },
+    "seconds": 4.791,
+    "deck": "corners/20270102-114251-5f99ce5/ss_-40c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_-40c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "be609c75bcc346d66b2f0a400ba1cc4c49190ee92371c0476dd626eabab2accc",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5982,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 557,
+      "violations": 8
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "ss_-40c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0009122925763455364,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 4.367935429959192e-13
+    },
+    "seconds": 4.744,
+    "deck": "corners/20270102-114251-5f99ce5/ss_-40c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_-40c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "9e2f55bd64c319337e5b948bcf0b3788e6ca46919b4ac44792ec1f430fb4e173",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5989,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 557,
+      "violations": 8
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "ss_27c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008484034628988224,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.1878712897757208e-10
+    },
+    "seconds": 4.705,
+    "deck": "corners/20270102-114251-5f99ce5/ss_27c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_27c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "dafc4168381143ed140f007abb21d414a533f5d8d3f2ac3c78da8cd07fdf0302",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5803,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "ss_27c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008484034665073384,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.2255726650090573e-10
+    },
+    "seconds": 4.703,
+    "deck": "corners/20270102-114251-5f99ce5/ss_27c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_27c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "68780821843aced69c99debc74a0ae49c7929a889c7df9da6362a33fbb5fc42e",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5802,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "ss_27c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008484034650076579,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.2930782684297988e-10
+    },
+    "seconds": 4.667,
+    "deck": "corners/20270102-114251-5f99ce5/ss_27c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_27c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "30802ac505b502a199bd9e9a918f787472b086a804b0ce260fbef81fa5a8c537",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5806,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "ss_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.005312724181008321,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.75736274192323e-07
+    },
+    "seconds": 4.426,
+    "deck": "corners/20270102-114251-5f99ce5/ss_125c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_125c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "0ae340b61aba90673d3383e1b00500c3f56948c9461e30bbe725541336bb4535",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5578,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 573,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "ss_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.005312724178689467,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.7721324093939208e-07
+    },
+    "seconds": 4.414,
+    "deck": "corners/20270102-114251-5f99ce5/ss_125c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_125c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "81be19de372cec5c43c6f2d5be51a9b89b261dcdbba42dd565669fc8a121801a",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5577,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 573,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "ss",
+    "corner_sections": [
+      "mos_ss"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "ss_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.005312724179328172,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.7922148614223645e-07
+    },
+    "seconds": 4.368,
+    "deck": "corners/20270102-114251-5f99ce5/ss_125c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/ss_125c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "0915ec9748e3a807e9348aa44f024b6ba4d92414dd1037852d6d960309f7fddf",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5591,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 573,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "fs_-40c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0006769295132677774,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.921908620696528e-12
+    },
+    "seconds": 4.832,
+    "deck": "corners/20270102-114251-5f99ce5/fs_-40c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_-40c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "09af870aa1110c0b88441b615da9419decf5be66296f378238c559de3f231197",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5963,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 3
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "fs_-40c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0006769295132504255,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.908236536643941e-12
+    },
+    "seconds": 4.923,
+    "deck": "corners/20270102-114251-5f99ce5/fs_-40c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_-40c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "9cf6468bb2cea2302b87ea6f005e183ac4a0c6a13daa2bc3752e2f7d05c337ac",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5967,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 3
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "fs_-40c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.000676929513132809,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 7.632109744283256e-12
+    },
+    "seconds": 4.785,
+    "deck": "corners/20270102-114251-5f99ce5/fs_-40c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_-40c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "59fad673e65061964da22da73826d4da10542fa322e5b702a8c0436cc155bf45",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5964,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 3
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "fs_27c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.000662469295539097,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.48809095672305e-10
+    },
+    "seconds": 4.567,
+    "deck": "corners/20270102-114251-5f99ce5/fs_27c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_27c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "c23226daa7c3efdf616fe417a6964ed281c8f7b67f75318c39c0705e41abd40f",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5815,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 558,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "fs_27c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0006624692956312339,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.8165266801905573e-10
+    },
+    "seconds": 4.619,
+    "deck": "corners/20270102-114251-5f99ce5/fs_27c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_27c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "296d27ea2257935b897021860f1aa6b32f5041e8feea9406b2dd98913081376b",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5813,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 558,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "fs_27c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0006624692945227998,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.349916062852227e-10
+    },
+    "seconds": 4.429,
+    "deck": "corners/20270102-114251-5f99ce5/fs_27c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_27c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "ffdcd442f9f99f9c77b26a6a807931d34aa49933f7709c5bf09e204f1c975fd1",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5812,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 558,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "fs_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.00559085066473865,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.376565135077992e-07
+    },
+    "seconds": 4.222,
+    "deck": "corners/20270102-114251-5f99ce5/fs_125c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_125c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "9a52eb9ce274e714bd943b00675da3618337635ce5f1bd8b106444d1ae9ab098",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5571,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 582,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "fs_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0055908506652651915,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.401620993304823e-07
+    },
+    "seconds": 4.29,
+    "deck": "corners/20270102-114251-5f99ce5/fs_125c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_125c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "8368463520bf5cde71462e03497293642774db6b631f02633c4ee7a88b302f19",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5574,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 590,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "fs",
+    "corner_sections": [
+      "mos_fs"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "fs_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.005590850664362756,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 2.435985877969688e-07
+    },
+    "seconds": 4.264,
+    "deck": "corners/20270102-114251-5f99ce5/fs_125c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/fs_125c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "6f95ed23cbd74a85f0f44cb7fcf0ab845c490efb7846bc907e91d8721afcd954",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5573,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 587,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": -40.0,
+    "vdd": 2.85,
+    "corner_id": "sf_-40c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0009305953131565652,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.932503706557956e-10
+    },
+    "seconds": 4.858,
+    "deck": "corners/20270102-114251-5f99ce5/sf_-40c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_-40c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "74660e19afbff8b573d128d26149d769c4703f48e3041e9646e1935c8bdad364",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5858,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 4
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.0,
+    "corner_id": "sf_-40c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0009305952927059644,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 6.409920760691706e-10
+    },
+    "seconds": 4.653,
+    "deck": "corners/20270102-114251-5f99ce5/sf_-40c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_-40c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "bb029820dbdefc6f3ee2cd4fbfca03eb6a293b52b6c52931178fa982c5caa679",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5859,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 4
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": -40.0,
+    "vdd": 3.15,
+    "corner_id": "sf_-40c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0009305953052913425,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 1.005397530772824e-09
+    },
+    "seconds": 4.833,
+    "deck": "corners/20270102-114251-5f99ce5/sf_-40c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_-40c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "2b055729477af0e5600c2cfe761b6b8b4374072f37351c95359e3890fda52632",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "FAIL",
+      "samples": 5856,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 560,
+      "violations": 4
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 27.0,
+    "vdd": 2.85,
+    "corner_id": "sf_27c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008582346946967698,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 3.1302202611241172e-09
+    },
+    "seconds": 4.644,
+    "deck": "corners/20270102-114251-5f99ce5/sf_27c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_27c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "60d0d40af69b0f34ac57c1db16dc75d497327e1ffb1d8c7cbe9024cd69bafba3",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5725,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 559,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.0,
+    "corner_id": "sf_27c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008582346945531003,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 4.286218432034117e-09
+    },
+    "seconds": 4.663,
+    "deck": "corners/20270102-114251-5f99ce5/sf_27c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_27c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "5d007ae4298e4db4ffc4fab9963b0ea79402428c3009112d447f8346545f436d",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5727,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 559,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 27.0,
+    "vdd": 3.15,
+    "corner_id": "sf_27c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.0008582346946384065,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 5.857120865042253e-09
+    },
+    "seconds": 4.633,
+    "deck": "corners/20270102-114251-5f99ce5/sf_27c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_27c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "c32fecd240fa61b2f739b235a14dcc96611280b311f242bc2e138cad3cfb6702",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5733,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 557,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 125.0,
+    "vdd": 2.85,
+    "corner_id": "sf_125c_2.85v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.015518898677893961,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 5.625931475985348e-07
+    },
+    "seconds": 4.438,
+    "deck": "corners/20270102-114251-5f99ce5/sf_125c_2.85v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_125c_2.85v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "88f63299cfe2076a1a25af58d2adb6b88864dc2741afe2f705edb44c0dad1ab3",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5533,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 592,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.0,
+    "corner_id": "sf_125c_3.00v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.015518898676398742,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 5.720720901906986e-07
+    },
+    "seconds": 4.264,
+    "deck": "corners/20270102-114251-5f99ce5/sf_125c_3.00v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_125c_3.00v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "c16c91bc3471f76bedbe6f38b4c9bd02e52b64fcb8dcb40596ed537fb0f47f7a",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5534,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 592,
+      "violations": 0
+    }
+  },
+  {
+    "corner": "sf",
+    "corner_sections": [
+      "mos_sf"
+    ],
+    "temp_c": 125.0,
+    "vdd": 3.15,
+    "corner_id": "sf_125c_3.15v",
+    "status": "ok",
+    "measurements": {
+      "vout_uv": 0.01551889867763963,
+      "t_assert": 0.0,
+      "t_follow": 0.0,
+      "v_lo": 5.847465102228324e-07
+    },
+    "seconds": 4.456,
+    "deck": "corners/20270102-114251-5f99ce5/sf_125c_3.15v.spice",
+    "log": "corners/20270102-114251-5f99ce5/sf_125c_3.15v.log",
+    "warnings": [
+      "Warning: memory required (36.961 GB), made of"
+    ],
+    "scoring": {
+      "commit": "6140aa0a86ceeeee865dacf112aa2b33b199f588",
+      "deck_sha256": "2626658ae305f11049c86043122a5e1cefa0a8804d6a7d10d899ad45a71a43ed",
+      "scoring_sha256": "636654f01998e1a70d80f70c3b9f0a3d2b37e4ca69d9112690501f3c6d6acac5",
+      "ngspice": "ngspice-47 : Circuit level simulation program"
+    },
+    "soa": {
+      "verdict": "PASS",
+      "samples": 5530,
+      "stop_time_s": 0.00929,
+      "pairs_by_bias": 589,
+      "violations": 0
+    }
+  }
+]

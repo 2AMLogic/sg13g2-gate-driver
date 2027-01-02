@@ -185,6 +185,6 @@
   },
   "evidence": {
     "record_kind": "corner-matrix",
-    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. RUH0/RUHK/RUH1/RUH2 ideal, no resistor variation."
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. All resistors ideal, no resistor variation."
   }
 }
