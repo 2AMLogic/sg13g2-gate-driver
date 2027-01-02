@@ -45,6 +45,7 @@ layout and extraction remain open.
 
 The [summary](sim/p45-summary.md) and [per-point table](sim/p45-points.csv)
 cover 14 benches at 45 points each. All 630 simulations completed.
+Both switching swings use the §2 maximum step of 100 ps.
 See [the switching and backfeed comparison](sim/current-convergence.md),
 [run notes and the ringing replay](sim/run-notes.md)
 and [reproduction commands](sim/README.md).
@@ -52,14 +53,17 @@ and [reproduction commands](sim/README.md).
 - At 0 nH, both input swings pass terminal stress at all 45 points.
   Both meet proposed DT.1 and ST.1–2. The shortest falling dead-time is
   508.9 ps at ff, −40 °C, 3.15 V, just above the 500 ps minimum.
-  Logic-limit rising delay reaches 20.485 ns at ss, −40 °C, 2.85 V.
+  Logic-limit rising delay reaches 20.487 ns at ss, −40 °C, 2.85 V.
   Drive and quiescent current meet the proposed limits at all 15 applicable
   27 °C points. The lowest source and sink currents are 259 and 371 mA.
   Static current peaks at 20.736 µA on VDDH and 43.216 nA on VDDL.
   Worst off-leg charge and current are 0.2032 pC and 0.9945 mA.
 - With 2 nH each in VDDH, GND and OUT, neither swing passes the complete
   stress checks at any point. Five points per swing show ratified SOA.1
-  violations. OUT ranges from −0.502 to 3.492 V. The proposed 3.30 V
+  violations. At −40 °C with full swing, all completed refinements put
+  `xul1n` VDS above 1.65 V at ff, 3.15 V and `xopm` VGD magnitude above
+  3.30 V at ss, 3.00 V. The smallest `xopm` excess is only 33 µV, so
+  its grade remains sensitive to numerical error. OUT ranges from −0.502 to 3.492 V. The proposed 3.30 V
   transient ceiling passes at 35/45 points per swing. Both swings
   miss the proposed rising delay limit. Relative to die GND, on-die VDDH dips
   to 1.852 V and VDDL to 0.010 V, both below the UVLO thresholds, and IN
