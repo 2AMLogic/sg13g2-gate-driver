@@ -24,6 +24,7 @@ ROWS = {
     "v_hi_gap": "TIM.4", "v_lo": "TIM.4", "i_src": "DRV.1", "i_sink": "DRV.2",
     "dt_r": "DT.1", "dt_f": "DT.1", "q_st_r": "ST.1", "q_st_f": "ST.1",
     "i_st_r": "ST.2", "i_st_f": "ST.2", "vout_pre": "UVL.8", "vout_post": "UVL.8",
+    "vout_uv": "UVL.8", "t_follow": "UVL.11", "out_before_gap": "precondition",
     "iq_h_in0": "IQ.1", "iq_h_in1": "IQ.1", "iq_l_in0": "IQ.2", "iq_l_in1": "IQ.2",
 }
 
@@ -35,6 +36,10 @@ def row_name(slug, name):
         return "§1 excursion (G1)" if slug.startswith("sw_") else "UVL.8"
     if slug.startswith("seq_"):
         return "IN.2"
+    if name.startswith("v_hold_"):
+        return "UVL.9"
+    if slug.startswith(("pwr_", "step_")) and name in ("t_assert", "v_hi_gap", "v_lo"):
+        return "UVL.10" if name == "t_assert" else "UVL.7"
     if slug.startswith("uv"):
         position = {"v_hr": 1, "v_hf": 2, "hyst": 3, "t_compl": 1, "compl_min": 1}
         if name in position:
@@ -83,33 +88,37 @@ def grade(points, checks, name):
         yield point, value, applicable, valid, verdict
 
 
+STRESS_ROWS = ("SOA.1", "SOA.2", "SOA.3", "SOA.4", "SOA.5", "SOA.6", "SOA.7", "SOA.9")
+
+
 def stress_rows(bundle, points, tb):
-    """Cross-check the signed peak table before aggregating across the grid."""
+    """Cross-check the signed peak table before aggregating across the grid.
+    Returns the lead sentence, the table of worst cases and the failing rows."""
     devices = soa.devices_in((bundle / "frozen" / tb["netlist"]).read_text())
     expected = {(d.name, pair) for d in devices for pair in soa.PAIRS}
     pairs = {cid: set() for cid in points}
     counts = dict.fromkeys(points, 0)
     fails = dict.fromkeys(points, 0)
-    ratified = set()
+    worst, failing = {}, {row: {} for row in STRESS_ROWS}
     flags = 0
-    largest = (0.0, "")
     with (bundle / "stress.csv").open() as f:
         for r in csv.DictReader(f):
-            cid = r["corner_id"]
+            cid, row = r["corner_id"], r["row"]
             pairs[cid].add((r["device"], r["pair"]))
             counts[cid] += 1
             signed, bound = float(r["signed_v"]), float(r["max_v"])
             if not math.isfinite(signed) or not math.isfinite(bound):
                 raise ValueError(f"{bundle}: invalid stress peak")
             bad = abs(signed) > bound + 1e-9
-            largest = max(largest, (abs(signed), f"{signed:.4g} V {r['pair'].upper()} on "
-                                                 f"`{r['device']}` at `{cid}`"))
             if r["status"] != ("FAIL" if bad else "PASS"):
                 raise ValueError(f"{bundle}: inconsistent stress verdict at {cid}")
+            # LV and HV bounds differ, so rank by the distance to the bound.
+            if row not in worst or abs(signed) - bound > worst[row][0]:
+                worst[row] = (abs(signed) - bound, signed, bound, r["device"], r["pair"], cid)
             flags += r["model_flag"] == "True"
             fails[cid] += bad
-            if bad and r["row"] == "SOA.1":
-                ratified.add(cid)
+            if bad:
+                failing[row].setdefault(cid, set()).add(r["device"])
     passed = errors = 0
     for pt in GRID:
         cid = pt.corner_id
@@ -122,10 +131,18 @@ def stress_rows(bundle, points, tb):
                 or stress["verdict"] != ("FAIL" if fails[cid] else "PASS")):
             raise ValueError(f"{bundle}: incomplete or inconsistent terminal table at {cid}")
         passed += not fails[cid]
-    return (f"[Terminal stress]({bundle.relative_to(SIM_DIR)}/stress.csv) passes at "
-            f"{passed}/45 points. {errors} unevaluable. **{len(ratified)} points with "
-            f"observed SOA.1 violations**. Largest peak {largest[1]}. "
-            f"{flags} peaks above model thresholds.")
+    warned = sum(bool(p.get("warnings")) for p in points.values())
+    lead = (f"[Terminal stress]({bundle.relative_to(SIM_DIR)}/stress.csv) passes at "
+            f"{passed}/45 points. {errors} unevaluable. **{len(failing['SOA.1'])} points with "
+            f"observed SOA.1 violations**. Separately, {flags} peaks exceed the PSP103 warning "
+            f"thresholds and the simulator log holds warnings at {warned} points.")
+    table = ["| Stress row | Status | Worst signed case | Limit | Points failing |", "|---|---|---|---|---|"]
+    for row in STRESS_ROWS:
+        if row in worst:
+            _, signed, bound, device, pair, cid = worst[row]
+            table.append(f"| {row} | {'ratified' if row == 'SOA.1' else 'proposed'} | {signed:+.4f} V "
+                         f"{pair.upper()} on `{device}` (`{cid}`) | {bound:.2f} V | {len(failing[row])} |")
+    return lead, table, {row: at for row, at in failing.items() if at}, errors
 
 
 def load_points(bundle):
@@ -162,6 +179,22 @@ def ramp_diagnostics(points, checks):
             "[Solver comparison](ramp-convergence.md).")
 
 
+def latch_comparison(measured):
+    """The two forced initial shifter states, point by point (issue #3)."""
+    lines = []
+    for low, high in (("uvl_track", "uvl_track_on"), ("uvl_07", "uvl_07_on")):
+        spans = []
+        for name in ("v_hr", "v_hf"):
+            both = [(measured[low].get(p.corner_id, {}).get(name), measured[high].get(p.corner_id, {}).get(name))
+                    for p in GRID]
+            if any(None in pair for pair in both):
+                raise ValueError(f"missing {name} in {low} or {high}")
+            spans.append(max(abs(a - b) for a, b in both))
+        lines.append(f"- `{low}` against `{high}`: OUT release differs by at most {spans[0] * 1e6:.3g} µV "
+                     f"and assertion by at most {spans[1] * 1e6:.3g} µV over all 45 points.")
+    return lines
+
+
 def generate():
     lines = ["# P45 grading summary (part of issue #3)", "",
              "[Every point, value, unit, limit and verdict](p45-points.csv). "
@@ -172,14 +205,20 @@ def generate():
              "IQ and DRV are graded only at 27 °C. Inductive DRV and ST results are diagnostic. "
              "Missing or invalid required data fail and stay in the denominator. Worst values "
              "are the measured values closest to or furthest beyond a bound.", "",
-             "Both switching swings use the §2 maximum step of 100 ps at 0 nH and 2 nH. "
+             "Every switching run uses the §2 maximum step of 100 ps, at 0 nH and in the five "
+             "§5 lead setups: 2 nH or 1 nH in all three leads, and 2 nH in OUT (`lo2`), VDDH "
+             "(`lh2`) or GND (`lg2`) alone. "
              "[Switching and backfeed convergence](current-convergence.md) compares both "
-             "methods at selected limits and extrema, including two marginal terminal peaks. "
-             "Signed current ranges are diagnostic. "
+             "methods at selected limits and extrema. Signed current ranges are diagnostic. "
              "The grade uses positive off-leg current for ST and magnitude for IN.2.", "",
              "Only SOA.1 at its published polarity, geometry and temperature is ratified. "
              "Other terminal limits are proposed. Model flags use the PSP103 warning thresholds "
-             "independently of stress grades. The JSON files retain simulator diagnostics.", ""]
+             "independently of stress grades. The JSON files retain simulator diagnostics.", "",
+             "**Missing rating (IN.2, G7).** IHP publishes no pulsed or continuous injection "
+             "current limit for these devices, so the IN and absent-rail currents are graded only "
+             "against the proposed §3 design targets. The comparison with a sourced rating is not done.", ""]
+    intro, lines = lines, []
+    misses, stressed, measured = [], [], {}
     table = io.StringIO()
     writer = csv.writer(table, lineterminator="\n")
     writer.writerow(["experiment", "record", "point", "MOS HV and LV", "temp_C", "VDDH_V", "VDDL_V",
@@ -199,11 +238,19 @@ def generate():
         if tb != bench["tb"] or (bundle / "frozen" / tb["netlist"]).read_text() != bench["spice"]:
             raise ValueError(f"newest record for {slug} does not match the current bench")
         points = load_points(bundle)
+        measured[slug] = {cid: p["measurements"] for cid, p in points.items()}
         lines.extend([f"## `{slug}` — {tb['description']}", "",
                       f"[Record]({record.relative_to(SIM_DIR)}) · "
                       f"[Measurements]({bundle.relative_to(SIM_DIR)}/points.json)", ""])
         if tb.get("soa"):
-            lines.extend([stress_rows(bundle, points, tb), ""])
+            lead, worst_cases, failing, errors = stress_rows(bundle, points, tb)
+            lines.extend([lead, "", *worst_cases, ""])
+            if errors:
+                stressed.append(f"| `{slug}` | every row | — | {errors} unevaluable | — |")
+            for row, at in failing.items():
+                names = sorted(set().union(*at.values()))
+                stressed.append(f"| `{slug}` | {row} | {'ratified' if row == 'SOA.1' else 'proposed'} | "
+                                f"{len(at)} | " + ", ".join(f"`{n}`" for n in names) + " |")
         if slug.startswith("uv"):
             lines.extend([ramp_diagnostics(points, tb["checks"]), ""])
         lines += ["| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |",
@@ -233,9 +280,23 @@ def generate():
                 pt, value, *_ = max(valid, key=lambda r: max(low - r[1], r[1] - high))
                 worst = f"{fmt(value, name)} (`{pt.corner_id}`)"
             passed = sum(r[4] == "PASS" for r in graded)
+            if passed < len(graded):
+                misses.append(f"| `{slug}` | `{name}` | {row} | {limit} | {worst} | "
+                              f"FAIL at {len(graded) - passed} / {len(graded)} |")
             lines.append(f"| `{name}` | {row} | {limit} | {worst} | {passed} / {len(graded)} | "
                          f"{len(graded) - len(valid)} |")
         lines.append("")
+    head = ["## Misses", "",
+            f"{len(measured)} benches, {len(measured) * len(GRID)} simulations. Every graded row that "
+            "does not pass at all its points is listed here. Limits are unchanged.", "",
+            *(["| Bench | Measurement | Proposed row | Limit | Worst measured (point) | Verdict |",
+               "|---|---|---|---|---|---|", *misses] if misses else ["No functional row misses."]), "",
+            *(["| Bench | Stress row | Status | Points failing | Devices |",
+               "|---|---|---|---|---|", *stressed] if stressed else ["No stress row misses."]), "",
+            "## Shifter latch state left by VDDL = 0", "",
+            "Each VDDL ramp runs twice with the latch forced to opposite states for the first 1 µs.", "",
+            *latch_comparison(measured), ""]
+    lines = intro + head + lines
     return {"p45-summary.md": "\n".join(lines), "p45-points.csv": table.getvalue()}
 
 

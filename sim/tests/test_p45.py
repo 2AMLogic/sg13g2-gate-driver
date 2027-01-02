@@ -22,7 +22,7 @@ class TraceTests(unittest.TestCase):
 
     def test_soa_geometry_scope(self):
         devices = [line.lower().split() for line in benches.dut_lines() if line.startswith("X")]
-        self.assertEqual(len(devices), 70)
+        self.assertEqual(len(devices), 66)
         for fields in devices:
             model = fields[5]
             length = float(next(x[2:-1] for x in fields if x.startswith("l=") and x.endswith("u")))
@@ -34,14 +34,21 @@ class TraceTests(unittest.TestCase):
             tb = testbench.load(SIM / bench["slug"])
             if not bench["slug"].startswith("sw_"):
                 continue
-            ringing = bench["slug"].endswith("_l2")
+            tag = bench["slug"].rsplit("_", 1)[1]
+            out, vddh, gnd = benches.LEADS[tag]
+            ringing = tag != "l0"
             self.assertEqual(tb.soa["profile"], "switching")
             # The first argument sets the print step. Only tmax enforces §2.
             self.assertEqual(tb.analyses[0].split(), ["tran", "0.1n", "3.01u", "0", "100p"])
-            for card in ("LOUT out load 2n", "VCL load cl 0", "LG vss_b vss_l 2n",
-                         "LH vddh_b vddh_l 2n", "LESL vddh_b cb 1n", "CBOARD cb vss_b 100n",
+            for card in ("LESL vddh_b cb 1n", "CBOARD cb vss_b 100n",
                          "Evddh rep_vddh 0 vddh 0 1", "Ivddh rep_vddh 0 1m"):
                 self.assertEqual(card in bench["spice"], ringing)
+            leads = [line for line in bench["spice"].splitlines()
+                     if line.startswith(("LOUT ", "LH ", "LG "))]
+            expected = [f"{card} {value}" for card, value in
+                        (("LH vddh_b vddh_l", vddh), ("LG vss_b vss_l", gnd), ("LOUT out load", out))
+                        if value != "0"]
+            self.assertEqual(leads, expected)
             for key in ("i_src", "i_sink", "i_st_r", "q_st_f"):
                 self.assertEqual(key in tb.checks, not ringing)
             self.assertEqual(tb.checks["out_max"]["max"], 3.30)
@@ -81,21 +88,32 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(peak, 0.06)
 
     def test_absent_rail_averages_sample_magnitudes_and_retains_polarity(self):
+        ns = 1e-9
+        t = [0, 1000*ns, 1499*ns, 1500*ns, 1501*ns, 1503*ns, 1504*ns, 2000*ns, 3000*ns, 4000*ns, 5000*ns]
+        n = len(t)
+        # A -20 uA pulse on the IN edge: above 5 uA from 1499.25 to 1503.75 ns.
+        i_in = [1e-9, -1e-9, 0, -20e-6, -20e-6, -20e-6, 0, 0, 0, 0, 0]
+        v = {"vddh": [0, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0], "vddl": [0] * n, "out": [0.01] * n,
+             "in": [0, 0, 0, 0.66 + 1e-9] + [1.32] * (n - 4),
+             "i(vin)": i_in, "i(vls)": [-2e-9] * n, "i(vhs)": [1] * n}
+        m = traces.absent(t, v)
+        self.assertEqual(m["i_in_pk"], 20e-6)
+        self.assertAlmostEqual(m["t_in_over"] / ns, 4.5, places=3)
+        self.assertEqual(m["t_l_over"], 0)
+        self.assertAlmostEqual(m["i_l_dc_on"], 2e-9)
+        self.assertEqual((m["signed_l_on_min"], m["signed_l_off_max"]), (-2e-9, -2e-9))
+        self.assertNotIn("i_h_pk", m)
         for bench in benches.benches():
             if not bench["slug"].startswith("seq_"):
                 continue
             tb = testbench.load(SIM / bench["slug"])
-            source = "vh" if "vddh" in tb.name else "vl"
-            rail = "h" if source == "vh" else "l"
-            self.assertIn(f"let mag_{rail} = abs(i({source}))", tb.analyses)
-            self.assertTrue(any(a.startswith(f"meas tran i_{rail}_dc_on avg mag_{rail} ")
-                                for a in tb.analyses))
+            self.assertEqual(tb.soa["profile"], "absent")
+            rail = "h" if "vddh" in tb.name else "l"
+            self.assertEqual(tb.checks[f"t_{rail}_over"]["max"], 5e-9 if "toggle" in tb.name else 0)
+            self.assertEqual(tb.checks[f"i_{rail}_pk"]["max"], 1e-3 if "toggle" in tb.name else 5e-6)
             log = "".join(f"m_{k} = 0\n" for k in tb.measure)
-            pt = summarize.GRID[0]
-            r = runner.collect_point(tb, pt, log + "m_signed_absent_min = -1e-12\n", None, 0)
-            self.assertEqual(r.status, "ok")
-            self.assertEqual(r.measurements["signed_absent_min"], -1e-12)
-            bad = runner.collect_point(tb, pt, log + "m_i_in_dc_on = -1e-12\n", None, 0)
+            stress = {"verdict": "PASS", "results": []}
+            bad = runner.collect_point(tb, summarize.GRID[0], log + "m_i_in_dc_on = -1e-12\n", stress, 0)
             self.assertEqual(bad.status, "failed")
             self.assertIn("negative current magnitude", bad.message)
 
@@ -130,6 +148,11 @@ class TraceTests(unittest.TestCase):
                     if abs(values["out_max"] - 3.30) < .010:
                         self.assertIn(cid, ids)
                 self.assertIn(max(m, key=lambda k: m[k]["out_max"]), ids)
+                # The least SOA.1 margin of the whole ratified scope is cross-checked.
+                with (SIM / bench / "corners" / record.stem / "stress.csv").open() as f:
+                    gate = {(r["corner_id"], r["device"]): float(r["peak_v"])
+                            for r in csv.DictReader(f) if r["row"] == "SOA.1" and "_hv_" in r["model"]}
+                self.assertIn(max(gate, key=gate.get)[0], ids)
             elif bench.endswith("_l0"):
                 self.assertIn(min(m, key=lambda k: m[k]["dt_f"]), ids)
                 for key in ("q_st_r", "q_st_f", "i_st_r", "i_st_f"):
@@ -144,7 +167,7 @@ class TraceTests(unittest.TestCase):
                 for values in m.values():
                     for k in ("i_in_dc_on", "i_in_dc_off", rail + "_dc_on"):
                         self.assertGreaterEqual(values[k], 0)
-                    self.assertLessEqual(values["signed_absent_min"], values["signed_absent_max"])
+                    self.assertLessEqual(values[f"signed_{rail[2]}_on_min"], values[f"signed_{rail[2]}_on_max"])
 
     def test_current_comparison_rejects_missing_stale_and_disagreeing_cases(self):
         cc = current_convergence
@@ -164,7 +187,7 @@ class TraceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "aborted measurement"):
                 cc.validate([dict(case, status=status)])
         with self.assertRaisesRegex(ValueError, "baseline"):
-            cc.validate([dict(rows[0], xul1n_vds="0")])
+            cc.validate([dict(rows[0], hv_gate_v="0")])
         case["out_max"] = "3.31"
         with self.assertRaisesRegex(ValueError, "unresolved grades"):
             cc.validate(rows)
@@ -189,6 +212,78 @@ class TraceTests(unittest.TestCase):
                 v["out"] = [0.2] * len(t)
                 self.assertNotIn("v_hr", traces.ramp(t, v, rail))
 
+    def test_sequence_grades_undervoltage_from_measured_thresholds(self):
+        us = 1e-6
+        t = [x * us for x in (0, 2.5, 2.6, 3, 103, 104, 104.1, 109, 114, 124, 124.5, 124.9, 125.4, 127, 228, 229)]
+        h = [0, 2.5, 2.6, 3, 3, 3, 3, 3, 3, 3, 2.5, 2.1, 1.6, 0, 0, 0]
+        l = [0, 0, 0, 0, 0, 1, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 0]
+        good = [0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 2.5, 0.1, 0, 0, 0, 0]
+        v = {"vddh": h, "vddl": l, "in": l, "out": good,
+             "v(vhr)": [2.6] * 16, "v(vhf)": [2.3] * 16, "v(vlr)": [.9] * 16, "v(vlf)": [.8] * 16}
+        m = traces.sequence(t, v)
+        self.assertEqual((m["vout_uv"], m["t_follow"], m["v_hi_gap"]), (0, 0, 0))
+        self.assertEqual(m["t_assert"], 0)  # the first sample past the threshold is already low
+        self.assertNotIn("v_lo", m)
+        v["out"] = [*good[:12], 3, 0, 0, 0]  # back high 500 ns after the crossing
+        self.assertEqual(traces.sequence(t, v)["vout_uv"], 3)
+        v["out"] = [0, 0, 0, 1, *good[4:]]  # VDDH good, VDDL still absent
+        self.assertEqual(traces.sequence(t, v)["vout_uv"], 1)
+        v["out"] = [*good[:6], 0, 0, *good[8:]]  # late by 9.9 us, then by more
+        self.assertAlmostEqual(traces.sequence(t, v)["t_follow"] / us, 9.9)
+        v["in"] = [0] * 16  # IN low: OUT high is wrong and never follows
+        m = traces.sequence(t, v)
+        self.assertNotIn("t_follow", m)
+        self.assertEqual(m["v_lo"], 3)
+        v["v(vhr)"] = [3.2] * 16
+        self.assertEqual(traces.sequence(t, v), {})  # never released: every row is missing
+
+    def test_sequence_tracking_needs_both_levels(self):
+        t = [x * 1e-7 for x in range(0, 400)]
+        n = len(t)
+        h = [min(3, i * .3) if i < 350 else max(0, 3 - (i - 349) * .3) for i in range(n)]
+        l = [min(1.2, i * .3) if i < 350 else max(0, 1.2 - (i - 349) * .3) for i in range(n)]
+        high = [i // 5 % 2 == 1 for i in range(n)]
+        v = {"vddh": h, "vddl": l, "in": [x if up else 0 for x, up in zip(l, high)],
+             "out": [x if up and 10 <= i < 351 else 0 for i, (x, up) in enumerate(zip(h, high))],
+             "v(vhr)": [2.6] * n, "v(vhf)": [2.3] * n, "v(vlr)": [.9] * n, "v(vlf)": [.8] * n}
+        m = traces.sequence(t, v)
+        self.assertLess(m["t_follow"], 2e-6)
+        self.assertEqual((m["v_hi_gap"], m["v_lo"]), (0, 0))
+        v["out"] = [0] * n  # stuck low fails the high level and never follows
+        m = traces.sequence(t, v)
+        self.assertNotIn("t_follow", m)
+        self.assertEqual(m["v_hi_gap"], -3)
+
+    def test_step_times_from_the_measured_threshold(self):
+        t = [0, 1e-6, 20e-6, 20.4e-6, 20.5e-6, 20.8e-6, 22e-6]
+        v = {"vddh": [0, 3, 3, 2.6, 2.5, 2.2, 2.0], "vddl": [1.2] * 7, "v(thr)": [2.3] * 7,
+             "out": [0, 3, 3, 2.6, 2.5, .1, 0]}
+        m = traces.step(t, v)
+        self.assertAlmostEqual(m["t_assert"] * 1e9, 100)
+        self.assertEqual((m["out_before_gap"], m["vout_post"]), (0, 0))
+        v["v(thr)"] = [1.5] * 7
+        self.assertNotIn("t_assert", traces.step(t, v))
+
+    def test_point_params_reach_only_their_own_point(self):
+        tb = testbench.load(SIM / "step_vddh_hi")
+        models = ramp_convergence.pinned_deck_pdk()
+        ramp = max((SIM / "uvh_hi" / "records").glob("*.md")).stem
+        points = summarize.load_points(SIM / "uvh_hi" / "corners" / ramp)
+        for pt in summarize.GRID[::11]:
+            deck = runner.compose_deck(tb, models, pt)
+            self.assertIn(f".param thr_val={points[pt.corner_id]['measurements']['v_hf']!r}\n", deck)
+        tb.point_params["thr_val"].pop(pt.corner_id)
+        with self.assertRaisesRegex(ValueError, "no thr_val"):
+            runner.compose_deck(tb, models, pt)
+
+    def test_every_sequence_case_is_rendered(self):
+        slugs = {b["slug"] for b in benches.benches()}
+        for order in ("hfirst", "lfirst", "both"):
+            for level in benches.SEQUENCE_LEVELS:
+                self.assertIn(f"pwr_{order}_us_{level}", slugs)
+                self.assertEqual(f"pwr_{order}_ms_{level}" in slugs, not level.startswith("tog"))
+        self.assertEqual(len([s for s in slugs if s.startswith("step_")]), 4)
+
     def test_detector_trip_is_separate_from_output_release(self):
         """The output may wait for the level shifter long after uvok goes high."""
         t = [0, .5e-3, .68e-3, .7e-3, .88e-3, .89e-3, 1.2e-3, 2e-3, 2.5e-3, 2.6e-3, 3.2e-3]
@@ -212,10 +307,10 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(bench["tb"]["options"], list(benches.RAMP_OPTIONS))
             self.assertIn("method=gear", bench["tb"]["options"])
             self.assertIn("Euvok rep_uvok 0 uvok 0 1", bench["spice"])
-            preset = [line for line in bench["spice"].splitlines() if line.startswith(".ic")]
+            preset = [line for line in bench["spice"].splitlines()
+                      if line.startswith((".ic", "VPRE", "BPR"))]
             expected = ([] if slug.startswith("uvh") else
-                        [".ic v(a)=0 v(b)='vdd_val'"] if slug.endswith("_on") else
-                        [".ic v(a)='vdd_val' v(b)=0"])
+                        benches.latch_preset("high" if slug.endswith("_on") else "low"))
             self.assertEqual(preset, expected)
 
     def test_detector_summary_counts_masked_trips_and_rejects_coarse_events(self):

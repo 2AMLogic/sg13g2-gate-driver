@@ -44,16 +44,16 @@ def variants(tb):
     words = tb.analyses[0].split()
     netlist = tb.captured_netlist().decode()
     starts = [("preset" if low else "zero", netlist, tuple(STEPS))]
-    # The two preset benches become the same circuit when .ic is removed.
+    # The two preset benches become the same circuit without the preset sources.
     if low and not tb.name.endswith("_on"):
-        free = "\n".join(line for line in netlist.splitlines() if not line.startswith(".ic ")) + "\n"
+        free = "\n".join(line for line in netlist.splitlines() if not line.startswith(("VPRE ", "BPRU ", "BPRD "))) + "\n"
         starts.append(("free", free, ("2u", "1u")))
     for start, text, steps in starts:
         for method in ("trap", "gear"):
             for step in steps:
                 options = (f"method={method}", f"trtol={STEPS[step]}", *tb.options[2:])
-                # Slightly damp trapezoidal ringing at the metastable operating
-                # point only. All comparisons with defined starts use plain trap.
+                # Slightly damped trapezoidal integration for the unforced start
+                # only. All comparisons with defined starts use plain trap.
                 if start == "free" and method == "trap":
                     options += ("xmu=0.49",)
                 yield f"{start}-{method}-{step}", dataclasses.replace(
@@ -185,8 +185,8 @@ def render() -> str:
              "The table compares both methods and all three settings at each defined starting state. "
              "Threshold spread is the largest range of any one of the four rail thresholds. "
              "Peak ranges use absolute voltages. Gate peak covers normal-polarity HV VGS. "
-             "Free starts omit the latch preset and are diagnostic only. They use the 2 and 1 µs "
-             "settings, with xmu 0.49 for trap to damp oscillations at the unstable operating point. "
+             "Free starts omit the forced latch state and are diagnostic only. They use the 2 and 1 µs "
+             "settings, with xmu 0.49 for trap. "
              "The CSV retains those runs, signed values, peak locations, shifter state and source hashes.", "",
              "| Bench | Point | Max event step (ps) | Threshold spread (µV) | Largest peak (V) | "
              "Gate peak (V) | xuh1n VDS (V) | xpg3m VGD (V) | SOA.7 peak (V) | Stress passes |", "|" + "---|" * 10]

@@ -71,21 +71,21 @@ def variants(tb):
             tb, options=tuple(options), analyses=(tran, *tb.analyses[1:]))
 
 
-# Terminal peaks that straddled proposed limits in independent 1 ns replays.
-PEAKS = {("xul1n", "vds", "SOA.5"): "xul1n_vds", ("xopm", "vgd", "SOA.3"): "xopm_vgd"}
+# Largest HV magnitude over all devices, in the two pairs with the least margin.
+# The gate peak uses the normal drive polarity that SOA.1 and SOA.2 bound.
+PEAKS = {("vgs", "SOA.1"): "hv_gate_v", ("vgs", "SOA.2"): "hv_gate_v",
+         ("vds", "SOA.4"): "hv_vds_v", ("vds", "SOA.5"): "hv_vds_v"}
 
 
 def add_peak(values, row):
-    name = PEAKS.get((row["device"], row["pair"], row["row"]))
-    if name:
-        if name in values:
-            raise ValueError(f"duplicate {name} peak")
-        values[name] = abs(float(row["signed_v"]))
+    name = PEAKS.get((row["pair"], row["row"]))
+    if name and "_hv_" in row["model"]:
+        values[name] = max(values.get(name, 0.0), abs(float(row["signed_v"])))
 
 
 def metrics(tb):
     if tb.name.endswith("_l2"):
-        return ("out_max", "out_min", "dt_r", "dt_f", "t_pd_r", *PEAKS.values())
+        return ("out_max", "out_min", "dt_r", "dt_f", "t_pd_r", "t_pd_f", "hv_gate_v", "hv_vds_v")
     return tuple(k for k in tb.measure if k.startswith(("dt_", "q_st_", "i_st_", "signed_"))
                  or (tb.name.startswith("seq_") and k.startswith("i_") and k in tb.checks))
 
@@ -207,7 +207,7 @@ def render(data):
     totals = {bench: len(list(variants(testbench.load(SIM_DIR / bench)))) for bench in POINTS}
     lines = ["# Switching and absent-rail convergence", "",
              f"At all {len(groups)} selected points the completed runs agree on the compared "
-             "functional grades. The two marginal stress checks are shown separately below. "
+             "functional grades. The largest HV terminal voltages are shown separately below. "
              f"Of {len(rows)} [solver cases](current-convergence.csv), {completed} completed. "
              "A step failure means ngspice could not advance. Terminated runs stopped externally. "
              "Neither contributes partial readings. "
@@ -254,24 +254,23 @@ def render(data):
             lines.append(f"| `{bench}` | `{cid}` | {len(group)}/{total} | " + " | ".join(items) + " |")
         lines.append("")
         if suffix == "_l2":
-            lines += ["### Marginal terminal stress at −40 °C", "",
-                      "The range covers every completed setting at the indicated point. "
-                      "A range crossing the proposed limit leaves that individual grade unresolved. "
-                      "The P45 stress tables retain the single-run readings.", "",
-                      "| Bench | Point | Terminal | Magnitude (V) | Proposed limit | Result |",
+            lines += ["### Largest HV terminal voltages", "",
+                      "The range covers every completed setting at the indicated point, over all HV "
+                      "devices. Gate is VGS in the normal drive polarity: SOA.1 (ratified) at 27 °C, "
+                      "SOA.2 (proposed) elsewhere. VDS is SOA.4–5 (proposed). A range crossing 3.30 V "
+                      "leaves that grade unresolved. The P45 stress tables retain the single-run readings.", "",
+                      "| Bench | Point | Terminal | Magnitude (V) | Row | Result |",
                       "|---|---|---|---|---|---|"]
             for (bench, cid), group in groups.items():
                 if not bench.endswith("_l2"):
                     continue
-                for point, metric, limit, row in (("ff_-40c_3.15v", "xul1n_vds", 1.65, "SOA.5"),
-                                                  ("ss_-40c_3.00v", "xopm_vgd", 3.30, "SOA.3")):
-                    if cid != point:
-                        continue
+                for metric in ("hv_gate_v", "hv_vds_v"):
                     values = [v[metric] for v in group.values()]
-                    verdicts = {"fail" if v > limit + soa._ROUNDOFF_V else "pass" for v in values}
+                    row = "SOA.4–5" if metric == "hv_vds_v" else "**SOA.1**" if "_27c_" in cid else "SOA.2"
+                    verdicts = {"fail" if v > 3.30 + soa._ROUNDOFF_V else "pass" for v in values}
                     status = verdicts.pop() if len(verdicts) == 1 else "**unresolved**"
-                    lines.append(f"| `{bench}` | `{cid}` | `{metric}` | {min(values):.8g} to "
-                                 f"{max(values):.8g} | {row} ≤ {limit:.2f} V | {status} |")
+                    lines.append(f"| `{bench}` | `{cid}` | {'gate' if metric == 'hv_gate_v' else 'VDS'} | "
+                                 f"{min(values):.6f} to {max(values):.6f} | {row} | {status} |")
             lines.append("")
     return "\n".join(lines)
 

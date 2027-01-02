@@ -29,23 +29,26 @@ PINS = {  # symbol-space pin coordinates (drain, gate, source, body)
 
 #: (name, model, (drain, gate, source, body), parameters)
 MOS = [
-    # input receiver (sg13_lv): pass gate + two inverters -> full-swing in2 / inb
-    ("IINP", "sg13_lv_nmos", ("in", "vddl", "ing", "vss"), "w=1u l=0.13u ng=1 m=1"),
-    ("IIP1", "sg13_lv_pmos", ("inb", "ing", "vddl", "vddl"), "w=1u l=0.13u ng=1 m=1"),
-    ("IIN1", "sg13_lv_nmos", ("inb", "ing", "vss", "vss"), "w=2u l=0.13u ng=1 m=1"),
-    ("IIP2", "sg13_lv_pmos", ("in2", "inb", "vddl", "vddl"), "w=2u l=0.13u ng=1 m=1"),
-    ("IIN2", "sg13_lv_nmos", ("in2", "inb", "vss", "vss"), "w=4u l=0.13u ng=1 m=1"),
-    # level shifter (sg13_hv): cross-coupled pmos load, nmos pull-downs, weak nmos keepers
-    # and mos-capacitor loads (lsa/lsb) that damp the capacitive kick below ground that
-    # would otherwise push |vgs| of the pmos load past 3.30 V at vddh = 3.15 V
-    ("LSP1", "sg13_hv_pmos", ("a", "b", "vddh", "vddh"), "w=2.5u l=3u ng=1 m=1"),
-    ("LSP2", "sg13_hv_pmos", ("b", "a", "vddh", "vddh"), "w=2.5u l=3u ng=1 m=1"),
-    ("LSN1", "sg13_hv_nmos", ("a", "in2", "vss", "vss"), "w=6u l=0.6u ng=1 m=1"),
-    ("LSN2", "sg13_hv_nmos", ("b", "inb", "vss", "vss"), "w=6u l=0.6u ng=1 m=1"),
-    ("LSN3", "sg13_hv_nmos", ("a", "b", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
-    ("LSN4", "sg13_hv_nmos", ("b", "a", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
-    ("LSA", "sg13_hv_nmos", ("a", "a", "a", "vss"), "w=25u l=0.6u ng=1 m=1"),
-    ("LSB", "sg13_hv_nmos", ("b", "b", "b", "vss"), "w=25u l=0.6u ng=1 m=1"),
+    # input receiver (sg13_lv): two inverters, IN drives the first gate directly (1.32 V is
+    # inside the 1.65 V oxide limit) so a 0.7 VDDL high keeps its full overdrive
+    ("IIP1", "sg13_lv_pmos", ("inb", "in", "vddl", "vddl"), "w=5u l=0.13u ng=1 m=1"),
+    ("IIN1", "sg13_lv_nmos", ("inb", "in", "vss", "vss"), "w=2u l=0.13u ng=1 m=1"),
+    ("IIP2", "sg13_lv_pmos", ("in2", "inb", "vddl", "vddl"), "w=8u l=0.13u ng=1 m=1"),
+    ("IIN2", "sg13_lv_nmos", ("in2", "inb", "vss", "vss"), "w=8u l=0.13u ng=1 m=1"),
+    # level shifter (sg13_hv): cross-coupled pmos load, nmos pull-downs strong enough to flip
+    # it below the VDDL release threshold, nmos keepers, and mos-capacitor loads (lsa/lsb)
+    # that damp the capacitive kick through the pull-downs
+    ("LSP1", "sg13_hv_pmos", ("a", "b", "vddh", "vddh"), "w=2.5u l=1.0u ng=1 m=1"),
+    ("LSP2", "sg13_hv_pmos", ("b", "a", "vddh", "vddh"), "w=2.5u l=1.0u ng=1 m=1"),
+    ("LSN1", "sg13_hv_nmos", ("a", "in2", "vss", "vss"), "w=28u l=0.6u ng=1 m=1"),
+    ("LSN2", "sg13_hv_nmos", ("b", "inb", "vss", "vss"), "w=28u l=0.6u ng=1 m=1"),
+    ("LSN3", "sg13_hv_nmos", ("a", "b", "vss", "vss"), "w=5u l=0.6u ng=1 m=1"),
+    ("LSN4", "sg13_hv_nmos", ("b", "a", "vss", "vss"), "w=5u l=0.6u ng=1 m=1"),
+    ("LSA", "sg13_hv_nmos", ("a", "a", "a", "vss"), "w=20u l=0.6u ng=1 m=1"),
+    ("LSB", "sg13_hv_nmos", ("b", "b", "b", "vss"), "w=20u l=0.6u ng=1 m=1"),
+    # undervoltage reset: u pulls b low, so the latch always leaves undervoltage in the
+    # output-low state whatever VDDL = 0 left in it
+    ("LSR", "sg13_hv_nmos", ("b", "u", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
     # break-before-make: pgb = nor(a, ng), ng = nor(b, pgb); bbc1/bbc2 set the dead-time
     ("BBP1", "sg13_hv_pmos", ("pgbb", "a", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
     ("BBP2", "sg13_hv_pmos", ("pgb", "ng", "pgbb", "vddh"), "w=2u l=0.6u ng=1 m=1"),
@@ -55,67 +58,63 @@ MOS = [
     ("BBP4", "sg13_hv_pmos", ("ng", "pgb", "ngbb", "vddh"), "w=2u l=0.6u ng=1 m=1"),
     ("BBN3", "sg13_hv_nmos", ("ng", "b", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
     ("BBN4", "sg13_hv_nmos", ("ng", "pgb", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
-    ("BBC1", "sg13_hv_nmos", ("pgb", "pgb", "pgb", "vss"), "w=45u l=0.6u ng=1 m=1"),
-    ("BBC2", "sg13_hv_nmos", ("ng", "ng", "ng", "vss"), "w=45u l=0.6u ng=1 m=1"),
-    # pmos gate chain: pgb -> pg1 -> pg2 -> nand(pg2 = pgb, uvok) -> pg = PG or U
-    ("PG1P", "sg13_hv_pmos", ("pg1", "pgb", "vddh", "vddh"), "w=8u l=0.5u ng=1 m=1"),
-    ("PG1N", "sg13_hv_nmos", ("pg1", "pgb", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
-    ("PG2P", "sg13_hv_pmos", ("pg2", "pg1", "vddh", "vddh"), "w=32u l=0.5u ng=1 m=1"),
-    ("PG2N", "sg13_hv_nmos", ("pg2", "pg1", "vss", "vss"), "w=16u l=0.6u ng=1 m=1"),
-    ("PG3P", "sg13_hv_pmos", ("pg", "pg2", "vddh", "vddh"), "w=150u l=0.5u ng=1 m=2"),
-    ("PG3Q", "sg13_hv_pmos", ("pg", "uvok", "vddh", "vddh"), "w=150u l=0.5u ng=1 m=2"),
-    ("PG3N", "sg13_hv_nmos", ("pg", "pg2", "pgd", "vss"), "w=30u l=0.6u ng=1 m=2"),
-    ("PG3M", "sg13_hv_nmos", ("pgd", "uvok", "vss", "vss"), "w=30u l=0.6u ng=1 m=2"),
-    ("OPM", "sg13_hv_pmos", ("out", "pg", "vhp", "vddh"), "w=20u l=0.5u ng=1 m=120"),
-    # nmos gate chain: ng -> ng1 -> ng2 -> ng3 -> nand(ng3 = ngb, uvok) -> ngf = NG or U
-    ("NG1P", "sg13_hv_pmos", ("ng1", "ng", "vddh", "vddh"), "w=8u l=0.5u ng=1 m=1"),
-    ("NG1N", "sg13_hv_nmos", ("ng1", "ng", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
-    ("NG2P", "sg13_hv_pmos", ("ng2", "ng1", "vddh", "vddh"), "w=32u l=0.5u ng=1 m=1"),
-    ("NG2N", "sg13_hv_nmos", ("ng2", "ng1", "vss", "vss"), "w=16u l=0.6u ng=1 m=1"),
-    ("NG3P", "sg13_hv_pmos", ("ng3", "ng2", "vddh", "vddh"), "w=128u l=0.5u ng=1 m=1"),
-    ("NG3N", "sg13_hv_nmos", ("ng3", "ng2", "vss", "vss"), "w=64u l=0.6u ng=1 m=1"),
-    ("NG4P", "sg13_hv_pmos", ("ngf", "ng3", "vddh", "vddh"), "w=100u l=0.5u ng=1 m=2"),
-    ("NG4Q", "sg13_hv_pmos", ("ngf", "uvok", "vddh", "vddh"), "w=100u l=0.5u ng=1 m=2"),
-    ("NG4N", "sg13_hv_nmos", ("ngf", "ng3", "ngd", "vss"), "w=100u l=0.6u ng=1 m=2"),
-    ("NG4M", "sg13_hv_nmos", ("ngd", "uvok", "vss", "vss"), "w=100u l=0.6u ng=1 m=2"),
-    ("ONM", "sg13_hv_nmos", ("out", "ngf", "vsn", "vss"), "w=20u l=0.6u ng=1 m=60"),
+    ("BBC1", "sg13_hv_nmos", ("pgb", "pgb", "pgb", "vss"), "w=95u l=0.6u ng=1 m=1"),
+    ("BBC2", "sg13_hv_nmos", ("ng", "ng", "ng", "vss"), "w=107u l=0.6u ng=1 m=1"),
+    # pmos gate chain: pgb -> pg1 -> pg2 -> nand(pg2, uvok) -> pg. RPG in the pull-down sets
+    # the turn-on slew of OPM, and with it di/dt in the VDDH lead
+    ("PG1P", "sg13_hv_pmos", ("pg1", "pgb", "vddh", "vddh"), "w=6u l=0.5u ng=1 m=1"),
+    ("PG1N", "sg13_hv_nmos", ("pg1", "pgb", "vss", "vss"), "w=3.0u l=0.6u ng=1 m=1"),
+    ("PG2P", "sg13_hv_pmos", ("pg2", "pg1", "vddh", "vddh"), "w=20u l=0.5u ng=1 m=1"),
+    ("PG2N", "sg13_hv_nmos", ("pg2", "pg1", "vss", "vss"), "w=10.0u l=0.6u ng=1 m=1"),
+    ("PG3P", "sg13_hv_pmos", ("pg", "pg2", "vddh", "vddh"), "w=90u l=0.5u ng=1 m=1"),
+    ("PG3Q", "sg13_hv_pmos", ("pg", "uvok", "vddh", "vddh"), "w=40u l=0.5u ng=1 m=1"),
+    ("PG3N", "sg13_hv_nmos", ("pgu", "pg2", "pgd", "vss"), "w=40u l=0.6u ng=1 m=2"),
+    ("PG3M", "sg13_hv_nmos", ("pgd", "uvok", "vss", "vss"), "w=40u l=0.6u ng=1 m=2"),
+    ("OPM", "sg13_hv_pmos", ("outp", "pg", "vhp", "vddh"), "w=20u l=0.5u ng=1 m=120"),
+    # nmos gate chain: ng -> ng1 -> ng2 -> ng3 -> nand(ng3, uvok) -> ngf. RNG in the pull-up
+    # sets the turn-on slew of ONM, and with it the bounce on the GND lead
+    ("NG1P", "sg13_hv_pmos", ("ng1", "ng", "vddh", "vddh"), "w=6u l=0.5u ng=1 m=1"),
+    ("NG1N", "sg13_hv_nmos", ("ng1", "ng", "vss", "vss"), "w=3.0u l=0.6u ng=1 m=1"),
+    ("NG2P", "sg13_hv_pmos", ("ng2", "ng1", "vddh", "vddh"), "w=12u l=0.5u ng=1 m=1"),
+    ("NG2N", "sg13_hv_nmos", ("ng2", "ng1", "vss", "vss"), "w=6.0u l=0.6u ng=1 m=1"),
+    ("NG3P", "sg13_hv_pmos", ("ng3", "ng2", "vddh", "vddh"), "w=24u l=0.5u ng=1 m=1"),
+    ("NG3N", "sg13_hv_nmos", ("ng3", "ng2", "vss", "vss"), "w=12.0u l=0.6u ng=1 m=1"),
+    ("NG4P", "sg13_hv_pmos", ("ngu", "ng3", "vddh", "vddh"), "w=20u l=0.5u ng=1 m=1"),
+    ("NG4Q", "sg13_hv_pmos", ("ngu", "uvok", "vddh", "vddh"), "w=20u l=0.5u ng=1 m=1"),
+    ("NG4N", "sg13_hv_nmos", ("ngf", "ng3", "ngd", "vss"), "w=55u l=0.6u ng=1 m=1"),
+    ("NG4M", "sg13_hv_nmos", ("ngd", "uvok", "vss", "vss"), "w=55u l=0.6u ng=1 m=1"),
+    ("ONM", "sg13_hv_nmos", ("outn", "ngf", "vsn", "vss"), "w=20u l=0.6u ng=1 m=80"),
     # output low clamp, gated by u (uvlo) directly
     ("CLM", "sg13_hv_nmos", ("out", "u", "vss", "vss"), "w=120u l=0.6u ng=1 m=1"),
+    # on-die decoupling for the predriver edges, damped by RCD
+    ("CDE", "sg13_hv_nmos", ("vss", "vdc", "vss", "vss"), "w=10u l=10u ng=1 m=20"),
     # shared reference: resistor-referenced current mirrored to both detectors
     ("UHP1", "sg13_hv_pmos", ("uref", "uref", "vddh", "vddh"), "w=4u l=2u ng=1 m=1"),
     ("UHN", "sg13_hv_nmos", ("urefn", "urefn", "vss", "vss"), "w=20u l=0.6u ng=1 m=1"),
-    # VDDH undervoltage detector: mirrored reference current vs. a long-L sense device
-    # gated by 0.357 VDDH (the divider RUH1/RUH2) so the release threshold's
-    # device-threshold and overdrive temperature drifts partly cancel. uhq high (uhqb low) while VDDH is undervoltage. Ratiometric
-    # hysteresis: UHP3 adds pull-up current while uhqb is low (undervoltage), so the
-    # rising threshold sits above the falling one.
+    # VDDH undervoltage detector: mirrored reference current vs. a long-L sense device gated by
+    # a VDDH divider (RUH1/RUH2). Its overdrive is set so that the threshold-voltage and
+    # mobility temperature drifts largely cancel. uhq high (uhqb low) while VDDH is
+    # undervoltage. UHP3, switched in by UHP4 while uhqb is low, adds the hysteresis current
     ("UHP2", "sg13_hv_pmos", ("uhq", "uref", "vddh", "vddh"), "w=4u l=2u ng=1 m=1"),
     ("UHK", "sg13_hv_pmos", ("uhq", "vss", "vddh", "vddh"), "w=0.3u l=20u ng=1 m=1"),
-    ("UHNA", "sg13_hv_nmos", ("uhq", "uht", "vss", "vss"), "w=4.4u l=3u ng=1 m=1"),
-    ("UHP3", "sg13_hv_pmos", ("uhq", "uhqb", "vddh", "vddh"), "w=0.3u l=16u ng=1 m=1"),
-    ("UH1P", "sg13_hv_pmos", ("uhqb", "uhq", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
-    ("UH1N", "sg13_hv_nmos", ("uhqb", "uhq", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
-    # VDDL undervoltage detector (sg13_hv sense gated by VDDL, LV clamp diodes and
-    # LV inverter): ulq high (ulqb low) while VDDL is undervoltage. ULNH is the
-    # ratiometric hysteresis (adds sense current while ulqb is high = VDDL good).
-    ("ULP2", "sg13_hv_pmos", ("ulq", "uref", "vddh", "vddh"), "w=1.2u l=2u ng=1 m=1"),
-    ("ULNA", "sg13_hv_nmos", ("ulq", "vddl", "vss", "vss"), "w=1.1u l=2.4u ng=1 m=1"),
-    ("ULNH", "sg13_hv_nmos", ("ulq", "ulqb", "vss", "vss"), "w=1.8u l=2.4u ng=1 m=1"),
-    ("ULD1", "sg13_lv_nmos", ("ulq", "ulq", "ulqd", "vss"), "w=10u l=0.5u ng=1 m=1"),
-    ("ULD2", "sg13_lv_nmos", ("ulqd", "ulqd", "ulqe", "vss"), "w=10u l=0.5u ng=1 m=1"),
-    ("ULD3", "sg13_lv_nmos", ("ulqe", "ulqe", "vss", "vss"), "w=10u l=0.5u ng=1 m=1"),
-    ("UL1P", "sg13_lv_pmos", ("ulqb", "ulq", "vddl", "vddl"), "w=2u l=0.13u ng=1 m=1"),
-    ("UL1N", "sg13_lv_nmos", ("ulqb", "ulq", "vss", "vss"), "w=1u l=0.13u ng=1 m=1"),
-    # VDDL status into the VDDH domain: ulh low while ulqb (VDDL good) is high
-    ("ULH", "sg13_hv_nmos", ("ulh", "ulqb", "vss", "vss"), "w=4u l=0.6u ng=1 m=1"),
-    ("ULHP", "sg13_hv_pmos", ("ulh", "vss", "vddh", "vddh"), "w=0.5u l=20u ng=1 m=1"),
-    ("ULHCP", "sg13_hv_pmos", ("ulhc", "ulh", "vddh", "vddh"), "w=2u l=0.6u ng=1 m=1"),
-    ("ULHCN", "sg13_hv_nmos", ("ulhc", "ulh", "vss", "vss"), "w=2u l=0.6u ng=1 m=1"),
-    # u = not (VDDH good and VDDL good) = nand(uhqb, ulhc); uvok = not u
-    ("UNDP", "sg13_hv_pmos", ("u", "uhqb", "vddh", "vddh"), "w=20u l=0.6u ng=1 m=1"),
-    ("UNDQ", "sg13_hv_pmos", ("u", "ulhc", "vddh", "vddh"), "w=20u l=0.6u ng=1 m=1"),
-    ("UNDN", "sg13_hv_nmos", ("u", "uhqb", "ud", "vss"), "w=10u l=0.6u ng=1 m=1"),
-    ("UNDM", "sg13_hv_nmos", ("ud", "ulhc", "vss", "vss"), "w=10u l=0.6u ng=1 m=1"),
+    ("UHNA", "sg13_hv_nmos", ("uhq", "uht", "vss", "vss"), "w=5.1u l=7.5u ng=1 m=1"),
+    ("UHP3", "sg13_hv_pmos", ("uhq", "uref", "uhsw", "vddh"), "w=0.85u l=2u ng=1 m=1"),
+    ("UHP4", "sg13_hv_pmos", ("uhsw", "uhqb", "vddh", "vddh"), "w=4u l=0.5u ng=1 m=1"),
+    ("UH1P", "sg13_hv_pmos", ("uhqb", "uhq", "vddh", "vddh"), "w=6u l=0.6u ng=1 m=1"),
+    ("UH1N", "sg13_hv_nmos", ("uhqb", "uhq", "vss", "vss"), "w=3.0u l=0.6u ng=1 m=1"),
+    # VDDL undervoltage detector: the same comparison with VDDL on the sense gate, entirely in
+    # the VDDH domain. ulq high (ulok low) while VDDL is undervoltage. ULP3/ULP4: hysteresis
+    ("ULP2", "sg13_hv_pmos", ("ulq", "uref", "vddh", "vddh"), "w=1.4u l=2u ng=1 m=1"),
+    ("ULNA", "sg13_hv_nmos", ("ulq", "vddl", "vss", "vss"), "w=2.5u l=3u ng=1 m=1"),
+    ("ULP3", "sg13_hv_pmos", ("ulq", "uref", "ulsw", "vddh"), "w=2.1u l=2u ng=1 m=1"),
+    ("ULP4", "sg13_hv_pmos", ("ulsw", "ulok", "vddh", "vddh"), "w=4u l=0.5u ng=1 m=1"),
+    ("ULIP", "sg13_hv_pmos", ("ulok", "ulq", "vddh", "vddh"), "w=6u l=0.6u ng=1 m=1"),
+    ("ULIN", "sg13_hv_nmos", ("ulok", "ulq", "vss", "vss"), "w=3.0u l=0.6u ng=1 m=1"),
+    # u = not (VDDH good and VDDL good) = nand(uhqb, ulok); uvok = not u
+    ("UNDP", "sg13_hv_pmos", ("u", "uhqb", "vddh", "vddh"), "w=8u l=0.6u ng=1 m=1"),
+    ("UNDQ", "sg13_hv_pmos", ("u", "ulok", "vddh", "vddh"), "w=8u l=0.6u ng=1 m=1"),
+    ("UNDN", "sg13_hv_nmos", ("u", "uhqb", "ud", "vss"), "w=8u l=0.6u ng=1 m=1"),
+    ("UNDM", "sg13_hv_nmos", ("ud", "ulok", "vss", "vss"), "w=8u l=0.6u ng=1 m=1"),
     ("UVKP", "sg13_hv_pmos", ("uvok", "u", "vddh", "vddh"), "w=20u l=0.6u ng=1 m=1"),
     ("UVKN", "sg13_hv_nmos", ("uvok", "u", "vss", "vss"), "w=10u l=0.6u ng=1 m=1"),
 ]
@@ -124,10 +123,15 @@ MOS = [
 TWO = [
     ("RUH0", "uref", "urefn", "220k"),
     ("RUHK", "uhqb", "vss", "10meg"),
-    ("RUH1", "vddh", "uht", "1.8meg"),
-    ("RUH2", "uht", "vss", "1meg"),
+    ("RUH1", "vddh", "uht", "1660k"),
+    ("RUH2", "uht", "vss", "1140k"),
     ("VSP", "vddh", "vhp", "0"),
     ("VSN", "vsn", "vss", "0"),
+    ("RON", "outn", "out", "3"),
+    ("ROP", "outp", "out", "1.2"),
+    ("RCD", "vddh", "vdc", "15"),
+    ("RNG", "ngu", "ngf", "650"),
+    ("RPG", "pgu", "pg", "250"),
 ]
 
 PORTS = ("vddh", "vddl", "vss", "in", "out")
