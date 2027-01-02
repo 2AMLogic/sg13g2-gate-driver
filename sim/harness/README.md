@@ -178,13 +178,21 @@ stderr and exits 1. A recorded run still writes its error record first.
   `CHARACTERIZED` (status `characterized`), never "all spec checks satisfied".
 
 For gate-driver measurements, `min_exclusive` specifies a strict lower bound.
-`at_temp_c` scopes a scalar limit to one temperature. Other temperatures
+`at_temp_c` scopes a scalar limit to one temperature in the declared
+sweep. The requested grid must include that temperature. Other temperatures
 still require a completed measurement. A measure of `@trace` comes from
 `traces.py` for the chosen `soa.profile` (`switching`, `vddh` or `vddl`).
 These profiles require NumPy and all six terminal bounds. They preserve
 separate signed peaks by bias class, including the SOA.7 forward screen.
 A completed trace that violates stress still contributes timing data.
 Its stress violations fail the record.
+
+For imported runs the harness checks the sample count against the log,
+requires every device and pair, and rejects duplicate bias rows. It checks
+the signed peak, model, bias class, applicable limit and grade before
+accepting the overall verdict. VDS uses the same bound for SOA.4 and
+SOA.5. The compact table alone cannot reconstruct the simultaneous gate
+and body samples used to split those classes.
 
 ## Terminal-stress check (`soa` block)
 

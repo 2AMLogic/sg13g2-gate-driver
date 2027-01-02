@@ -819,6 +819,10 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
         )
     checks = dict(raw_checks)
     _validate_checks(checks, measure, manifest_path)
+    for name, spec in checks.items():
+        if "at_temp_c" in spec and spec["at_temp_c"] not in temperatures_c:
+            raise ValueError(f"{manifest_path}: check {name!r}: at_temp_c {spec['at_temp_c']} "
+                             f"is absent from temperatures_c {temperatures_c}")
 
     extensions = evidence_mod.from_manifest(manifest.get("evidence", {}))
     extensions.validate()

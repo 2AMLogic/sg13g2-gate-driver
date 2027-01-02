@@ -684,6 +684,10 @@ def analyze_results(
     failures = evaluate_checks(
         tb.checks, results, summary, sensitivity, allow_unswept_axes=allow_unswept_axes
     )
+    for name, spec in tb.checks.items():
+        if "at_temp_c" in spec and not any(p.temp_c == spec["at_temp_c"] for p in points):
+            failures.append({"measurement": name, "kind": "at_temp_c",
+                             "note": f"no requested points at {spec['at_temp_c']} C"})
     for result in results:
         if result.soa and result.soa["verdict"] == "FAIL":
             bad = [r for r in result.soa["results"] if r["status"] == "FAIL"]

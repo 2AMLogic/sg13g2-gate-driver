@@ -180,7 +180,8 @@ class TraceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(rc, "CSV", Path(tmp) / "data.csv"):
             rc.CSV.write_text("preserve prior evidence")
             folder = Path(tmp) / bench / "-".join(label)
-            failed = runner.PointResult(pt, "error", message="timed out")
+            failed = runner.PointResult(pt, "error", message="timed out",
+                                        soa={"verdict": "ERROR", "reason": "timed out", "results": []})
             path = fleet.save(folder, tb, rc.pinned_deck_pdk(), failed, "ngspice-47", "a" * 40)
             with self.assertRaisesRegex(ValueError, "incomplete simulation"):
                 rc.collect(Path(tmp))
@@ -208,15 +209,49 @@ class TraceTests(unittest.TestCase):
                 self.assertEqual(fleet_points.main(), 3)
                 osdi_check.assert_not_called()
 
-    def test_fleet_import_binds_stress_limits_and_preserves_source_commit(self):
+    def test_fleet_validates_stress_before_issuing_a_verdict(self):
         tb = testbench.load(SIM / "uvl_track")
-        pt = summarize.GRID[0]
+        pt = next(p for p in summarize.GRID if p.corner_id == "tt_-40c_3.15v")
         models = ramp_convergence.pinned_deck_pdk()
+        # Reconstitute the returned report for a real, complete stress failure.
+        bundle = SIM / tb.name / "corners" / max((SIM / tb.name / "records").glob("*.md")).stem
+        point = summarize.load_points(bundle)[pt.corner_id]
+        with (bundle / "stress.csv").open() as f:
+            rows = [r for r in csv.DictReader(f) if r.pop("corner_id") == pt.corner_id]
+        for row in rows:
+            for key in ("peak_v", "signed_v", "max_v", "t_peak_s", "model_limit_v"):
+                row[key] = float(row[key])
+            row["model_flag"] = row["model_flag"] == "True"
+        stress = dict(point["soa"], results=rows, measurements=point["measurements"])
+        self.assertEqual(stress["verdict"], "FAIL")
         with tempfile.TemporaryDirectory() as tmp:
-            done = runner.PointResult(pt, "ok", soa={"verdict": "PASS", "results": []})
-            fleet.save(Path(tmp), tb, models, done, "ngspice-47", "b" * 40)
+            log = Path(tmp) / "run.log"
+            log.write_text(f"length(time) = {stress['samples']}\n")
+            done = runner.PointResult(pt, "ok", soa=stress, log_path=log)
+            path = fleet.save(Path(tmp), tb, models, done, "ngspice-47", "b" * 40)
             imported, = fleet.load_results(tb, models, [pt], Path(tmp))
             self.assertEqual(imported.as_dict()["scoring"]["commit"], "b" * 40)
+            self.assertEqual(imported.status, "ok")
+            self.assertEqual(imported.measurements, point["measurements"])
+            analysis = report.analyze_results(tb, [pt], [imported])
+            self.assertEqual(report.result_verdict(analysis, 1), "fail")
+            self.assertTrue(any(f["kind"] == "stress" for f in analysis["failures"]))
+            data = json.loads(path.read_text())
+            missing_pair = [r for r in rows if (r["device"], r["pair"]) != ("xiinp", "vgs")]
+            for bad in (None, dict(stress, verdict="UNKNOWN"), dict(stress, verdict="PASS"),
+                        dict(stress, verdict="PASS", results=[]), dict(stress, results=missing_pair),
+                        dict(stress, results=rows + rows[:1]), dict(stress, samples=3)):
+                with self.assertRaises(fleet.FleetError):
+                    path.write_text(json.dumps(dict(data, stress=bad)))
+                    fleet.load_results(tb, models, [pt], Path(tmp))
+            for key, value in (("signed_v", -rows[0]["signed_v"]), ("peak_v", float("nan")),
+                               ("row", "SOA.1"), ("max_v", 10), ("model", "sg13_hv_nmos"),
+                               ("status", "FAIL"), ("t_peak_s", 1.0)):
+                changed = [dict(rows[0], **{key: value}), *rows[1:]]
+                path.write_text(json.dumps(dict(data, stress=dict(stress, results=changed))))
+                with self.subTest(key=key), self.assertRaises(fleet.FleetError):
+                    fleet.load_results(tb, models, [pt], Path(tmp))
+            path.write_text(json.dumps(data))
             tb.soa["bounds"]["sg13_hv_nmos"]["vds"]["max_v"] = 3.0
             with self.assertRaisesRegex(fleet.FleetError, "scoring code or limits"):
                 fleet.load_results(tb, models, [pt], Path(tmp))
@@ -252,6 +287,23 @@ class TraceTests(unittest.TestCase):
             rows = list(summarize.grade(data, benches.SW_CHECKS, key))
             self.assertEqual(len(rows), 45)
             self.assertEqual(sum(r[4] == "FAIL" for r in rows), 44)
+
+    def test_temperature_filter_must_match_sweep_and_requested_grid(self):
+        bench = benches.iq()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "testbench"
+            folder.mkdir()
+            (folder / "iq.spice").write_text(bench["spice"])
+            bench["tb"]["checks"]["iq_h_in0"]["at_temp_c"] = 25
+            (folder / "tb.json").write_text(json.dumps(bench["tb"]))
+            with self.assertRaisesRegex(ValueError, "at_temp_c.*absent"):
+                testbench.load(tmp)
+        tb = testbench.load(SIM / "iq")
+        cold = [p for p in summarize.GRID if p.temp_c == -40]
+        results = [runner.PointResult(p, "ok", dict.fromkeys(tb.measure, 1.0)) for p in cold]
+        analysis = report.analyze_results(tb, cold, results)
+        self.assertEqual(report.result_verdict(analysis, len(cold)), "fail")
+        self.assertEqual(analysis["failures"][0]["kind"], "at_temp_c")
 
     @unittest.skipUnless(importlib.util.find_spec("numpy"), "NumPy needed to simulate P45 traces")
     def test_forward_bias_can_fail_despite_larger_reverse_peak(self):

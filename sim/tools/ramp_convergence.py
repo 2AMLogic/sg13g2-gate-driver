@@ -14,7 +14,7 @@ from pathlib import Path
 SIM_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_DIR))
 
-from harness import corners, fleet, pdk, soa, testbench, toolchain  # noqa: E402
+from harness import corners, fleet, pdk, testbench, toolchain  # noqa: E402
 
 CSV, REPORT = SIM_DIR / "ramp-convergence.csv", SIM_DIR / "ramp-convergence.md"
 
@@ -127,9 +127,6 @@ def collect(directory: Path) -> None:
         if result.status != "ok" or not stress or stress["verdict"] not in ("PASS", "FAIL"):
             raise ValueError(f"{key}: incomplete simulation {result.message}")
         results = stress["results"]
-        devices = soa.devices_in(tb.captured_netlist().decode())
-        if {(r["device"], r["pair"]) for r in results} != {(d.name, p) for d in devices for p in soa.PAIRS}:
-            raise ValueError(f"{key}: incomplete device stress table")
         top = max(results, key=lambda r: r["peak_v"])
         gate = max((r for r in results if r["pair"] == "vgs" and "_hv_" in r["model"]
                     and r["row"] in ("SOA.1", "SOA.2")), key=lambda r: r["peak_v"])

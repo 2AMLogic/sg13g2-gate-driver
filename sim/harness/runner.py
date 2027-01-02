@@ -394,7 +394,9 @@ def collect_point(tb, point, output, stress, elapsed, failure="", **refs) -> Poi
                 if re.search(r"\bwarning\b", line, re.I)]
     first_error = next((line.strip() for line in output.splitlines() if _ERROR_RE.match(line)), "")
     errors = [msg for msg in (failure, first_error) if msg]
-    if stress is not None and stress["verdict"] != "PASS":
+    if tb.soa and (not stress or stress.get("verdict") not in ("PASS", "FAIL", "ERROR")):
+        errors.append("missing or invalid SOA verdict")
+    elif stress is not None and stress["verdict"] != "PASS":
         # A completed gate-driver trace can violate stress and still have
         # valid timing measurements. The report grades its stress separately.
         if stress["verdict"] == "ERROR" or not tb.soa.get("profile"):

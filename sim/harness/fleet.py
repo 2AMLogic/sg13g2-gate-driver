@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
+from . import soa
 from .batch import batch_deck_text
 from .report import git_provenance
 from .runner import PointResult, collect_point
@@ -83,6 +85,92 @@ def simulator(directory: Path) -> str:
     return found.pop()
 
 
+def _finite(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _profile_limit(row, model, pair, temp_c, bound, source):
+    """Check the bias classification independently of the returned grade."""
+    signed = row.get("signed_v")
+    if not _finite(signed) or abs(signed) != row["peak_v"]:
+        raise FleetError(f"{source}: inconsistent signed peak")
+    oriented = signed if model.endswith("nmos") else -signed
+    if pair == "vgs":
+        published = 27 if "_hv_" in model else 125
+        normal = "SOA.1" if temp_c == published else "SOA.2"
+        allowed = ("SOA.9",) if oriented < 0 else (normal,)
+    elif pair in ("vbs", "vbd"):
+        allowed = ("SOA.7",) if oriented > 0 else ("SOA.6",)
+    elif pair == "vds":
+        # The gate/body samples at the drain peak are not in the compact
+        # result. Both bias classes use the manifest's VDS bound.
+        allowed = ("SOA.4", "SOA.5")
+    else:
+        allowed = ("SOA.3",)
+    if row.get("row") not in allowed:
+        raise FleetError(f"{source}: inconsistent stress bias for {model} {pair}")
+    warning = 1.6 if "_lv_" in model or pair in ("vbs", "vbd") else 3.0
+    if (row.get("model_limit_v") != warning
+            or row.get("model_flag") is not (abs(signed) > warning + soa._ROUNDOFF_V)):
+        raise FleetError(f"{source}: inconsistent model warning")
+    return (0.30 if row["row"] == "SOA.7" else bound["max_v"],
+            "ratified" if row["row"] == "SOA.1" else "proposed")
+
+
+def validate_stress(tb, point, data, source):
+    """Reject a partial or self-contradictory stress table before scoring."""
+    stress = data.get("stress")
+    if tb.soa is None:
+        if stress is not None:
+            raise FleetError(f"{source}: unexpected stress report")
+        return
+    if not isinstance(stress, dict) or not isinstance(stress.get("results"), list):
+        raise FleetError(f"{source}: missing stress report")
+    verdict = stress.get("verdict")
+    if (verdict == "ERROR" and isinstance(stress.get("reason"), str) and stress["reason"]
+            and not stress["results"] and "measurements" not in stress):
+        return  # A failed simulation stays unevaluable in collect_point.
+    if verdict not in ("PASS", "FAIL") or not stress["results"]:
+        raise FleetError(f"{source}: invalid stress verdict or empty results")
+    plan = soa.plan(tb.captured_netlist().decode(), tb.analyses, tb.soa, tb.options)
+    measurements = stress.get("measurements", {})
+    if (not isinstance(measurements, dict) or not all(_finite(v) for v in measurements.values())
+            or any(tb.measure.get(k) != "@trace" for k in measurements)):
+        raise FleetError(f"{source}: invalid stress trace measurements")
+    samples = stress.get("samples")
+    if (type(samples) is not int or samples < 2 or samples != soa.reported_rows(data["output"])
+            or stress.get("stop_time_s") != plan.stop_time_s):
+        raise FleetError(f"{source}: inconsistent stress trace length")
+    expected = {(d.name, p): d.model for d in plan.devices for p in soa.PAIRS}
+    seen = set()
+    failed = False
+    for row in stress["results"]:
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in ("device", "pair")):
+            raise FleetError(f"{source}: malformed stress row")
+        key = row["device"], row["pair"]
+        model = expected.get(key)
+        if model is None or row.get("model") != model:
+            raise FleetError(f"{source}: unexpected device, model or pair {key}")
+        peak, at = row.get("peak_v"), row.get("t_peak_s")
+        if not _finite(peak) or peak < 0 or not _finite(at) or not 0 <= at <= plan.stop_time_s * (1 + 1e-6):
+            raise FleetError(f"{source}: invalid stress peak at {key}")
+        bound = plan.bounds.get(model, {}).get(row["pair"])
+        if plan.profile:
+            limit, basis = _profile_limit(row, model, row["pair"], point.temp_c, bound, source)
+        else:
+            limit, basis = bound and bound["max_v"], bound and bound["basis"]
+        identity = (*key, row["row"] if plan.profile else None)
+        if identity in seen:
+            raise FleetError(f"{source}: duplicate stress row {identity}")
+        seen.add(identity)
+        status = "UNCHECKED" if limit is None else "FAIL" if peak > limit + soa._ROUNDOFF_V else "PASS"
+        if row.get("max_v") != limit or row.get("basis") != basis or row.get("status") != status:
+            raise FleetError(f"{source}: inconsistent stress limit or status at {identity}")
+        failed |= status == "FAIL"
+    if {key[:2] for key in seen} != expected.keys() or verdict != ("FAIL" if failed else "PASS"):
+        raise FleetError(f"{source}: incomplete coverage or inconsistent stress verdict")
+
+
 def load_results(tb, pdk, points, directory: Path, log_dir: Path | None = None) -> list[PointResult]:
     results = []
     for point in points:
@@ -93,6 +181,7 @@ def load_results(tb, pdk, points, directory: Path, log_dir: Path | None = None) 
         if data["corner_id"] != point.corner_id:
             raise FleetError(f"{path}: wrong point")
         validate_source(tb, pdk, point, data, path)
+        validate_stress(tb, point, data, path)
         refs = {"scoring": {k: data[k] for k in ("commit", "deck_sha256", "scoring_sha256", "ngspice")}}
         if log_dir is not None:
             deck, log = log_dir / f"{point.corner_id}.spice", log_dir / f"{point.corner_id}.log"
