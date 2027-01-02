@@ -134,6 +134,8 @@ def transient(slug, lines, description, profile, analysis, measurements, checks,
     }
 
 
+# Spec §2 caps the actual solver step (tmax, the last tran argument).
+SWITCHING_TRAN = "tran 0.1n 3.01u 0 100p"
 CURRENT_OPTIONS = ("method=gear", "reltol=1e-4", "chgtol=1e-18")
 
 
@@ -166,9 +168,9 @@ def switching(slug: str, low: str, high: str, inductance: str) -> dict:
         # as the load capacitor behind LOUT. The followers draw no current.
         for node in ("pg", "ngf", "out", "vss", "vddh"):
             lines.extend([f"E{node} rep_{node} 0 {node} 0 1", f"C{node} rep_{node} 0 1n"])
-        return transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 1n",
+        return transient(slug, lines, desc, "switching", SWITCHING_TRAN,
                          [*SW_CHECKS, *pins], checks, ("method=gear", "reltol=1e-4", "chgtol=1e-14"))
-    bench = transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 1n",
+    bench = transient(slug, lines, desc, "switching", SWITCHING_TRAN,
                       [*SW_CHECKS, *pins], checks, CURRENT_OPTIONS)
     # Diagnostic subwindows only. ST.1 and ST.2 still use the full half-cycle.
     signed_range(bench["tb"], "vsn", "vsn", "from=2100.5n to=2400.5n")

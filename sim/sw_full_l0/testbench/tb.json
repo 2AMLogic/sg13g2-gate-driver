@@ -17,7 +17,7 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.1n 3.01u 0 1n",
+    "tran 0.1n 3.01u 0 100p",
     "meas tran signed_vsn_min min i(vsn) from=2100.5n to=2400.5n",
     "meas tran signed_vsn_max max i(vsn) from=2100.5n to=2400.5n",
     "meas tran signed_vsp_min min i(vsp) from=2600.5n to=2900.5n",

@@ -17,7 +17,7 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.1n 3.01u 0 1n"
+    "tran 0.1n 3.01u 0 100p"
   ],
   "options": [
     "method=gear",

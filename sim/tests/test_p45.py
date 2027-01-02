@@ -35,6 +35,8 @@ class TraceTests(unittest.TestCase):
                 continue
             ringing = bench["slug"].endswith("_l2")
             self.assertEqual(tb.soa["profile"], "switching")
+            # The first argument sets the print step. Only tmax enforces §2.
+            self.assertEqual(tb.analyses[0].split(), ["tran", "0.1n", "3.01u", "0", "100p"])
             for card in ("LOUT out load 2n", "VCL load cl 0", "LG vss_b vss_l 2n",
                          "LH vddh_b vddh_l 2n", "LESL vddh_b cb 1n", "CBOARD cb vss_b 100n"):
                 self.assertEqual(card in bench["spice"], ringing)
