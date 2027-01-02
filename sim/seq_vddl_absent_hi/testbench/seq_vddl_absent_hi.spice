@@ -80,9 +80,6 @@ VSN vsn vss 0
 VH vddh_b 0 pwl(0 0 'vdd_val*1u' 'vdd_val' 5u 'vdd_val' '(5+vdd_val)*1u' 0 10u 0)
 VH0 vddh vddh_b 0
 VL vddl 0 dc 0
-Biin iin 0 v=abs(i(vin))
-Bil il 0 v=abs(i(vl))
-Bih ih 0 v=abs(i(vh0))
 VGND vss 0 dc 0
 VIN in 0 dc 1.32
 VCL out cl 0

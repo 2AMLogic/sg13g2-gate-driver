@@ -300,13 +300,13 @@ def rail_absent(slug: str, absent: str, in_desc: str, in_card: str) -> dict:
              f"* IN = {in_desc}. Rail-absent conditions of spec section 3 (IN.2 backfeed, UVL.8).", dut_block()]
     if absent == "VDDL":
         lines += ["VH vddh_b 0 pwl(0 0 'vdd_val*1u' 'vdd_val' 5u 'vdd_val' '(5+vdd_val)*1u' 0 10u 0)", "VH0 vddh vddh_b 0",
-                  "VL vddl 0 dc 0",
-                  "Biin iin 0 v=abs(i(vin))", "Bil il 0 v=abs(i(vl))", "Bih ih 0 v=abs(i(vh0))"]
+                  "VL vddl 0 dc 0"]
+        lv, hv = "vl", "vh0"
         on, off, stop = "from=4.6u to=4.9u", "from=9.6u to=9.9u", "10.01u"
     else:
         lines += ["VH vddh 0 dc 0", "VL vddl_b 0 pwl(0 0 'vddl_val*1u' 'vddl_val' 3u 'vddl_val' '(3+vddl_val)*1u' 0 6u 0)",
-                  "VL0 vddl vddl_b 0",
-                  "Biin iin 0 v=abs(i(vin))", "Bil il 0 v=abs(i(vl0))", "Bih ih 0 v=abs(i(vh))"]
+                  "VL0 vddl vddl_b 0"]
+        lv, hv = "vl0", "vh"
         on, off, stop = "from=2.6u to=2.9u", "from=5.6u to=5.9u", "6.01u"
     if in_card == "toggle":
         # Explicit breakpoints every 100 ps on each 1 ns ramp, with an
@@ -319,12 +319,15 @@ def rail_absent(slug: str, absent: str, in_desc: str, in_card: str) -> dict:
     lines += ["VGND vss 0 dc 0", in_card, "VCL out cl 0", "CCL cl 0 1.0n"]
     analyses = [
         f"tran 0.1n {stop} 0 1n",
+        # Take magnitudes sample by sample after convergence. Behavioral
+        # voltage sources solving abs(I) can themselves ring through zero.
+        "let mag_in = abs(i(vin))", f"let mag_l = abs(i({lv}))", f"let mag_h = abs(i({hv}))",
         "meas tran out_max max v(out) from=0 to=" + stop.replace(".01u", "u"),
-        "meas tran i_in_pk max v(iin) from=0 to=" + stop.replace(".01u", "u"),
-        "meas tran i_l_pk max v(il) from=0 to=" + stop.replace(".01u", "u"),
-        "meas tran i_h_pk max v(ih) from=0 to=" + stop.replace(".01u", "u"),
-        f"meas tran i_in_dc_on avg v(iin) {on}", f"meas tran i_in_dc_off avg v(iin) {off}",
-        f"meas tran i_l_dc_on avg v(il) {on}", f"meas tran i_h_dc_on avg v(ih) {on}",
+        "meas tran i_in_pk max mag_in from=0 to=" + stop.replace(".01u", "u"),
+        "meas tran i_l_pk max mag_l from=0 to=" + stop.replace(".01u", "u"),
+        "meas tran i_h_pk max mag_h from=0 to=" + stop.replace(".01u", "u"),
+        f"meas tran i_in_dc_on avg mag_in {on}", f"meas tran i_in_dc_off avg mag_in {off}",
+        f"meas tran i_l_dc_on avg mag_l {on}", f"meas tran i_h_dc_on avg mag_h {on}",
     ]
     checks = {k: v for k, v in SEQ_CHECKS_ABS.items()
               if (not k.startswith("i_l_") or absent == "VDDL")

@@ -383,9 +383,6 @@ def run_point(
 def collect_point(tb, point, output, stress, elapsed, failure="", **refs) -> PointResult:
     """Apply identical completion checks to local and batch simulator output."""
     measurements = parse_measurements(output)
-    # IN.2 compares magnitudes, including the settled means.
-    if tb.name.startswith("seq_"):
-        measurements = {k: abs(v) if k.startswith("i_") else v for k, v in measurements.items()}
     if stress is not None:
         measurements.update(stress.get("measurements", {}))
     missing = [name for name in tb.measure if name not in measurements]
@@ -394,6 +391,8 @@ def collect_point(tb, point, output, stress, elapsed, failure="", **refs) -> Poi
                 if re.search(r"\bwarning\b", line, re.I)]
     first_error = next((line.strip() for line in output.splitlines() if _ERROR_RE.match(line)), "")
     errors = [msg for msg in (failure, first_error) if msg]
+    if tb.name.startswith("seq_") and any(v < 0 for k, v in measurements.items() if k.startswith("i_")):
+        errors.append("negative current magnitude")
     if tb.soa and (not stress or stress.get("verdict") not in ("PASS", "FAIL", "ERROR")):
         errors.append("missing or invalid SOA verdict")
     elif stress is not None and stress["verdict"] != "PASS":
