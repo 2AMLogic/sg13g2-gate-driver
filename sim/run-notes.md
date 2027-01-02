@@ -43,10 +43,10 @@ Several first records of this pass are superseded for bench reasons:
 
 These trials are single-point diagnostics and have no records of their own.
 
-**Both rails falling at 1 V/ms.** With IN high, OUT falls 18–58 µs after VDDL
+**Both rails falling at 1 V/ms.** With IN high, OUT falls 18–59 µs after VDDL
 passes the threshold of its matching ramp, so UVL.8 and UVL.10 miss at all 45
 points. That ramp holds VDDH constant. Here VDDH has already dropped by about
-0.4 V when VDDL trips, and the VDDL threshold moves with VDDH by 0.08–0.10 V/V
+0.4 V when VDDL trips, and the VDDL threshold moves with VDDH by 0.07–0.10 V/V
 over the three supplies of the ramp records. That slope alone predicts each
 measured delay to within 7 %. At 1 V/µs the same shift costs well under 0.1 µs.
 

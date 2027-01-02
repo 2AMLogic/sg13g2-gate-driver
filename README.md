@@ -42,7 +42,7 @@ resistors, layout and extraction remain open.
 ### P45 results
 
 The [summary](sim/p45-summary.md) and [per-point table](sim/p45-points.csv)
-cover @BENCHES@ benches at 45 points each and list every missed row.
+cover 62 benches at 45 points each and list every missed row.
 See [the switching and backfeed comparison](sim/current-convergence.md),
 [the ramp comparison](sim/ramp-convergence.md), [run notes](sim/run-notes.md)
 and [reproduction commands](sim/README.md). Only SOA.1 is ratified.
@@ -50,7 +50,8 @@ Every other limit below is proposed, and no limit changed.
 
 **Ratified row**
 
-- **SOA.1 passes at every applicable point of every stimulus**, including
+- **SOA.1 passes at every applicable point of all 61 benches that screen
+  stress** (every bench except `iq`), including
   2 nH in all three leads, in each lead alone, and 1 nH in all three. The
   largest gate voltage is 3.286 V against 3.30 V (`xlsp2`, ff, 27 °C, 3.15 V,
   0 nH). Solver settings move that value by at most 0.3 mV. The previous
@@ -78,19 +79,20 @@ and assertion thresholds at all 45 points, and OUT follows the detector.
 | UVL.1, UVL.2 (VDDH thresholds) | 27/45 points each. Release spans 2.235–2.658 V and assertion 2.021–2.516 V |
 | UVL.4, UVL.5 (VDDL thresholds) | 41/45 and 42/45. Release spans 0.878–1.022 V and assertion 0.712–0.897 V |
 | UVL.6 (VDDL hysteresis) | 39/45, lowest 114.6 mV against 120 mV |
-| UVL.8, UVL.10, both rails falling together at 1 V/ms with IN high | 0/45. OUT falls 18–58 µs after the threshold read on the matching ramp |
+| UVL.8, UVL.10, both rails falling together at 1 V/ms with IN high | 0/45. OUT falls 18–59 µs after the threshold read on the matching ramp |
 | DT.1 with 1 nH in all leads | 44/45 per swing, 492 ps against 500 ps (ff, −40 °C, 3.15 V) |
 | Output undershoot with 2 nH in all leads | 44/45 per swing, −0.155 V against −0.15 V (fs, −40 °C, 3.15 V) |
-| SOA.2, 3, 5, 6, 7 | Listed by bench in the summary. The largest are 3.668 V VDS on `xpg3n` and 0.556 V body forward bias on `xng4n`, both at −40 °C as VDDL falls through its threshold at 1 V/ms |
+| SOA.2, 3, 5, 6, 7 | Listed by bench in the summary. The largest are 3.506 V VDS on `xng4n` (`pwr_lfirst_ms_lo`, sf, −40 °C, 3.15 V) and 0.463 V body forward bias on `xbbp4` (`pwr_hfirst_us_lo3`, ss, −40 °C, 3.15 V) |
 
 The VDDH threshold spread is wider than its proposed band, so recentring
 alone cannot fix it. The shared-ramp UVL.10 miss follows from the VDDL
-threshold moving with VDDH by 0.08–0.10 V/V. The matching ramp holds VDDH
+threshold moving with VDDH by 0.07–0.10 V/V. The matching ramp holds VDDH
 constant, while here both rails fall together.
 
 ### Work remaining in issue #3
 
 - The missed proposed rows above.
+- A stress screen on the `iq` bench.
 - IN.2 needs a sourced injection rating (G7). IHP publishes none.
 - Further characterization: the IN.1 sweep, named FET and load endpoints,
   P75, mismatch, and resistor corners once real resistors replace the ideal ones.

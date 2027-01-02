@@ -294,7 +294,7 @@ def generate():
             *(["| Bench | Stress row | Status | Points failing | Devices |",
                "|---|---|---|---|---|", *stressed] if stressed else ["No stress row misses."]), "",
             "## Shifter latch state left by VDDL = 0", "",
-            "Each VDDL ramp runs twice with the latch forced to opposite states for the first 1 µs.", "",
+            "Each VDDL ramp runs twice, with the latch forced to opposite states at the start.", "",
             *latch_comparison(measured), ""]
     lines = intro + head + lines
     return {"p45-summary.md": "\n".join(lines), "p45-points.csv": table.getvalue()}
