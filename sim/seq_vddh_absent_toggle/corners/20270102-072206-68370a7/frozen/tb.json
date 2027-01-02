@@ -1,0 +1,87 @@
+{
+  "name": "seq_vddh_absent_toggle",
+  "netlist": "seq_vddh_absent_toggle.spice",
+  "description": "VDDH absent while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.",
+  "claim": "UVL.8 and partial IN.2, peak and settled currents only.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 0.1n 6.01u 0 1n",
+    "meas tran out_max max v(out) from=0 to=6u",
+    "meas tran i_in_pk max v(iin) from=0 to=6u",
+    "meas tran i_l_pk max v(il) from=0 to=6u",
+    "meas tran i_h_pk max v(ih) from=0 to=6u",
+    "meas tran i_in_dc_on avg v(iin) from=2.6u to=2.9u",
+    "meas tran i_in_dc_off avg v(iin) from=5.6u to=5.9u",
+    "meas tran i_l_dc_on avg v(il) from=2.6u to=2.9u",
+    "meas tran i_h_dc_on avg v(ih) from=2.6u to=2.9u",
+    "meas tran signed_in_on_min min i(vin) from=2.6u to=2.9u",
+    "meas tran signed_in_on_max max i(vin) from=2.6u to=2.9u",
+    "meas tran signed_in_off_min min i(vin) from=5.6u to=5.9u",
+    "meas tran signed_in_off_max max i(vin) from=5.6u to=5.9u",
+    "meas tran signed_absent_min min i(vh) from=2.6u to=2.9u",
+    "meas tran signed_absent_max max i(vh) from=2.6u to=2.9u"
+  ],
+  "options": [
+    "method=gear",
+    "reltol=1e-4",
+    "chgtol=1e-18"
+  ],
+  "measure": {
+    "out_max": "out_max",
+    "i_in_pk": "i_in_pk",
+    "i_l_pk": "i_l_pk",
+    "i_h_pk": "i_h_pk",
+    "i_in_dc_on": "i_in_dc_on",
+    "i_in_dc_off": "i_in_dc_off",
+    "i_l_dc_on": "i_l_dc_on",
+    "i_h_dc_on": "i_h_dc_on",
+    "signed_in_on_min": "signed_in_on_min",
+    "signed_in_on_max": "signed_in_on_max",
+    "signed_in_off_min": "signed_in_off_min",
+    "signed_in_off_max": "signed_in_off_max",
+    "signed_absent_min": "signed_absent_min",
+    "signed_absent_max": "signed_absent_max"
+  },
+  "checks": {
+    "out_max": {
+      "max": 0.2,
+      "description": "UVL.8 (proposed) OUT <= 0.20 V while a rail is absent"
+    },
+    "i_in_pk": {
+      "max": 0.001,
+      "description": "IN.2 (proposed) pulse peak into or out of IN <= 1 mA"
+    },
+    "i_h_pk": {
+      "max": 0.001,
+      "description": "IN.2 (proposed) pulse peak out of the macro into the absent VDDH source <= 1 mA"
+    },
+    "i_in_dc_on": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into or out of IN, present rail at its supply value, <= 5 uA"
+    },
+    "i_in_dc_off": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into or out of IN, present rail at 0 V, <= 5 uA"
+    },
+    "i_h_dc_on": {
+      "max": 5e-06,
+      "description": "IN.2 (proposed) settled current into the absent VDDH source, VDDL at its supply value, <= 5 uA"
+    }
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, 1 V/us rail cycle, .meas peaks and settled means"
+  }
+}
