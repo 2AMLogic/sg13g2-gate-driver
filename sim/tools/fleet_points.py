@@ -59,7 +59,7 @@ def main() -> int:
             tasks += [(variant, point, args.out / args.mode / bench / label)
                       for point in points if point.corner_id in plan.POINTS[bench]
                       for label, variant in plan.variants(tb)
-                      if args.mode != "current" or label != "gear-1n"]  # already in the P45 grid
+                      if args.mode != "current" or label != current_convergence.baseline_setting(tb)]
 
     def one(task):
         tb, point, out = task

@@ -99,6 +99,20 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(bad.status, "failed")
             self.assertIn("negative current magnitude", bad.message)
 
+    def test_current_comparison_uses_the_recorded_max_step(self):
+        cc = current_convergence
+        for bench in cc.POINTS:
+            tb = testbench.load(SIM / bench)
+            baseline, *repeats = cc.variants(tb)
+            if bench.startswith("sw_"):
+                self.assertEqual(baseline, ("gear-100p", tb))
+                for setting, variant in repeats:
+                    self.assertIn(variant.analyses[0].split()[-1], ("50p", "75p", "100p"))
+                    self.assertEqual(setting, cc.baseline_setting(variant))
+            else:
+                self.assertEqual(baseline, ("gear-1n", tb))
+            self.assertNotIn(baseline[0], [setting for setting, _ in repeats])
+
     def test_current_comparison_covers_grid_extrema_and_quiet_intervals(self):
         cc = current_convergence
         self.assertEqual(cc.render(cc.CSV.read_text()), cc.REPORT.read_text())
@@ -108,6 +122,9 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(len(points), 45)
             self.assertTrue(all(p["status"] == "ok" for p in points.values()))
             m = {k: p["measurements"] for k, p in points.items()}
+            if bench.startswith("sw_"):
+                for point in points.values():
+                    self.assertGreaterEqual(point["soa"]["samples"], 30101)
             if bench.endswith("_l2"):
                 for cid, values in m.items():
                     if abs(values["out_max"] - 3.30) < .010:
@@ -142,7 +159,11 @@ class TraceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "baseline"):
             cc.validate([dict(rows[0], out_max="1")])
         case = next(r for r in rows if r["bench"] == "sw_full_l2" and r["point"] == "fs_125c_3.15v"
-                    and r["setting"] != "gear-1n" and r["status"] == "ok")
+                    and r["setting"] != "gear-100p" and r["status"] == "ok")
+        with self.assertRaisesRegex(ValueError, "aborted measurement"):
+            cc.validate([dict(case, status="step failure")])
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            cc.validate([dict(rows[0], xul1n_vds="0")])
         case["out_max"] = "3.31"
         with self.assertRaisesRegex(ValueError, "unresolved grades"):
             cc.validate(rows)
