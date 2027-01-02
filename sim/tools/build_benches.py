@@ -450,10 +450,10 @@ def sequence(order: str, rate: str, level: str, measured: dict) -> dict:
     values = {f"v{rail[-1]}{edge}_val": {cid: pair[i] for cid, pair in measured[rail, swing].items()}
               for rail in ("vddh", "vddl") for i, edge in enumerate("rf")}
     step = RAMP_MAX_STEP if rate == "ms" else "20n"
-    if (rate, level) == ("ms", "hi7"):
-        step = "1u"  # two 0.7 VDDL runs stopped on V(inb) at the 2 us ceiling
+    # At the default trtol the 2 us ceiling overstates stress peaks by about 0.16 V.
+    options = (*SEQUENCE_OPTIONS, "trtol=1") if rate == "ms" else SEQUENCE_OPTIONS
     return transient(slug, lines, desc, "sequence", f"tran 1n {stop:g}u 0 {step}", [*checks], checks,
-                     SEQUENCE_OPTIONS, values)
+                     options, values)
 
 
 def assertion(rail: str, swing: str, measured: dict) -> dict:

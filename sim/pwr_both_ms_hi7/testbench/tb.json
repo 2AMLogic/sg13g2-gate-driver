@@ -207,12 +207,13 @@
     }
   },
   "analyses": [
-    "tran 1n 6450u 0 1u"
+    "tran 1n 6450u 0 2u"
   ],
   "options": [
     "method=gear",
     "reltol=1e-4",
-    "chgtol=1e-14"
+    "chgtol=1e-14",
+    "trtol=1"
   ],
   "measure": {
     "vout_uv": "@trace",

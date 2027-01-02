@@ -1,0 +1,204 @@
+{
+  "name": "hold_5ma",
+  "netlist": "hold_5ma.spice",
+  "description": "5 mA forced into OUT in six undervoltage rail states, IN low then high in each.",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
+  "nominal_supply_v": 3.0,
+  "supply_tolerance": 0.05,
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "corners": [
+    "mos"
+  ],
+  "params": {
+    "vddl_val": "1.2+0.8*(vdd_val-3.0)"
+  },
+  "analyses": [
+    "tran 1n 124u 0 20n"
+  ],
+  "options": [
+    "method=gear",
+    "reltol=1e-4",
+    "chgtol=1e-14"
+  ],
+  "measure": {
+    "v_hold_1_lo": "@trace",
+    "v_hold_1_hi": "@trace",
+    "v_hold_2_lo": "@trace",
+    "v_hold_2_hi": "@trace",
+    "v_hold_3_lo": "@trace",
+    "v_hold_3_hi": "@trace",
+    "v_hold_4_lo": "@trace",
+    "v_hold_4_hi": "@trace",
+    "v_hold_5_lo": "@trace",
+    "v_hold_5_hi": "@trace",
+    "v_hold_6_lo": "@trace",
+    "v_hold_6_hi": "@trace"
+  },
+  "checks": {
+    "v_hold_1_lo": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 1.8/0"
+    },
+    "v_hold_1_hi": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 1.8/0"
+    },
+    "v_hold_2_lo": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 1.8/0.65"
+    },
+    "v_hold_2_hi": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 1.8/0.65"
+    },
+    "v_hold_3_lo": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = vdd_val/0"
+    },
+    "v_hold_3_hi": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = vdd_val/0"
+    },
+    "v_hold_4_lo": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = vdd_val/0.65"
+    },
+    "v_hold_4_hi": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = vdd_val/0.65"
+    },
+    "v_hold_5_lo": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 1.8/vddl_val"
+    },
+    "v_hold_5_hi": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 1.8/vddl_val"
+    },
+    "v_hold_6_lo": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 2.15/vddl_val"
+    },
+    "v_hold_6_hi": {
+      "max": 0.2,
+      "description": "UVL.9 (proposed) OUT <= 0.20 V with 5 mA forced in, VDDH/VDDL = 2.15/vddl_val"
+    }
+  },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "hold"
+  },
+  "evidence": {
+    "record_kind": "corner-matrix",
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. All resistors ideal, no resistor variation."
+  }
+}
