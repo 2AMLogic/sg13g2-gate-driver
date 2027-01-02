@@ -10,7 +10,7 @@ from unittest import mock
 
 from harness import batch, fleet, pdk, report, runner, soa, tables, testbench, traces
 from tools import build_benches as benches
-from tools import fleet_points, ramp_convergence, summarize
+from tools import current_convergence, fleet_points, ramp_convergence, summarize
 
 SIM = Path(__file__).resolve().parents[1]
 
@@ -75,6 +75,73 @@ class TraceTests(unittest.TestCase):
         q, peak = traces.shoot_through(t, [0, 0, 0.06, 0.06, 0, 0, 0.2], 0, t[-1])
         self.assertAlmostEqual(q * 1e9, 0.18, places=4)
         self.assertEqual(peak, 0.06)
+
+    def test_absent_rail_averages_sample_magnitudes_and_retains_polarity(self):
+        for bench in benches.benches():
+            if not bench["slug"].startswith("seq_"):
+                continue
+            tb = testbench.load(SIM / bench["slug"])
+            source = "vh" if "vddh" in tb.name else "vl"
+            rail = "h" if source == "vh" else "l"
+            self.assertIn(f"let mag_{rail} = abs(i({source}))", tb.analyses)
+            self.assertTrue(any(a.startswith(f"meas tran i_{rail}_dc_on avg mag_{rail} ")
+                                for a in tb.analyses))
+            log = "".join(f"m_{k} = 0\n" for k in tb.measure)
+            pt = summarize.GRID[0]
+            r = runner.collect_point(tb, pt, log + "m_signed_absent_min = -1e-12\n", None, 0)
+            self.assertEqual(r.status, "ok")
+            self.assertEqual(r.measurements["signed_absent_min"], -1e-12)
+            bad = runner.collect_point(tb, pt, log + "m_i_in_dc_on = -1e-12\n", None, 0)
+            self.assertEqual(bad.status, "failed")
+            self.assertIn("negative current magnitude", bad.message)
+
+    def test_current_comparison_covers_grid_extrema_and_quiet_intervals(self):
+        cc = current_convergence
+        self.assertEqual(cc.render(cc.CSV.read_text()), cc.REPORT.read_text())
+        for bench, ids in cc.POINTS.items():
+            record = max((SIM / bench / "records").glob("*.md"))
+            points = summarize.load_points(SIM / bench / "corners" / record.stem)
+            self.assertEqual(len(points), 45)
+            self.assertTrue(all(p["status"] == "ok" for p in points.values()))
+            m = {k: p["measurements"] for k, p in points.items()}
+            if bench.endswith("_l2"):
+                for cid, values in m.items():
+                    if abs(values["out_max"] - 3.30) < .010:
+                        self.assertIn(cid, ids)
+                self.assertIn(max(m, key=lambda k: m[k]["out_max"]), ids)
+            elif bench.endswith("_l0"):
+                self.assertIn(min(m, key=lambda k: m[k]["dt_f"]), ids)
+                for key in ("q_st_r", "q_st_f", "i_st_r", "i_st_f"):
+                    self.assertIn(max(m, key=lambda k: m[k][key]), ids)
+                for values in m.values():
+                    for source in ("signed_vsp", "signed_vsn"):
+                        lo, hi = values[source + "_min"], values[source + "_max"]
+                        self.assertLessEqual(lo, hi)
+                        self.assertLess(hi - lo, 1e-9)
+            else:
+                rail = "i_h" if "vddh" in bench else "i_l"
+                for values in m.values():
+                    for k in ("i_in_dc_on", "i_in_dc_off", rail + "_dc_on"):
+                        self.assertGreaterEqual(values[k], 0)
+                    self.assertLessEqual(values["signed_absent_min"], values["signed_absent_max"])
+
+    def test_current_comparison_rejects_missing_stale_and_disagreeing_cases(self):
+        cc = current_convergence
+        with cc.CSV.open() as f:
+            rows = list(csv.DictReader(f))
+        with self.assertRaisesRegex(ValueError, "missing"):
+            cc.validate(rows[:-1])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            cc.validate([rows[0], *rows])
+        with self.assertRaisesRegex(fleet.FleetError, "deck"):
+            cc.validate([dict(rows[0], deck_sha256="bogus")])
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            cc.validate([dict(rows[0], out_max="1")])
+        case = next(r for r in rows if r["bench"] == "sw_full_l2" and r["point"] == "fs_125c_3.15v"
+                    and r["setting"] != "gear-1n" and r["status"] == "ok")
+        case["out_max"] = "3.31"
+        with self.assertRaisesRegex(ValueError, "unresolved grades"):
+            cc.validate(rows)
 
     def test_event_relative_uvlo_for_both_rails(self):
         for rail, top, release, assertion in (("vddl", 1.08, 0.98, 0.85), ("vddh", 2.85, 2.55, 2.4)):

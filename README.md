@@ -44,25 +44,26 @@ layout and extraction remain open.
 ### P45 results
 
 The [summary](sim/p45-summary.md) and [per-point table](sim/p45-points.csv)
-cover 14 benches at 45 points each. Of 630 simulations, 629 completed.
-One inductive switching run timed out. Missing required
-measurements count as failures. See [run notes and the ringing replay](sim/run-notes.md)
+cover 14 benches at 45 points each. All 630 simulations completed.
+See [the switching and backfeed comparison](sim/current-convergence.md),
+[run notes and the ringing replay](sim/run-notes.md)
 and [reproduction commands](sim/README.md).
 
 - At 0 nH, both input swings pass terminal stress at all 45 points.
-  Both miss the proposed 0.5 ns falling dead-time minimum at ff, −40 °C,
-  3.15 V. Logic-limit rising delay reaches 20.494 ns at ss, −40 °C, 2.85 V.
+  Both meet proposed DT.1 and ST.1–2. The shortest falling dead-time is
+  508.9 ps at ff, −40 °C, 3.15 V, just above the 500 ps minimum.
+  Logic-limit rising delay reaches 20.485 ns at ss, −40 °C, 2.85 V.
   Drive and quiescent current meet the proposed limits at all 15 applicable
   27 °C points. The lowest source and sink currents are 259 and 371 mA.
   Static current peaks at 20.736 µA on VDDH and 43.216 nA on VDDL.
-  Worst off-leg charge and current are 9.451 pC and 4.004 mA.
+  Worst off-leg charge and current are 0.2032 pC and 0.9945 mA.
 - With 2 nH each in VDDH, GND and OUT, neither swing passes the complete
   stress checks at any point. Five points per swing show ratified SOA.1
-  violations. OUT ranges from −0.491 to 3.476 V. The 3.30 V transient
-  ceiling is proposed and passes at 37/45 points per swing. Both swings
+  violations. OUT ranges from −0.502 to 3.492 V. The proposed 3.30 V
+  transient ceiling passes at 35/45 points per swing. Both swings
   miss the proposed rising delay limit. Relative to die GND, on-die VDDH dips
-  to 1.851 V and VDDL to 0.012 V, both below the UVLO thresholds, and IN
-  reaches −1.213 V. Inductive off-leg currents are
+  to 1.852 V and VDDL to 0.010 V, both below the UVLO thresholds, and IN
+  reaches −1.214 V. Inductive off-leg currents are
   diagnostic. A replay of the old 447 mA peak showed the PMOS turning
   back on. Adding the missing OUT inductor suppressed that second turn-on
   at the replayed point.
@@ -84,12 +85,13 @@ and [reproduction commands](sim/README.md).
   methods at the worst points. The widest P45 step across a measured
   ramp event is 0.165 ns.
 - All 135 absent-rail runs pass the measured UVL.8 and IN.2 checks.
-  The largest graded peak and settled mean currents are 42.371 µA and
-  1.6502 µA. Averaging starts 100 ns after the last toggle edge.
+  The largest graded peak and windowed mean magnitudes are 42.383 µA and
+  1.129 nA. The largest mean into an absent rail is 0.3804 nA.
+  Averaging starts 100 ns after the start of the last toggle edge.
 
 ### Work remaining in issue #3
 
-Resolve stress and functional failures and rerun incomplete points. Complete
+Resolve stress and functional failures. Complete
 startup and shutdown in both supply orders at both rates, including IN low
 during ramps and absent-rail tests. Check UVL.7 and UVL.11 tracking, UVL.9
 with an active 5 mA load and UVL.10 on fast ramps. Slow-ramp assertion

@@ -7,6 +7,7 @@ harness bring-up bench, not the gate driver and not PVT coverage.
 ## Gate-driver evidence (part of issue #3)
 
 [Summary](p45-summary.md) · [Point table](p45-points.csv) ·
+[Switching and backfeed convergence](current-convergence.md) ·
 [Ramp convergence](ramp-convergence.md) · [Run notes and ringing diagnosis](run-notes.md)
 
 The renderer embeds [the netlisted schematic](../design/gate_driver.spice)
@@ -28,12 +29,24 @@ zero. The four ideal UVLO resistors have no variation.
 | `probe` | Historical device characterization. Outside the gate-driver table. |
 
 Switching and threshold benches share a solver trace for functional and
-stress checks. Switching uses 100 ps maximum steps. Timing uses the first
+stress checks. Switching uses adaptive Gear steps with a 1 ns ceiling,
+`reltol=1e-4` and `chgtol=1e-18` at 0 nH. The inductive benches use
+`chgtol=1e-14` and isolated voltage followers driving 1 nF at copies of
+`pg`, `ngf`, OUT, GND and VDDH. This makes the step sensitive to ringing
+on the die side of the leads. Timing uses the first
 directed crossings after the third-cycle input midpoints, bounded by the
 next input edge. ST integrates positive off-leg current from midpoint to
-midpoint. Pin extrema cover the entire transient relative to die ground.
+midpoint. The signed VSN and VSP ranges from 100 to 400 ns after each
+midpoint check the quiet intervals independently of the full ST window.
+Pin extrema cover the entire transient relative to die ground.
 The point table includes pin minima/maxima, nominal-supply points, both
 temperatures outside IQ/DRV grading and ungraded ringing currents.
+
+Absent-rail runs use the same solver settings as 0 nH. The IN ramps
+also have 100 ps breakpoints. After the transient, ngspice takes the
+absolute value of each current sample before measuring peaks and means.
+The table retains signed minima and maxima for the same 300 ns averaging
+windows. These finite windows can include a settling tail.
 
 Threshold ramps use Gear integration with `trtol=0.1`, `reltol=1e-4`,
 `chgtol=1e-18` and a 2 µs ceiling. Each of 16 internal or output voltages
@@ -72,8 +85,9 @@ warnings and failures. Truncated traces cannot pass.
 
 To regenerate the benches, first follow [the netlisting instructions](../design/README.md).
 After setting up the PDK below, run from the repository root. The
-records used local ngspice 47, one simulator thread per deck and NumPy 2.6.0
-for the large trace tables. Rebuilding the reports from committed data needs only
+records used local ngspice 47 and one simulator thread per deck. The
+switching and absent-rail reruns used NumPy 2.2.6, the ramps NumPy 2.6.0.
+Rebuilding the reports from committed data needs only
 Python. Install NumPy for simulations and the signed-bias test.
 
 ```bash
@@ -101,6 +115,9 @@ These commands run the comparison and illustrate a single grid import.
 python3 sim/tools/fleet_points.py convergence uvh_hi uvh_lo uvl_track uvl_07 uvl_track_on uvl_07_on --jobs 4
 python3 sim/tools/ramp_convergence.py --collect sim/_fleet/convergence
 python3 sim/tools/ramp_convergence.py --check
+python3 sim/tools/fleet_points.py current sw_{full,lim}_{l0,l2} seq_vddl_absent_{toggle,hi} seq_vddh_absent_toggle --jobs 4
+python3 sim/tools/current_convergence.py --collect sim/_fleet/current
+python3 sim/tools/current_convergence.py --check
 python3 sim/tools/fleet_points.py grid uvl_track --jobs 4
 cd sim
 python3 -m harness.cli run uvl_track --results _fleet/uvl_track \
@@ -109,10 +126,15 @@ python3 -m harness.cli run uvl_track --results _fleet/uvl_track \
 
 Every scored file carries the source commit, simulator version and hashes of
 the portable deck and scoring inputs. Both importers reject changed decks,
-measurements, stress limits or trace scoring code. The convergence checker
-reconstructs the expected decks from the committed PDK metadata without
-opening model files. Missing, duplicate, unexpected and aborted cases fail
-the check. The unpreset VDDL diagnostics run once per input swing because
+measurements, stress limits or trace scoring code. The convergence checks
+reconstruct expected decks from the committed PDK metadata without
+opening model files. Both require complete case lists without duplicates.
+The ramp check requires every simulation to finish. The switching and
+backfeed comparison takes its 1 ns Gear values from the published grid.
+It records early stops without using partial results and requires at
+least three completed runs per point covering both methods and agreeing
+on the compared grades.
+The unpreset VDDL diagnostics run once per input swing because
 removing the preset makes the low and high benches electrically identical.
 
 Runs with failed limits or incomplete points write records and exit 1.

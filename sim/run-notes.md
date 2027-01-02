@@ -1,5 +1,40 @@
 # Gate-driver run notes
 
+## Switching and backfeed corrections, 2027-01-02 UTC
+
+The 07:22 inductive and 07:24 direct runs replace the 04:31 switching
+grids. All 180 points completed, including the earlier timeout. The
+07:28 absent-rail grids replace the intermediate 07:22 Gear runs.
+These local runs used ngspice 47 with one thread, IHP v0.3.0, Python
+3.12.3 and NumPy 2.2.6. The records link to their predecessors.
+The [solver comparison](current-convergence.md) includes 41 grid points
+and 183 additional cases. Sixteen additional inductive cases stopped
+early. No partial trace contributes a peak or grade.
+
+At ff, −40 °C, 3.15 V the old 0 nH logic-limit VSP samples alternated
+in sign throughout the quiet interval. Integrating only the positive
+samples counted numerical ringing as charge. With tighter charge control
+the signed Gear range 100–400 ns after the falling edge is 0.5383064
+to 0.5383068 pA. The full 500 ns integral falls from 9.451 to 0.16044 pC.
+Across both swings and solver settings the falling dead-time there is
+508.87–508.93 ps. At sf, −40 °C, 3.15 V the logic-limit falling peak
+falls from 4.003 to 0.875 mA. A preliminary 0 nH trial with trtol 1
+stalled at 13 full-swing points and was discarded.
+
+With 2 nH on all three leads, the isolated probes described in the
+[bench notes](README.md) resolve ringing around the proposed OUT limit.
+At fs, 125 °C, 3.15 V the full-swing peak spans 3.297912–3.298869 V
+over seven runs. At ff, −40 °C, 3.15 V every completed run exceeds 3.30 V.
+
+With VDDH absent at fs, 27 °C, 2.85 V, alternating input current
+inflated the earlier mean magnitude to 1.6502 µA. At 1 ns Gear the
+corrected value is 0.372 pA. The coarser damped trapezoidal run still
+shows ripple at 1.681 pA. Both 500 ps runs give about 0.371 pA.
+The intermediate behavioral sources produced negative magnitudes in
+two comparison runs. The final grids take the absolute value of each
+saved sample before averaging. The largest graded mean, 1.129 nA,
+includes a settling tail on IN at ff, 125 °C, 3.15 V.
+
 ## Replacement UVLO and absent-rail runs, 2027-01-02 UTC
 
 Review of PR 15 showed that the VDDL release voltage and the ramp stress
@@ -13,10 +48,9 @@ physically possible, so this is a design defect as well as a bench defect.
 The six new ramp benches record the detector and OUT separately. They use
 the two latch presets for VDDL and start VDDH at zero for the other two
 ramps. Isolated capacitive probes control the transient step around the
-edges. The [P45 summary](p45-summary.md) uses the 06:38 ramp records and
-the 06:41 absent-rail records. The latter move the settled-current windows
-off the IN edges. With either rail absent, averaging over the quiet part
-of the plateau gives a worst graded mean of 1.6502 µA.
+edges. The [P45 summary](p45-summary.md) retains the 06:38 ramp records.
+The superseded 06:41 absent-rail records moved the settled-current
+windows off the IN edges. The corrections above retain those windows.
 
 All nine grids ran locally from a Git archive of `938b312` with the
 pinned PDK, ngspice 47 and NumPy 2.6.0. The two earlier fleet shards
@@ -47,7 +81,8 @@ power-up guarantee for the undriven latch.
 
 ## Switching and IQ evidence, 2027-01-02 UTC
 
-The summary retains the 04:31:41 switching runs and 04:37:14 IQ run.
+The summary retains the 04:37:14 IQ run. The following notes describe
+the earlier 04:31:41 switching runs.
 Each replacement record names the earlier record it supersedes. The same
 trace supplies the measurements and stress table for each switching and
 threshold stimulus. These tables also
@@ -66,7 +101,7 @@ use the ordinary single-invocation path.
 The `sw_full_l2` run at `fs_-40c_3.15v` advanced only to about 7.60 ns by
 316 s wall time. It was stopped after exceeding the normal 300 s limit
 (exit −15). There was no complete waveform. The affected measurements and
-stress count as failures. Other solver errors are listed in the records.
+stress counted as failures in that run. Other solver errors are listed in the records.
 
 ## Why the earlier logic-limit run reported 447 mA
 

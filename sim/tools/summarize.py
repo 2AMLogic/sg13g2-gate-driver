@@ -29,6 +29,8 @@ ROWS = {
 
 
 def row_name(slug, name):
+    if name.startswith("signed_"):
+        return "diagnostic"
     if name.startswith("out_"):
         return "§1 excursion (G1)" if slug.startswith("sw_") else "UVL.8"
     if slug.startswith("seq_"):
@@ -49,6 +51,8 @@ def unit(name):
 
 
 def fmt(value, name):
+    if unit(name) == "A" and 0 < abs(value) < 1e-6:
+        return f"{value * 1e9:.5g} nA"
     scale, label = {"A": (1e6, "µA") if abs(value) < 1e-3 else (1e3, "mA"),
                     "s": (1e9, "ns"), "C": (1e12, "pC"), "V": (1, "V")}[unit(name)]
     return f"{value * scale:.5g} {label}"
@@ -168,6 +172,9 @@ def generate():
              "IQ and DRV are graded only at 27 °C. Inductive DRV and ST results are diagnostic. "
              "Missing or invalid required data fail and stay in the denominator. Worst values "
              "are the measured values closest to or furthest beyond a bound.", "",
+             "[Switching and backfeed convergence](current-convergence.md) compares both "
+             "methods at the limits and extrema. Signed current ranges are diagnostic. "
+             "The grade uses positive off-leg current for ST and magnitude for IN.2.", "",
              "Only SOA.1 at its published polarity, geometry and temperature is ratified. "
              "Other terminal limits are proposed. Model flags use the PSP103 warning thresholds "
              "independently of stress grades. The JSON files retain simulator diagnostics.", ""]
