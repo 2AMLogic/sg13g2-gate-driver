@@ -29,7 +29,7 @@ POINTS = {
     "uvh_hi": _VDDH, "uvh_lo": _VDDH,
 }
 # Tighten both the quiet-interval ceiling and the local truncation error control.
-STEPS = {"4u": "0.2", "2u": "0.1", "1u": "0.05"}
+STEPS = {"2u": "0.1", "1u": "0.05", "500n": "0.025"}
 KEY = ("bench", "point", "start", "method", "max_step")
 THRESHOLDS = ("v_hr", "v_hf", "v_det_r", "v_det_f")
 MEASUREMENTS = (*THRESHOLDS, "v_ba_det", "t_event_step")
@@ -47,7 +47,6 @@ def variants(tb):
     # The two preset benches become the same circuit when .ic is removed.
     if low and not tb.name.endswith("_on"):
         free = "\n".join(line for line in netlist.splitlines() if not line.startswith(".ic ")) + "\n"
-        # The unforced operating point can stall at the loosest tolerance.
         starts.append(("free", free, ("2u", "1u")))
     for start, text, steps in starts:
         for method in ("trap", "gear"):
@@ -173,13 +172,13 @@ def render() -> str:
     lines = ["# UVLO ramp solver convergence", "",
              f"All {len(rows)} [cases](ramp-convergence.csv) use the pinned models. "
              "The full ramps use isolated voltage followers driving 10 pF capacitors to control "
-             "local step size. The 4, 2 and 1 µs ceilings use trtol 0.2, 0.1 and 0.05 respectively. "
-             "P45 uses the middle setting with Gear. Event step is the largest actual sample "
+             "local step size. The 2, 1 and 0.5 µs ceilings use trtol 0.1, 0.05 and 0.025 respectively. "
+             "P45 uses the 2 µs setting with Gear. Event step is the largest actual sample "
              "interval across the two detector trips, OUT release, completion, assertion and return low.", "",
              "The table compares both methods and all three settings at each defined starting state. "
              "Threshold spread is the largest range of any one of the four rail thresholds. "
              "Peak ranges use absolute voltages. Gate peak covers normal-polarity HV VGS. "
-             "Free starts omit the latch preset and are diagnostic only. They use the two tighter "
+             "Free starts omit the latch preset and are diagnostic only. They use the 2 and 1 µs "
              "settings, with xmu 0.49 for trap to damp oscillations at the unstable operating point. "
              "The CSV retains those "
              "runs, signed values, peak locations, shifter state and source hashes.", "",

@@ -153,7 +153,7 @@ def ramp_diagnostics(points, checks):
     return (f"OUT release (`v_hr`) falls in the proposed band at {len(released)}/{len(GRID)} points. "
             f"Detector trip (`v_det_r`, diagnostic) spans {min(trips):.5g}–{max(trips):.5g} V "
             f"and falls in that band at {in_band}/{len(GRID)}. "
-            f"An in-band release masks a low detector trip at {hidden} points. "
+            f"An in-band release masks a low detector trip at {hidden} point{'s' if hidden != 1 else ''}. "
             f"The widest interval across an event is {step * 1e12:.4g} ps. "
             "[Solver comparison](ramp-convergence.md).")
 

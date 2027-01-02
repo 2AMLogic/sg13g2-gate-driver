@@ -1,5 +1,6 @@
 """Gate-driver regressions using synthetic samples and the committed evidence."""
 
+import csv
 import importlib.util
 import json
 import tempfile
@@ -7,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from harness import batch, fleet, report, runner, soa, tables, testbench, traces
+from harness import batch, fleet, pdk, report, runner, soa, tables, testbench, traces
 from tools import build_benches as benches
-from tools import ramp_convergence, summarize
+from tools import fleet_points, ramp_convergence, summarize
 
 SIM = Path(__file__).resolve().parents[1]
 
@@ -105,6 +106,7 @@ class TraceTests(unittest.TestCase):
         m = traces.ramp(t, v, "vddl")
         self.assertEqual((m["v_det_r"], m["v_hr"], m["v_det_f"], m["v_hf"]), (.7, .88, .6, .6))
         self.assertEqual(m["v_ba_det"], -3)
+        self.assertAlmostEqual(m["t_event_step"], .18e-3)  # .70 to .88 ms at release
         v["uvok"] = [0] * 11
         self.assertNotIn("v_det_r", traces.ramp(t, v, "vddl"))
 
@@ -123,8 +125,84 @@ class TraceTests(unittest.TestCase):
                         [".ic v(a)='vdd_val' v(b)=0"])
             self.assertEqual(preset, expected)
 
+    def test_detector_summary_counts_masked_trips_and_rejects_coarse_events(self):
+        points = {"example": {"status": "ok", "measurements": {
+            "v_det_r": .65, "v_hr": .86, "t_event_step": 1e-10}}}
+        text = summarize.ramp_diagnostics(points, benches.RAMP_CHECKS_L)
+        self.assertIn("masks a low detector trip at 1 point", text)
+        points["example"]["measurements"]["t_event_step"] = 25e-9
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            summarize.ramp_diagnostics(points, benches.RAMP_CHECKS_L)
+
     def test_convergence_report_rebuilds(self):
-        self.assertEqual(ramp_convergence.render(), ramp_convergence.REPORT.read_text())
+        rc = ramp_convergence
+        with rc.CSV.open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 276)
+        self.assertEqual({tuple(r[k] for k in rc.KEY) for r in rows}, set(rc.cases()))
+        self.assertEqual(rc.render(), rc.REPORT.read_text())
+
+    def test_convergence_check_rejects_incomplete_duplicate_or_stale_cases(self):
+        rc = ramp_convergence
+        with rc.CSV.open() as f:
+            row = next(csv.DictReader(f))
+        with self.assertRaisesRegex(ValueError, "missing"):
+            rc.validate([row])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            rc.validate([row, row])
+        with self.assertRaisesRegex(fleet.FleetError, "different deck"):
+            rc.validate([dict(row, deck_sha256="bad")])
+        for field, value in (("status", "ERROR"), ("v_det_r", "nan"), ("t_event_step", "2.5e-8")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                rc.validate([{**row, field: value}])
+
+    def test_collection_refuses_foreign_or_aborted_run_before_writing(self):
+        rc = ramp_convergence
+        key, (tb, pt) = next(iter(rc.cases().items()))
+        bench, cid, *label = key
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(rc, "CSV", Path(tmp) / "data.csv"):
+            rc.CSV.write_text("preserve prior evidence")
+            folder = Path(tmp) / bench / "-".join(label)
+            failed = runner.PointResult(pt, "error", message="timed out")
+            path = fleet.save(folder, tb, rc.pinned_deck_pdk(), failed, "ngspice-47", "a" * 40)
+            with self.assertRaisesRegex(ValueError, "incomplete simulation"):
+                rc.collect(Path(tmp))
+            data = json.loads(path.read_text())
+            path.write_text(json.dumps(dict(data, deck_sha256="bogus")))
+            with self.assertRaisesRegex(fleet.FleetError, "different deck"):
+                rc.collect(Path(tmp))
+            self.assertEqual(rc.CSV.read_text(), "preserve prior evidence")
+
+    def test_fleet_pdk_marker_and_preflight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            models = pdk.Pdk("sg13g2", root, "ihp-sg13g2", "test", ())
+            marker = root / ".pdk-store.json"
+            marker.write_text('{"version":"0.3.0"}')
+            self.assertEqual(models.version, "0.3.0")
+            for bad in ('{"version":1}', '{"version":" "}', 'invalid', '[]',
+                        '{"version":"0.2.0","version":"0.3.0"}'):
+                marker.write_text(bad)
+                self.assertEqual(models.version, "unknown")
+            with mock.patch("sys.argv", ["fleet_points.py", "grid", "uvl_track"]), \
+                    mock.patch.object(pdk, "find_pdk", return_value=models), \
+                    mock.patch.object(runner, "ngspice_version", return_value="ngspice-47"), \
+                    mock.patch.object(fleet_points.osdi, "check") as osdi_check, mock.patch("sys.stderr"):
+                self.assertEqual(fleet_points.main(), 3)
+                osdi_check.assert_not_called()
+
+    def test_fleet_import_binds_stress_limits_and_preserves_source_commit(self):
+        tb = testbench.load(SIM / "uvl_track")
+        pt = summarize.GRID[0]
+        models = ramp_convergence.pinned_deck_pdk()
+        with tempfile.TemporaryDirectory() as tmp:
+            done = runner.PointResult(pt, "ok", soa={"verdict": "PASS", "results": []})
+            fleet.save(Path(tmp), tb, models, done, "ngspice-47", "b" * 40)
+            imported, = fleet.load_results(tb, models, [pt], Path(tmp))
+            self.assertEqual(imported.as_dict()["scoring"]["commit"], "b" * 40)
+            tb.soa["bounds"]["sg13_hv_nmos"]["vds"]["max_v"] = 3.0
+            with self.assertRaisesRegex(fleet.FleetError, "scoring code or limits"):
+                fleet.load_results(tb, models, [pt], Path(tmp))
 
     def test_fleet_results_refuse_another_deck_or_simulator(self):
         tb, pt = testbench.load(SIM / "iq"), summarize.GRID[0]
@@ -134,7 +212,7 @@ class TraceTests(unittest.TestCase):
             log = base / "raw.log"
             log.write_text("".join(f"m_{k} = 1e-6\n" for k in tb.measure))
             done = runner.PointResult(pt, "ok", log_path=log)
-            path = fleet.save(base / "r", tb, None, done, "ngspice-47")
+            path = fleet.save(base / "r", tb, None, done, "ngspice-47", "a" * 40)
             self.assertEqual(fleet.load_results(tb, None, [pt], base / "r")[0].status, "ok")
             with self.assertRaises(fleet.FleetError):
                 fleet.load_results(tb, None, summarize.GRID[:2], base / "r")
