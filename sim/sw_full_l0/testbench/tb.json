@@ -17,7 +17,17 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.1n 3.01u 0 0.1n"
+    "tran 0.1n 3.01u 0 1n",
+    "meas tran signed_vsn_min min i(vsn) from=2100.5n to=2400.5n",
+    "meas tran signed_vsn_max max i(vsn) from=2100.5n to=2400.5n",
+    "meas tran signed_vsp_min min i(vsp) from=2600.5n to=2900.5n",
+    "meas tran signed_vsp_max max i(vsp) from=2600.5n to=2900.5n"
+  ],
+  "options": [
+    "method=gear",
+    "reltol=1e-4",
+    "chgtol=1e-18",
+    "trtol=1"
   ],
   "measure": {
     "t_pd_r": "@trace",
@@ -42,7 +52,11 @@
     "vddl_min": "@trace",
     "vddl_max": "@trace",
     "in_min": "@trace",
-    "in_max": "@trace"
+    "in_max": "@trace",
+    "signed_vsn_min": "signed_vsn_min",
+    "signed_vsn_max": "signed_vsn_max",
+    "signed_vsp_min": "signed_vsp_min",
+    "signed_vsp_max": "signed_vsp_max"
   },
   "checks": {
     "t_pd_r": {

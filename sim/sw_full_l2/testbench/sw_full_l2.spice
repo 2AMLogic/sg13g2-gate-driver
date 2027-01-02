@@ -1,5 +1,5 @@
 * sw_full_l2: Switching, IN 0 <-> vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.
-* Third cycle at 1 MHz, 50 % duty, 1 ns edges, 100 ps max step.
+* Third cycle at 1 MHz, 50 % duty, 1 ns edges.
 * ---- DUT: design/gate_driver.spice (klt netlist of design/gate_driver.sch) ----
 XIINP in vddl ing vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 XIIP1 inb ing vddl vddl sg13_lv_pmos w=1u l=0.13u ng=1 m=1

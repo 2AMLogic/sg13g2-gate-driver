@@ -134,11 +134,22 @@ def transient(slug, lines, description, profile, analysis, measurements, checks,
     }
 
 
+CURRENT_OPTIONS = ("method=gear", "reltol=1e-4", "chgtol=1e-18")
+
+
+def signed_range(tb, name, source, window):
+    """Retain both polarities to expose ringing hidden by magnitude grading."""
+    for op in ("min", "max"):
+        key = f"signed_{name}_{op}"
+        tb["analyses"].append(f"meas tran {key} {op} i({source}) {window}")
+        tb["measure"][key] = key
+
+
 def switching(slug: str, low: str, high: str, inductance: str) -> dict:
     desc = f"Switching, IN {low} <-> {high}, {inductance} in OUT/VDDH/GND paths, 1.0 nF."
     lines = [
         f"* {slug}: {desc}",
-        "* Third cycle at 1 MHz, 50 % duty, 1 ns edges, 100 ps max step.",
+        "* Third cycle at 1 MHz, 50 % duty, 1 ns edges.",
         dut_block(),
         *supplies(inductance, decoupling=True),
         f"VIN in 0 pulse('{low}' '{high}' 0 1n 1n 499n 1u)",
@@ -150,8 +161,15 @@ def switching(slug: str, low: str, high: str, inductance: str) -> dict:
     checks = {k: v for k, v in SW_CHECKS.items()
               if inductance == "0" or not k.startswith(("i_", "q_"))}
     pins = [f"{pin}_{extreme}" for pin in ("vddh", "vddl", "in") for extreme in ("min", "max")]
-    return transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 0.1n",
-                     [*SW_CHECKS, *pins], checks)
+    if inductance != "0":
+        return transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 0.1n",
+                         [*SW_CHECKS, *pins], checks)
+    bench = transient(slug, lines, desc, "switching", "tran 0.1n 3.01u 0 1n",
+                      [*SW_CHECKS, *pins], checks, (*CURRENT_OPTIONS, "trtol=1"))
+    # Diagnostic subwindows only. ST.1 and ST.2 still use the full half-cycle.
+    signed_range(bench["tb"], "vsn", "vsn", "from=2100.5n to=2400.5n")
+    signed_range(bench["tb"], "vsp", "vsp", "from=2600.5n to=2900.5n")
+    return bench
 
 
 IQ_ANALYSES = [
@@ -296,7 +314,7 @@ def rail_absent(slug: str, absent: str, in_desc: str, in_card: str) -> dict:
         in_card = "VIN in 0 pwl(" + "\n+ ".join(edges) + ")"
     lines += ["VGND vss 0 dc 0", in_card, "VCL out cl 0", "CCL cl 0 1.0n"]
     analyses = [
-        f"tran 0.1n {stop} 0 5n",
+        f"tran 0.1n {stop} 0 1n",
         "meas tran out_max max v(out) from=0 to=" + stop.replace(".01u", "u"),
         "meas tran i_in_pk max v(iin) from=0 to=" + stop.replace(".01u", "u"),
         "meas tran i_l_pk max v(il) from=0 to=" + stop.replace(".01u", "u"),
@@ -310,7 +328,7 @@ def rail_absent(slug: str, absent: str, in_desc: str, in_card: str) -> dict:
     if in_card.startswith("VIN in 0 dc"):
         for name in ("i_in_pk", "i_l_pk" if absent == "VDDL" else "i_h_pk"):
             checks[name] = {"max": 5e-6, "description": "IN.2 (proposed) sustained throughout held-input run"}
-    return {
+    bench = {
         "slug": slug, "spice": "\n".join(lines) + "\n",
         "tb": {
             "name": slug, "netlist": f"{slug}.spice",
@@ -318,12 +336,17 @@ def rail_absent(slug: str, absent: str, in_desc: str, in_card: str) -> dict:
             "claim": "UVL.8 and partial IN.2, peak and settled currents only.",
             "nominal_supply_v": NOMINAL_VDDH, "supply_tolerance": VDDH_TOL,
             "temperatures_c": [-40, 27, 125], "corners": ["mos"], "params": {"vddl_val": VDDL_OF_VDDH},
-            "analyses": analyses, "measure": {k: k for k in SEQ_CHECKS_ABS},
+            "analyses": analyses, "options": list(CURRENT_OPTIONS),
+            "measure": {k: k for k in SEQ_CHECKS_ABS},
             "checks": checks,
             "evidence": {"record_kind": "corner-matrix",
                          "data_provenance": "ngspice transient, 1 V/us rail cycle, .meas peaks and settled means"},
         },
     }
+    signed_range(bench["tb"], "in_on", "vin", on)
+    signed_range(bench["tb"], "in_off", "vin", off)
+    signed_range(bench["tb"], "absent", "vl" if absent == "VDDL" else "vh", on)
+    return bench
 
 
 def benches() -> list[dict]:

@@ -17,7 +17,7 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.1n 10.01u 0 5n",
+    "tran 0.1n 10.01u 0 1n",
     "meas tran out_max max v(out) from=0 to=10u",
     "meas tran i_in_pk max v(iin) from=0 to=10u",
     "meas tran i_l_pk max v(il) from=0 to=10u",
@@ -25,7 +25,18 @@
     "meas tran i_in_dc_on avg v(iin) from=4.6u to=4.9u",
     "meas tran i_in_dc_off avg v(iin) from=9.6u to=9.9u",
     "meas tran i_l_dc_on avg v(il) from=4.6u to=4.9u",
-    "meas tran i_h_dc_on avg v(ih) from=4.6u to=4.9u"
+    "meas tran i_h_dc_on avg v(ih) from=4.6u to=4.9u",
+    "meas tran signed_in_on_min min i(vin) from=4.6u to=4.9u",
+    "meas tran signed_in_on_max max i(vin) from=4.6u to=4.9u",
+    "meas tran signed_in_off_min min i(vin) from=9.6u to=9.9u",
+    "meas tran signed_in_off_max max i(vin) from=9.6u to=9.9u",
+    "meas tran signed_absent_min min i(vl) from=4.6u to=4.9u",
+    "meas tran signed_absent_max max i(vl) from=4.6u to=4.9u"
+  ],
+  "options": [
+    "method=gear",
+    "reltol=1e-4",
+    "chgtol=1e-18"
   ],
   "measure": {
     "out_max": "out_max",
@@ -35,7 +46,13 @@
     "i_in_dc_on": "i_in_dc_on",
     "i_in_dc_off": "i_in_dc_off",
     "i_l_dc_on": "i_l_dc_on",
-    "i_h_dc_on": "i_h_dc_on"
+    "i_h_dc_on": "i_h_dc_on",
+    "signed_in_on_min": "signed_in_on_min",
+    "signed_in_on_max": "signed_in_on_max",
+    "signed_in_off_min": "signed_in_off_min",
+    "signed_in_off_max": "signed_in_off_max",
+    "signed_absent_min": "signed_absent_min",
+    "signed_absent_max": "signed_absent_max"
   },
   "checks": {
     "out_max": {
