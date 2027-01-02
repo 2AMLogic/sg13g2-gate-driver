@@ -214,8 +214,8 @@ def generate():
              "Only SOA.1 at its published polarity, geometry and temperature is ratified. "
              "Other terminal limits are proposed. Model flags use the PSP103 warning thresholds "
              "independently of stress grades. The JSON files retain simulator diagnostics.", "",
-             "**Missing rating (IN.2, G7).** IHP publishes no pulsed or continuous injection "
-             "current limit for these devices, so the IN and absent-rail currents are graded only "
+             "**Missing rating (IN.2, G7).** This repo has no sourced pulsed or continuous injection "
+             "rating for these devices, so the IN and absent-rail currents are graded only "
              "against the proposed §3 design targets. The comparison with a sourced rating is not done.", ""]
     intro, lines = lines, []
     misses, stressed, measured = [], [], {}

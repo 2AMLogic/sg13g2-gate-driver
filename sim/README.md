@@ -97,8 +97,8 @@ sequences add `trtol=1`, without which they overstate stress peaks
 ([run notes](run-notes.md)).
 
 For IN.2, `t_*_over` is the longest time above 5 µA attributed to one IN
-edge. Held-input runs allow none. IHP publishes no injection rating for these
-devices, so that part of IN.2 (G7) stays open.
+edge. Held-input runs allow none. This repo has no sourced injection rating for
+these devices, so that part of IN.2 (G7) stays open.
 A duration of zero means both events occurred in one sample.
 
 Each new record links `points.json` and, for a profiled transient,

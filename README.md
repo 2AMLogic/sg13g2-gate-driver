@@ -93,7 +93,7 @@ constant, while here both rails fall together.
 
 - The missed proposed rows above.
 - A stress screen on the `iq` bench.
-- IN.2 needs a sourced injection rating (G7). IHP publishes none.
+- IN.2 needs a sourced injection rating (G7). This repo has none.
 - Further characterization: the IN.1 sweep, named FET and load endpoints,
   P75, mismatch, and resistor corners once real resistors replace the ideal ones.
 
