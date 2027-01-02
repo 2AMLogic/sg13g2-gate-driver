@@ -32,18 +32,22 @@
   },
   "checks": {
     "iq_h_in0": {
+      "at_temp_c": 27,
       "max": 6e-05,
       "description": "IQ.1 (proposed) static VDDH current, IN = 0, <= 60 uA (graded at 27 C)"
     },
     "iq_h_in1": {
+      "at_temp_c": 27,
       "max": 6e-05,
       "description": "IQ.1 (proposed) static VDDH current, IN = VDDL, <= 60 uA (graded at 27 C)"
     },
     "iq_l_in0": {
+      "at_temp_c": 27,
       "max": 1e-05,
       "description": "IQ.2 (proposed) static VDDL current, IN = 0, <= 10 uA (graded at 27 C)"
     },
     "iq_l_in1": {
+      "at_temp_c": 27,
       "max": 1e-05,
       "description": "IQ.2 (proposed) static VDDL current, IN = VDDL, <= 10 uA (graded at 27 C)"
     }

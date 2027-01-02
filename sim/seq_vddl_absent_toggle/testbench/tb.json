@@ -2,7 +2,7 @@
   "name": "seq_vddl_absent_toggle",
   "netlist": "seq_vddl_absent_toggle.spice",
   "description": "VDDL absent while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.",
-  "claim": "Rail-absent behavior of spec section 3: OUT stays low and no backfeed into IN or the absent rail.",
+  "claim": "UVL.8 and partial IN.2, peak and settled currents only.",
   "nominal_supply_v": 3.0,
   "supply_tolerance": 0.05,
   "temperatures_c": [
@@ -17,7 +17,7 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.1n 10.01u 0 0.1n",
+    "tran 0.1n 10.01u 0 5n",
     "meas tran out_max max v(out) from=0 to=10u",
     "meas tran i_in_pk max v(iin) from=0 to=10u",
     "meas tran i_l_pk max v(il) from=0 to=10u",

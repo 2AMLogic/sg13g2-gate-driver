@@ -1,4 +1,4 @@
 {
-  "_comment": "Raw simulator output stays local: switching stress decks return multi-MB wrdata waveforms per point that do not belong in git. Records, netlist snapshots and frozen inputs are the committed evidence.",
-  "raw_evidence": "local"
+  "_comment": "Commit derived measurements, diagnostics and signed peaks. Raw ngspice logs, decks and waveforms stay local.",
+  "raw_evidence": "derived"
 }

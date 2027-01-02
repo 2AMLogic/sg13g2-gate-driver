@@ -2,7 +2,7 @@
   "name": "seq_vddl_absent_hi",
   "netlist": "seq_vddl_absent_hi.spice",
   "description": "VDDL absent while the other rail cycles at 1 V/us; IN = 1.32 V held.",
-  "claim": "Rail-absent behavior of spec section 3: OUT stays low and no backfeed into IN or the absent rail.",
+  "claim": "UVL.8 and partial IN.2, peak and settled currents only.",
   "nominal_supply_v": 3.0,
   "supply_tolerance": 0.05,
   "temperatures_c": [
@@ -17,7 +17,7 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.1n 10.01u 0 0.1n",
+    "tran 0.1n 10.01u 0 5n",
     "meas tran out_max max v(out) from=0 to=10u",
     "meas tran i_in_pk max v(iin) from=0 to=10u",
     "meas tran i_l_pk max v(il) from=0 to=10u",
@@ -43,12 +43,12 @@
       "description": "UVL.8 (proposed) OUT <= 0.20 V while a rail is absent"
     },
     "i_in_pk": {
-      "max": 0.001,
-      "description": "IN.2 (proposed) pulse peak into or out of IN <= 1 mA"
+      "max": 5e-06,
+      "description": "IN.2 (proposed) sustained throughout held-input run"
     },
     "i_l_pk": {
-      "max": 0.001,
-      "description": "IN.2 (proposed) pulse peak out of the macro into the absent VDDL source <= 1 mA"
+      "max": 5e-06,
+      "description": "IN.2 (proposed) sustained throughout held-input run"
     },
     "i_in_dc_on": {
       "max": 5e-06,

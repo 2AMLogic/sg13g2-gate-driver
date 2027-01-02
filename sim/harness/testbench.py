@@ -193,6 +193,8 @@ def directive_kind(word: str) -> str | None:
 #: Keys a ``checks`` entry may carry. Anything else is a typo that would
 #: otherwise be silently ignored.
 CHECK_KEYS = (
+    "at_temp_c",
+    "min_exclusive",
     "min",
     "max",
     "max_spread_pct",
@@ -604,6 +606,8 @@ def _validate_checks(checks: dict[str, dict], measure: dict[str, str], path: Pat
             )
         if not isinstance(spec, dict):
             raise ValueError(f"{path}: check {name!r} must be an object, got {type(spec).__name__}")
+        if "min" in spec and "min_exclusive" in spec:
+            raise ValueError(f"{path}: check {name!r} cannot specify both min and min_exclusive")
         unknown = sorted(set(spec) - set(CHECK_KEYS))
         if unknown:
             raise ValueError(
@@ -636,7 +640,7 @@ def _validate_checks(checks: dict[str, dict], measure: dict[str, str], path: Pat
 
 
 #: Check keys that are executable limits (``description`` is prose).
-LIMIT_KEYS = tuple(k for k in CHECK_KEYS if k != "description")
+LIMIT_KEYS = tuple(k for k in CHECK_KEYS if k not in ("description", "at_temp_c"))
 
 
 def has_executable_limit(checks: dict) -> bool:
@@ -802,6 +806,11 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
                 f"expression string, got {type(expr).__name__} {expr!r}"
             )
 
+    trace_soa = manifest.get("soa")
+    if "@trace" in measure.values() and not (
+        isinstance(trace_soa, dict) and trace_soa.get("profile")
+    ):
+        raise ValueError(f"{manifest_path}: @trace measurements require an SOA profile")
     raw_checks = manifest.get("checks", {})
     if not isinstance(raw_checks, dict):
         raise ValueError(

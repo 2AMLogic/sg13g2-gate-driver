@@ -1,0 +1,165 @@
+"""Gate-driver regressions using synthetic samples and the committed evidence."""
+
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from harness import batch, report, runner, soa, tables, testbench, traces
+from tools import build_benches as benches
+from tools import summarize
+
+SIM = Path(__file__).resolve().parents[1]
+
+
+class TraceTests(unittest.TestCase):
+    def test_summary_rebuilds_from_committed_tables(self):
+        self.assertEqual(summarize.main(["--check"]), 0)
+
+    def test_soa_geometry_scope(self):
+        devices = [line.lower().split() for line in benches.dut_lines() if line.startswith("X")]
+        self.assertEqual(len(devices), 70)
+        for fields in devices:
+            model = fields[5]
+            length = float(next(x[2:-1] for x in fields if x.startswith("l=") and x.endswith("u")))
+            minimum = 0.13 if "_lv_" in model else 0.6 if model.endswith("nmos") else 0.5
+            self.assertGreaterEqual(length, minimum, fields[0])
+
+    def test_ringing_decks_and_grading_scope(self):
+        for bench in benches.benches():
+            tb = testbench.load(SIM / bench["slug"])
+            if not bench["slug"].startswith("sw_"):
+                continue
+            ringing = bench["slug"].endswith("_l2")
+            self.assertEqual(tb.soa["profile"], "switching")
+            for card in ("LOUT out load 2n", "VCL load cl 0", "LG vss_b vss_l 2n",
+                         "LH vddh_b vddh_l 2n", "LESL vddh_b cb 1n", "CBOARD cb vss_b 100n"):
+                self.assertEqual(card in bench["spice"], ringing)
+            for key in ("i_src", "i_sink", "i_st_r", "q_st_f"):
+                self.assertEqual(key in tb.checks, not ringing)
+            self.assertEqual(tb.checks["out_max"]["max"], 3.30)
+            self.assertIn("proposed", tb.checks["out_min"]["description"])
+
+    def test_edges_ignore_earlier_ringing_and_stop_at_next_input(self):
+        t = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        v = [-1, 1, -1, 1, -1, 1, -1, -1, -1, 1]
+        self.assertEqual(traces.crossing(t, v, 4, 8, True), 4.5)
+        self.assertIsNone(traces.crossing(t, v, 5, 8, True))
+        self.assertIsNone(traces.crossing(t, v, 5, 8.5, True))
+
+    def test_third_cycle_and_die_ground(self):
+        time = [x * 1e-9 for x in (0, 2000, 2001, 2005.5, 2015.5, 2490, 2500, 2501,
+                                    2505.5, 2515.5, 2990, 3000, 3001, 3010)]
+        n = len(time)
+        v = {node: [0] * n for node in ("pg", "ngf", "vhp", "vsn", "i(vcl)", "i(vsn)", "i(vsp)")}
+        v.update(vss=[0.2] * n, vddl=[1.28] * n, vddh=[3.05] * n)
+        v["in"] = [0.2] * 2 + [1.28] * 5 + [0.2] * 5 + [1.28] * 2
+        v["out"] = [0.2] * 4 + [3.05] * 5 + [0.2] * 5
+        values = traces.switching(time, v)
+        for name in ("t_pd_r", "t_pd_f"):
+            self.assertAlmostEqual(values[name] * 1e9, 10)
+        for name in ("t_rise", "t_fall"):
+            self.assertAlmostEqual(values[name] * 1e9, 8)
+        self.assertAlmostEqual(values["out_max"], 2.85)
+        self.assertAlmostEqual(values["out_min"], 0)
+        v["out"] = [0.2] * n
+        self.assertNotIn("t_pd_r", traces.switching(time, v))
+        v["out"] = [3.05] * n
+        self.assertNotIn("t_pd_f", traces.switching(time, v))
+
+    def test_shoot_through_uses_entire_half_cycle(self):
+        t = [x * 1e-9 for x in (0, 20.9999, 21, 24, 24.0001, 499.9999, 500)]
+        q, peak = traces.shoot_through(t, [0, 0, 0.06, 0.06, 0, 0, 0.2], 0, t[-1])
+        self.assertAlmostEqual(q * 1e9, 0.18, places=4)
+        self.assertEqual(peak, 0.06)
+
+    def test_event_relative_uvlo_for_both_rails(self):
+        for rail, top, release, assertion in (("vddl", 1.08, 0.98, 0.85), ("vddh", 2.85, 2.55, 2.4)):
+            with self.subTest(rail=rail):
+                t = [0, 1e-3, 1.00001e-3, 1.1e-3, 1.2e-3, 2e-3,
+                     2.0004e-3, 2.00051e-3, 2.03e-3, 2.05e-3, 3e-3]
+                v = {"vddh": [3.0] * len(t), "out": [0, .21, 2.55, 2.6, 2.6, 1, 0, 0, 2, 0, 0]}
+                v[rail] = [0, release, release + 1e-5, top, top, assertion,
+                           assertion - .0004, assertion - .00051, assertion - .03, assertion - .05, 0]
+                m = traces.ramp(t, v, rail)
+                self.assertEqual((m["v_hr"], m["v_hf"]), (release, assertion))
+                self.assertEqual(m["vout_pre"], 0)
+                self.assertEqual(m["vout_post"], 2)  # reassertion must not move the window
+                self.assertAlmostEqual(m["t_compl"] * 1e9, 10)
+                v["out"][3] = 0
+                self.assertLess(traces.ramp(t, v, rail)["compl_min"], 0)
+                v["out"] = [0, 0.5] + [0] * (len(t) - 2)
+                self.assertNotIn("t_compl", traces.ramp(t, v, rail))
+                v["out"] = [0.2] * len(t)
+                self.assertNotIn("v_hr", traces.ramp(t, v, rail))
+
+    def test_thermal_scope_and_fail_closed_grading(self):
+        self.assertEqual(summarize.unit("iq_l_in1"), "A")
+        for key in ("i_src", "i_sink"):
+            rows = list(summarize.grade({}, benches.SW_CHECKS, key))
+            self.assertEqual(sum(r[2] for r in rows), 15)
+        for key in ("t_pd_r", "t_rise", "t_fall"):
+            data = {p.corner_id: {"status": "ok", "measurements": {key: v}}
+                    for p, v in zip(summarize.GRID, (-1.5e-6, 0, float("nan"), 1e-9))}
+            rows = list(summarize.grade(data, benches.SW_CHECKS, key))
+            self.assertEqual(len(rows), 45)
+            self.assertEqual(sum(r[4] == "FAIL" for r in rows), 44)
+
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "NumPy needed to simulate P45 traces")
+    def test_forward_bias_can_fail_despite_larger_reverse_peak(self):
+        import numpy as np
+
+        for mos, sign in (("nmos", 1), ("pmos", -1)):
+            device = soa.Device("x1", "sg13_hv_" + mos, ("d", "g", "s", "b"))
+            v = {"s": np.zeros(4), "d": np.zeros(4), "g": sign * np.array([0, 3.15, 2, -1]),
+                 "b": sign * np.array([0, -2, .31, 0])}
+            plan = soa.Plan((device,), benches.SOA_BOUNDS, 3, "vddh")
+            rows = {(r["pair"], r["row"]): r for r in soa._profile_results(plan, v, [0, 1, 2, 3], 27)}
+            for pair in ("vbs", "vbd"):
+                self.assertEqual(rows[pair, "SOA.6"]["status"], "PASS")
+                self.assertEqual(rows[pair, "SOA.7"]["status"], "FAIL")
+                self.assertEqual(rows[pair, "SOA.7"]["signed_v"], sign * .31)
+            self.assertTrue(rows["vgs", "SOA.1"]["model_flag"])
+            self.assertEqual(rows["vgs", "SOA.1"]["status"], "PASS")
+            self.assertIn(("vgs", "SOA.9"), rows)
+            self.assertIn(("vds", "SOA.4"), rows)
+            self.assertIn(("vds", "SOA.5"), rows)
+
+    def test_failed_batch_unit_fails_even_if_it_printed_scalars(self):
+        tb = testbench.load(SIM / "iq")
+        pt = summarize.GRID[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            unit = base / pt.corner_id
+            unit.mkdir()
+            (unit / "stdout.bin").write_text("".join(f"m_{k} = 0\n" for k in tb.measure))
+            results = batch.collect(tb, None, [pt], {"units": [{"id": pt.corner_id, "status": "failed"}]},
+                                    base, base, None)
+        self.assertNotEqual(results[0].status, "ok")
+
+    def test_derived_evidence_preserves_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            result = runner.PointResult(summarize.GRID[0], "failed", message="test failure",
+                                        soa={"verdict": "ERROR", "reason": "truncated", "results": []})
+            record = {"points": [result.as_dict()]}
+            tables.write(record, folder)
+            point, = json.loads((folder / "points.json").read_text())
+            self.assertEqual(point["message"], "test failure")
+            self.assertEqual(point["soa"]["reason"], "truncated")
+            with self.assertRaises(FileExistsError):
+                tables.write(record, folder)
+
+    def test_incomplete_checkout_never_overwrites_summary(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(summarize, "SIM_DIR", Path(tmp)):
+            path = Path(tmp) / "p45-summary.md"
+            path.write_text("retain me")
+            with mock.patch("sys.stderr"):
+                self.assertEqual(summarize.main([]), 1)
+            self.assertEqual(path.read_text(), "retain me")
+
+
+if __name__ == "__main__":
+    unittest.main()

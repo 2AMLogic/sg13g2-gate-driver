@@ -1,198 +1,213 @@
-# P45 grading summary (issue #3)
+# P45 grading summary (part of issue #3)
 
-Derived from the newest record bundle of each experiment under `sim/<slug>/records/` (per-point logs, read by `sim/tools/summarize.py`). Ratified rows: the section-1 output excursion and SOA.1; every other row is a **proposed** target (spec status table). LL/NOM/HH are `VDDH`/`VDDL` = 2.85/1.08, 3.00/1.20, 3.15/1.32 V. The harness's generic +/-10 % supply check names 2.70/3.30 V, which the proposed SUP.2 window excludes.
+[Every point, value, unit, limit and verdict](p45-points.csv). The grid pairs VDDH/VDDL at 2.85/1.08, 3.00/1.20 and 3.15/1.32 V. Each MOS corner applies to both libraries. The generic harness also expects 2.70 and 3.30 V, outside proposed SUP.2.
+
+All functional limits below are **proposed**, including the §1 transient ceiling. IQ and DRV are graded only at 27 °C. Inductive DRV and ST results are diagnostic. Missing or invalid required data fail and stay in the denominator. Worst values are the measured values closest to or furthest beyond a bound.
+
+Only SOA.1 at its published polarity, geometry and temperature is ratified. Other terminal limits are proposed. Model flags use the PSP103 warning thresholds independently of stress grades. The JSON files retain simulator diagnostics.
 
 ## `iq` — Static VDDH and VDDL current with OUT open, both input states.
 
-Record: `20270102-034604-6fc8d9a.md`; points: 45.
+[Record](iq/records/20270102-043714-213ae96.md) · [Measurements](iq/corners/20270102-043714-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `iq_h_in0` | IQ.1 | proposed | <= 6e-05 | 2.07e-05 V (ff_27c_3.15v) | 15 / 15 |
-| `iq_h_in1` | IQ.1 | proposed | <= 6e-05 | 2.07e-05 V (ff_27c_3.15v) | 15 / 15 |
-| `iq_l_in0` | IQ.2 | proposed | <= 1e-05 | 3.03e-09 V (ff_27c_3.15v) | 15 / 15 |
-| `iq_l_in1` | IQ.2 | proposed | <= 1e-05 | 4.32e-08 V (ff_27c_3.15v) | 15 / 15 |
+| `iq_h_in0` | IQ.1 | ≤ 60 µA | 20.736 µA (`ff_27c_3.15v`) | 15 / 15 | 0 |
+| `iq_h_in1` | IQ.1 | ≤ 60 µA | 20.733 µA (`ff_27c_3.15v`) | 15 / 15 | 0 |
+| `iq_l_in0` | IQ.2 | ≤ 10 µA | 0.0030263 µA (`ff_27c_3.15v`) | 15 / 15 | 0 |
+| `iq_l_in1` | IQ.2 | ≤ 10 µA | 0.043216 µA (`ff_27c_3.15v`) | 15 / 15 | 0 |
 
 ## `seq_vddh_absent_toggle` — VDDH absent while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.
 
-Record: `20270102-034604-6fc8d9a.md`; points: 45.
+[Record](seq_vddh_absent_toggle/records/20270102-043714-213ae96.md) · [Measurements](seq_vddh_absent_toggle/corners/20270102-043714-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `out_max` | UVL.8 | proposed | <= 0.2 | 1.76e-09 V (ss_-40c_3.15v) | 45 / 45 |
-| `i_in_pk` | IN.2 backfeed | proposed | <= 0.001 A | 41.5 uA (ff_27c_3.15v) | 45 / 45 |
-| `i_h_pk` | IN.2 backfeed | proposed | <= 0.001 A | 25.9 uA (fs_-40c_3.15v) | 45 / 45 |
-| `i_in_dc_on` | IN.2 backfeed | proposed | <= 5e-06 A | 0.0463 uA (ss_-40c_2.85v) | 45 / 45 |
-| `i_in_dc_off` | IN.2 backfeed | proposed | <= 5e-06 A | 0.00404 uA (ff_125c_3.15v) | 45 / 45 |
-| `i_h_dc_on` | IN.2 backfeed | proposed | <= 5e-06 A | 0.467 uA (ss_-40c_2.85v) | 45 / 45 |
+| `out_max` | UVL.8 | ≤ 0.2 V | 1.7465e-09 V (`ss_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_in_pk` | IN.2 | ≤ 1 mA | 42.371 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_h_pk` | IN.2 | ≤ 1 mA | 27.458 µA (`sf_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_in_dc_on` | IN.2 | ≤ 5 µA | 0.23141 µA (`sf_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_in_dc_off` | IN.2 | ≤ 5 µA | 0.004987 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_h_dc_on` | IN.2 | ≤ 5 µA | 1.6523 µA (`fs_27c_2.85v`) | 45 / 45 | 0 |
 
 ## `seq_vddl_absent_hi` — VDDL absent while the other rail cycles at 1 V/us; IN = 1.32 V held.
 
-Record: `20270102-034603-6fc8d9a.md`; points: 45.
+[Record](seq_vddl_absent_hi/records/20270102-043714-213ae96.md) · [Measurements](seq_vddl_absent_hi/corners/20270102-043714-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `out_max` | UVL.8 | proposed | <= 0.2 | 0.00186 V (ss_-40c_3.15v) | 45 / 45 |
-| `i_in_pk` | IN.2 backfeed | proposed | <= 0.001 A | 1.7e-05 uA (ff_125c_3.15v) | 45 / 45 |
-| `i_l_pk` | IN.2 backfeed | proposed | <= 0.001 A | 0.0282 uA (ff_-40c_3.15v) | 45 / 45 |
-| `i_in_dc_on` | IN.2 backfeed | proposed | <= 5e-06 A | 1.69e-05 uA (ff_125c_2.85v) | 45 / 45 |
-| `i_in_dc_off` | IN.2 backfeed | proposed | <= 5e-06 A | 1.69e-05 uA (ff_125c_2.85v) | 45 / 45 |
-| `i_l_dc_on` | IN.2 backfeed | proposed | <= 5e-06 A | 0.000209 uA (ss_27c_3.15v) | 45 / 45 |
+| `out_max` | UVL.8 | ≤ 0.2 V | 0.0016818 V (`ss_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_in_pk` | IN.2 | ≤ 5 µA | 1.7486e-05 µA (`ff_125c_3.15v`) | 45 / 45 | 0 |
+| `i_l_pk` | IN.2 | ≤ 5 µA | 0.046921 µA (`sf_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_in_dc_on` | IN.2 | ≤ 5 µA | 1.6867e-05 µA (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `i_in_dc_off` | IN.2 | ≤ 5 µA | 1.6867e-05 µA (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `i_l_dc_on` | IN.2 | ≤ 5 µA | 0.00022542 µA (`ss_27c_3.15v`) | 45 / 45 | 0 |
 
 ## `seq_vddl_absent_toggle` — VDDL absent while the other rail cycles at 1 V/us; IN = 0 <-> 1.32 V at 1 MHz, 1 ns edges.
 
-Record: `20270102-034603-6fc8d9a.md`; points: 45.
+[Record](seq_vddl_absent_toggle/records/20270102-043714-213ae96.md) · [Measurements](seq_vddl_absent_toggle/corners/20270102-043714-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `out_max` | UVL.8 | proposed | <= 0.2 | 0.00186 V (ss_-40c_3.15v) | 45 / 45 |
-| `i_in_pk` | IN.2 backfeed | proposed | <= 0.001 A | 1.42 uA (ss_125c_2.85v) | 45 / 45 |
-| `i_l_pk` | IN.2 backfeed | proposed | <= 0.001 A | 0.836 uA (ff_-40c_3.15v) | 45 / 45 |
-| `i_in_dc_on` | IN.2 backfeed | proposed | <= 5e-06 A | 0.00404 uA (ff_125c_2.85v) | 45 / 45 |
-| `i_in_dc_off` | IN.2 backfeed | proposed | <= 5e-06 A | 0.00404 uA (ff_125c_3.15v) | 45 / 45 |
-| `i_l_dc_on` | IN.2 backfeed | proposed | <= 5e-06 A | 0.00187 uA (ff_125c_2.85v) | 45 / 45 |
+| `out_max` | UVL.8 | ≤ 0.2 V | 0.0016492 V (`ss_27c_2.85v`) | 45 / 45 | 0 |
+| `i_in_pk` | IN.2 | ≤ 1 mA | 1.4154 µA (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `i_l_pk` | IN.2 | ≤ 1 mA | 0.8362 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_in_dc_on` | IN.2 | ≤ 5 µA | 0.0049953 µA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_in_dc_off` | IN.2 | ≤ 5 µA | 0.0049878 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
+| `i_l_dc_on` | IN.2 | ≤ 5 µA | 0.0124 µA (`ff_-40c_2.85v`) | 45 / 45 | 0 |
 
 ## `sw_full_l0` — Switching, IN 0 <-> vddl_val, 0 in OUT/VDDH/GND paths, 1.0 nF.
 
-Record: `20270102-034603-6fc8d9a.md`; points: 45.
+[Record](sw_full_l0/records/20270102-043141-213ae96.md) · [Measurements](sw_full_l0/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](sw_full_l0/corners/20270102-043141-213ae96/stress.csv) passes at 45/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. 7665 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `t_pd_r` | TIM.1 | proposed | <= 2e-08 s | 19.7 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_pd_f` | TIM.1 | proposed | <= 2e-08 s | 16.8 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_rise` | TIM.2 | proposed | <= 1.8e-08 s | 13.9 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_fall` | TIM.3 | proposed | <= 1.8e-08 s | 9.82 ns (ss_125c_2.85v) | 45 / 45 |
-| `v_hi_gap` | TIM.4 | proposed | >= -0.05 | -7.61e-08 V (ff_125c_2.85v) | 45 / 45 |
-| `v_lo` | TIM.4 | proposed | <= 0.05 | 4.08e-07 V (ff_125c_2.85v) | 45 / 45 |
-| `dt_r` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.662 ns (ff_-40c_3.15v) | 45 / 45 |
-| `dt_f` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.496 ns (ff_-40c_3.15v) | 44 / 45 |
-| `q_st_r` | ST.1 | proposed | <= 1.5e-10 | 17.3 pC (ff_-40c_3.15v) | 45 / 45 |
-| `q_st_f` | ST.1 | proposed | <= 1.5e-10 | 18.8 pC (ff_-40c_3.15v) | 45 / 45 |
-| `i_st_r` | ST.2 | proposed | <= 0.05 A | 2.78 mA (ff_-40c_3.15v) | 45 / 45 |
-| `i_st_f` | ST.2 | proposed | <= 0.05 A | 3.79 mA (tt_-40c_3.15v) | 45 / 45 |
-| `out_min` | section 1 output excursion | ratified | >= -0.15 | -0.00527 V (ff_-40c_3.15v) | 45 / 45 |
-| `out_max_gap` | section 1 output excursion | ratified | <= 0.15 | 0.00756 V (ff_125c_3.15v) | 45 / 45 |
+| `t_pd_r` | TIM.1 | > 0 ns, ≤ 20 ns | 19.689 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_pd_f` | TIM.1 | > 0 ns, ≤ 20 ns | 16.84 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_rise` | TIM.2 | > 0 ns, ≤ 18 ns | 13.893 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_fall` | TIM.3 | > 0 ns, ≤ 18 ns | 9.8197 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `v_hi_gap` | TIM.4 | ≥ -0.05 V | -7.6115e-08 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `v_lo` | TIM.4 | ≤ 0.05 V | 4.0837e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `dt_r` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.66239 ns (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `dt_f` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.49547 ns (`ff_-40c_3.15v`) | 44 / 45 | 0 |
+| `q_st_r` | ST.1 | ≤ 150 pC | 8.6408 pC (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `q_st_f` | ST.1 | ≤ 150 pC | 9.4507 pC (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_st_r` | ST.2 | ≤ 50 mA | 2.7834 mA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_st_f` | ST.2 | ≤ 50 mA | 3.7939 mA (`tt_-40c_3.15v`) | 45 / 45 | 0 |
+| `out_min` | §1 excursion (G1) | ≥ -0.15 V | -0.0052804 V (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `out_max_gap` | §1 excursion (G1) | ≤ 0.15 V | 0.0075602 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
+| `out_max` | §1 excursion (G1) | ≤ 3.3 V | 3.1576 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
+| `i_src` | DRV.1 | ≥ 150 mA | 259.49 mA (`ss_27c_2.85v`) | 15 / 15 | 0 |
+| `i_sink` | DRV.2 | ≥ 200 mA | 371.1 mA (`ss_27c_2.85v`) | 15 / 15 | 0 |
 
 ## `sw_full_l2` — Switching, IN 0 <-> vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.
 
-Record: `20270102-034604-6fc8d9a.md`; points: 45.
+[Record](sw_full_l2/records/20270102-043141-213ae96.md) · [Measurements](sw_full_l2/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](sw_full_l2/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 1 unevaluable. **5 points with observed SOA.1 violations**. 8812 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `t_pd_r` | TIM.1 | proposed | <= 2e-08 s | 20 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_pd_f` | TIM.1 | proposed | <= 2e-08 s | 17.2 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_rise` | TIM.2 | proposed | <= 1.8e-08 s | 13.9 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_fall` | TIM.3 | proposed | <= 1.8e-08 s | 2e+03 ns (tt_-40c_3.15v) | 26 / 45 |
-| `v_hi_gap` | TIM.4 | proposed | >= -0.05 | -7.61e-08 V (ff_125c_2.85v) | 45 / 45 |
-| `v_lo` | TIM.4 | proposed | <= 0.05 | 8.28e-07 V (ff_125c_3.15v) | 45 / 45 |
-| `dt_r` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.718 ns (ff_-40c_3.15v) | 45 / 45 |
-| `dt_f` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.514 ns (ff_-40c_3.15v) | 45 / 45 |
-| `q_st_r` | ST.1 | proposed | <= 1.5e-10 | 24.4 pC (ff_27c_3.00v) | 45 / 45 |
-| `q_st_f` | ST.1 | proposed | <= 1.5e-10 | 21.4 pC (fs_27c_2.85v) | 45 / 45 |
-| `i_st_r` | ST.2 | proposed | <= 0.05 A | 992 uA (ss_-40c_2.85v) | 45 / 45 |
-| `i_st_f` | ST.2 | proposed | <= 0.05 A | 3.53 mA (tt_-40c_3.00v) | 45 / 45 |
-| `out_min` | section 1 output excursion | ratified | >= -0.15 | -0.27 V (ff_-40c_3.15v) | 33 / 45 |
-| `out_max_gap` | section 1 output excursion | ratified | <= 0.15 | 0.268 V (ff_-40c_3.15v) | 16 / 45 |
+| `t_pd_r` | TIM.1 | > 0 ns, ≤ 20 ns | 20.074 ns (`ss_125c_2.85v`) | 43 / 45 | 1 |
+| `t_pd_f` | TIM.1 | > 0 ns, ≤ 20 ns | 17.289 ns (`ss_125c_2.85v`) | 44 / 45 | 1 |
+| `t_rise` | TIM.2 | > 0 ns, ≤ 18 ns | 16.07 ns (`ss_125c_2.85v`) | 44 / 45 | 1 |
+| `t_fall` | TIM.3 | > 0 ns, ≤ 18 ns | 11.822 ns (`ss_125c_2.85v`) | 44 / 45 | 1 |
+| `v_hi_gap` | TIM.4 | ≥ -0.05 V | -7.6109e-08 V (`ff_125c_2.85v`) | 44 / 45 | 1 |
+| `v_lo` | TIM.4 | ≤ 0.05 V | 4.0852e-07 V (`ff_125c_2.85v`) | 44 / 45 | 1 |
+| `dt_r` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.72362 ns (`ff_-40c_3.15v`) | 44 / 45 | 1 |
+| `dt_f` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.52322 ns (`ff_-40c_3.15v`) | 44 / 45 | 1 |
+| `out_min` | §1 excursion (G1) | ≥ -0.15 V | -0.4912 V (`ff_-40c_3.15v`) | 0 / 45 | 1 |
+| `out_max_gap` | §1 excursion (G1) | ≤ 0.15 V | 0.37275 V (`sf_-40c_3.15v`) | 0 / 45 | 1 |
+| `out_max` | §1 excursion (G1) | ≤ 3.3 V | 3.4685 V (`ff_-40c_3.15v`) | 37 / 45 | 1 |
 
 ## `sw_lim_l0` — Switching, IN 0.3*vddl_val <-> 0.7*vddl_val, 0 in OUT/VDDH/GND paths, 1.0 nF.
 
-Record: `20270102-034604-6fc8d9a.md`; points: 45.
+[Record](sw_lim_l0/records/20270102-043141-213ae96.md) · [Measurements](sw_lim_l0/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](sw_lim_l0/corners/20270102-043141-213ae96/stress.csv) passes at 45/45 points. 0 unevaluable. **0 points with observed SOA.1 violations**. 7660 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `t_pd_r` | TIM.1 | proposed | <= 2e-08 s | 20.5 ns (ss_-40c_2.85v) | 44 / 45 |
-| `t_pd_f` | TIM.1 | proposed | <= 2e-08 s | 17.6 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_rise` | TIM.2 | proposed | <= 1.8e-08 s | 13.9 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_fall` | TIM.3 | proposed | <= 1.8e-08 s | 9.82 ns (ss_125c_2.85v) | 45 / 45 |
-| `v_hi_gap` | TIM.4 | proposed | >= -0.05 | -7.61e-08 V (ff_125c_2.85v) | 45 / 45 |
-| `v_lo` | TIM.4 | proposed | <= 0.05 | 4.08e-07 V (ff_125c_2.85v) | 45 / 45 |
-| `dt_r` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.662 ns (ff_-40c_3.15v) | 45 / 45 |
-| `dt_f` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.498 ns (ff_-40c_3.15v) | 44 / 45 |
-| `q_st_r` | ST.1 | proposed | <= 1.5e-10 | 17.8 pC (ss_-40c_2.85v) | 45 / 45 |
-| `q_st_f` | ST.1 | proposed | <= 1.5e-10 | 18.7 pC (ff_-40c_3.15v) | 45 / 45 |
-| `i_st_r` | ST.2 | proposed | <= 0.05 A | 2.8 mA (ff_-40c_3.15v) | 45 / 45 |
-| `i_st_f` | ST.2 | proposed | <= 0.05 A | 4 mA (sf_-40c_3.15v) | 45 / 45 |
-| `out_min` | section 1 output excursion | ratified | >= -0.15 | -0.00528 V (ff_27c_3.15v) | 45 / 45 |
-| `out_max_gap` | section 1 output excursion | ratified | <= 0.15 | 0.00753 V (ff_125c_3.15v) | 45 / 45 |
+| `t_pd_r` | TIM.1 | > 0 ns, ≤ 20 ns | 20.494 ns (`ss_-40c_2.85v`) | 44 / 45 | 0 |
+| `t_pd_f` | TIM.1 | > 0 ns, ≤ 20 ns | 17.606 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_rise` | TIM.2 | > 0 ns, ≤ 18 ns | 13.893 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_fall` | TIM.3 | > 0 ns, ≤ 18 ns | 9.8198 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `v_hi_gap` | TIM.4 | ≥ -0.05 V | -7.6115e-08 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `v_lo` | TIM.4 | ≤ 0.05 V | 4.0837e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `dt_r` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.66259 ns (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `dt_f` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.49711 ns (`ff_-40c_3.15v`) | 44 / 45 | 0 |
+| `q_st_r` | ST.1 | ≤ 150 pC | 8.8744 pC (`ss_-40c_2.85v`) | 45 / 45 | 0 |
+| `q_st_f` | ST.1 | ≤ 150 pC | 9.4131 pC (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_st_r` | ST.2 | ≤ 50 mA | 2.7996 mA (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `i_st_f` | ST.2 | ≤ 50 mA | 4.0034 mA (`sf_-40c_3.15v`) | 45 / 45 | 0 |
+| `out_min` | §1 excursion (G1) | ≥ -0.15 V | -0.0052853 V (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `out_max_gap` | §1 excursion (G1) | ≤ 0.15 V | 0.0075323 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
+| `out_max` | §1 excursion (G1) | ≤ 3.3 V | 3.1575 V (`ff_125c_3.15v`) | 45 / 45 | 0 |
+| `i_src` | DRV.1 | ≥ 150 mA | 259.23 mA (`ss_27c_2.85v`) | 15 / 15 | 0 |
+| `i_sink` | DRV.2 | ≥ 200 mA | 371.04 mA (`ss_27c_2.85v`) | 15 / 15 | 0 |
 
 ## `sw_lim_l2` — Switching, IN 0.3*vddl_val <-> 0.7*vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.
 
-Record: `20270102-034603-6fc8d9a.md`; points: 45.
+[Record](sw_lim_l2/records/20270102-043141-213ae96.md) · [Measurements](sw_lim_l2/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](sw_lim_l2/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 0 unevaluable. **5 points with observed SOA.1 violations**. 9061 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `t_pd_r` | TIM.1 | proposed | <= 2e-08 s | 20.9 ns (ss_-40c_2.85v) | 43 / 45 |
-| `t_pd_f` | TIM.1 | proposed | <= 2e-08 s | 17.9 ns (ss_125c_2.85v) | 45 / 45 |
-| `t_rise` | TIM.2 | proposed | <= 1.8e-08 s | 497 ns (fs_-40c_3.15v) | 44 / 45 |
-| `t_fall` | TIM.3 | proposed | <= 1.8e-08 s | 2e+03 ns (tt_-40c_3.15v) | 21 / 45 |
-| `v_hi_gap` | TIM.4 | proposed | >= -0.05 | -7.61e-08 V (ff_125c_2.85v) | 45 / 45 |
-| `v_lo` | TIM.4 | proposed | <= 0.05 | 1.31e-06 V (ff_125c_3.15v) | 45 / 45 |
-| `dt_r` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.714 ns (ff_-40c_3.15v) | 45 / 45 |
-| `dt_f` | DT.1 | proposed | 5e-10 .. 5e-09 s | 0.515 ns (ff_-40c_3.15v) | 45 / 45 |
-| `q_st_r` | ST.1 | proposed | <= 1.5e-10 | 19.2 pC (tt_27c_2.85v) | 45 / 45 |
-| `q_st_f` | ST.1 | proposed | <= 1.5e-10 | 736 pC (ff_-40c_3.15v) | 43 / 45 |
-| `i_st_r` | ST.2 | proposed | <= 0.05 A | 918 uA (sf_-40c_2.85v) | 45 / 45 |
-| `i_st_f` | ST.2 | proposed | <= 0.05 A | 447 mA (ff_-40c_3.15v) | 43 / 45 |
-| `out_min` | section 1 output excursion | ratified | >= -0.15 | -0.27 V (ff_-40c_3.15v) | 33 / 45 |
-| `out_max_gap` | section 1 output excursion | ratified | <= 0.15 | 0.332 V (ff_-40c_3.15v) | 13 / 45 |
+| `t_pd_r` | TIM.1 | > 0 ns, ≤ 20 ns | 21.007 ns (`ss_-40c_2.85v`) | 43 / 45 | 0 |
+| `t_pd_f` | TIM.1 | > 0 ns, ≤ 20 ns | 18.056 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_rise` | TIM.2 | > 0 ns, ≤ 18 ns | 16.07 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `t_fall` | TIM.3 | > 0 ns, ≤ 18 ns | 11.823 ns (`ss_125c_2.85v`) | 45 / 45 | 0 |
+| `v_hi_gap` | TIM.4 | ≥ -0.05 V | -7.6115e-08 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `v_lo` | TIM.4 | ≤ 0.05 V | 4.1061e-07 V (`ff_125c_2.85v`) | 45 / 45 | 0 |
+| `dt_r` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.72842 ns (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `dt_f` | DT.1 | ≥ 0.5 ns, ≤ 5 ns | 0.5234 ns (`ff_-40c_3.15v`) | 45 / 45 | 0 |
+| `out_min` | §1 excursion (G1) | ≥ -0.15 V | -0.49016 V (`ff_-40c_3.15v`) | 0 / 45 | 0 |
+| `out_max_gap` | §1 excursion (G1) | ≤ 0.15 V | 0.37447 V (`tt_-40c_3.15v`) | 0 / 45 | 0 |
+| `out_max` | §1 excursion (G1) | ≤ 3.3 V | 3.4761 V (`ff_-40c_3.15v`) | 37 / 45 | 0 |
 
 ## `uvh_hi` — VDDH UVLO threshold ramp at 1 V/ms, IN = VDDL (sustained high), 1.0 nF load.
 
-Record: `20270102-034604-6fc8d9a.md`; points: 45.
+[Record](uvh_hi/records/20270102-043141-213ae96.md) · [Measurements](uvh_hi/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](uvh_hi/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 2 unevaluable. **0 points with observed SOA.1 violations**. 4963 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.1 | proposed | 2.4 .. 2.7 | 1.99 V (ff_125c_3.00v) | 18 / 45 |
-| `v_hf` | UVL.2 | proposed | 2.2 .. 2.55 | 1.9 V (ff_125c_3.00v) | 27 / 45 |
-| `hyst` | UVL.3 | proposed | 0.12 .. 0.35 | 0.0871 V (ff_125c_3.00v) | 11 / 45 |
-| `t_assert` | UVL.10 | proposed | <= 5e-07 s | 213 ns (ss_-40c_2.85v) | 45 / 45 |
-| `t_compl` | UVL.1/UVL.4 release completion | proposed | <= 1e-05 s | 214 ns (ss_27c_3.15v) | 45 / 45 |
-| `compl_min` | UVL.1/UVL.4 release completion | proposed | >= 0 | -1.36 V (ss_-40c_2.85v) | 43 / 45 |
-| `vout_pre` | UVL.8 | proposed | <= 0.2 | 2.52 V (fs_-40c_3.15v) | 23 / 45 |
-| `vout_post` | UVL.8 | proposed | <= 0.2 | 2.41 V (fs_125c_3.15v) | 20 / 45 |
+| `v_hr` | UVL.1 | ≥ 2.4 V, ≤ 2.7 V | 1.9878 V (`ff_125c_2.85v`) | 17 / 45 | 2 |
+| `v_hf` | UVL.2 | ≥ 2.2 V, ≤ 2.55 V | 1.9001 V (`ff_125c_3.15v`) | 26 / 45 | 2 |
+| `hyst` | UVL.3 | ≥ 0.12 V, ≤ 0.35 V | 0.087695 V (`ff_125c_2.85v`) | 20 / 45 | 2 |
+| `t_compl` | UVL.1 | ≤ 10000 ns | 8.0673 ns (`ff_27c_3.15v`) | 43 / 45 | 2 |
+| `compl_min` | UVL.1 | ≥ 0 V | 0.10328 V (`sf_125c_2.85v`) | 43 / 45 | 2 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.17027 V (`tt_27c_3.15v`) | 43 / 45 | 2 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 0.036818 V (`ss_125c_3.15v`) | 43 / 45 | 2 |
 
 ## `uvh_lo` — VDDH UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL (logic-limit high), 1.0 nF load.
 
-Record: `20270102-034603-6fc8d9a.md`; points: 45.
+[Record](uvh_lo/records/20270102-043141-213ae96.md) · [Measurements](uvh_lo/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](uvh_lo/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 2 unevaluable. **0 points with observed SOA.1 violations**. 4984 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.1 | proposed | 2.4 .. 2.7 | 1.99 V (ff_125c_3.00v) | 16 / 43 |
-| `v_hf` | UVL.2 | proposed | 2.2 .. 2.55 | 1.9 V (ff_125c_3.15v) | 24 / 42 |
-| `hyst` | UVL.3 | proposed | 0.12 .. 0.35 | 0.087 V (ff_125c_3.00v) | 10 / 42 |
-| `t_assert` | UVL.10 | proposed | <= 5e-07 s | 213 ns (ss_-40c_2.85v) | 42 / 42 |
-| `t_compl` | UVL.1/UVL.4 release completion | proposed | <= 1e-05 s | 216 ns (ss_-40c_3.15v) | 43 / 43 |
-| `compl_min` | UVL.1/UVL.4 release completion | proposed | >= 0 | -1.36 V (ss_-40c_2.85v) | 43 / 45 |
-| `vout_pre` | UVL.8 | proposed | <= 0.2 | 2.56 V (tt_27c_3.15v) | 23 / 45 |
-| `vout_post` | UVL.8 | proposed | <= 0.2 | 2.41 V (fs_125c_3.15v) | 20 / 45 |
+| `v_hr` | UVL.1 | ≥ 2.4 V, ≤ 2.7 V | 1.9878 V (`ff_125c_3.00v`) | 18 / 45 | 2 |
+| `v_hf` | UVL.2 | ≥ 2.2 V, ≤ 2.55 V | 1.9 V (`ff_125c_2.85v`) | 27 / 45 | 2 |
+| `hyst` | UVL.3 | ≥ 0.12 V, ≤ 0.35 V | 0.087695 V (`ff_125c_3.00v`) | 16 / 45 | 2 |
+| `t_compl` | UVL.1 | ≤ 10000 ns | 8.8221 ns (`tt_125c_3.15v`) | 43 / 45 | 2 |
+| `compl_min` | UVL.1 | ≥ 0 V | 0.091147 V (`sf_-40c_3.15v`) | 43 / 45 | 2 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.15053 V (`sf_-40c_3.15v`) | 43 / 45 | 2 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 0.036817 V (`ss_125c_2.85v`) | 43 / 45 | 2 |
 
 ## `uvl_07` — VDDL UVLO threshold ramp at 1 V/ms, IN = 0.7 VDDL(t), 1.0 nF load.
 
-Record: `20270102-034602-6fc8d9a.md`; points: 45.
+[Record](uvl_07/records/20270102-043141-213ae96.md) · [Measurements](uvl_07/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](uvl_07/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 1 unevaluable. **8 points with observed SOA.1 violations**. 8805 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.4 | proposed | 0.85 .. 1 | 0.809 V (ff_125c_2.85v) | 36 / 45 |
-| `v_hf` | UVL.5 | proposed | 0.7 .. 0.88 | 0.52 V (ff_125c_2.85v) | 33 / 45 |
-| `hyst` | UVL.6 | proposed | 0.12 .. 0.25 | 0.304 V (ff_125c_3.15v) | 39 / 45 |
-| `t_assert` | UVL.10 | proposed | <= 5e-07 s | 220 ns (ff_125c_3.15v) | 45 / 45 |
-| `t_compl` | UVL.1/UVL.4 release completion | proposed | <= 1e-05 s | 224 ns (ff_125c_3.15v) | 45 / 45 |
-| `compl_min` | UVL.1/UVL.4 release completion | proposed | >= 0 | -1.43 V (sf_-40c_2.85v) | 41 / 45 |
-| `vout_pre` | UVL.8 | proposed | <= 0.2 | 3.18 V (ff_125c_3.15v) | 43 / 45 |
-| `vout_post` | UVL.8 | proposed | <= 0.2 | 3.15 V (ff_125c_3.15v) | 44 / 45 |
+| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.63739 V (`fs_125c_3.00v`) | 31 / 45 | 1 |
+| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51963 V (`ff_125c_2.85v`) | 32 / 45 | 1 |
+| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.026387 V (`fs_125c_3.00v`) | 18 / 45 | 1 |
+| `t_compl` | UVL.4 | ≤ 10000 ns | 7.875 ns (`ff_125c_2.85v`) | 44 / 45 | 1 |
+| `compl_min` | UVL.4 | ≥ 0 V | 0.015589 V (`tt_27c_3.15v`) | 44 / 45 | 1 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19581 V (`tt_-40c_3.15v`) | 44 / 45 | 1 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 0.042142 V (`fs_27c_3.15v`) | 44 / 45 | 1 |
 
 ## `uvl_track` — VDDL UVLO threshold ramp at 1 V/ms, IN = VDDL(t), 1.0 nF load.
 
-Record: `20270102-040529-6fc8d9a.md`; points: 45.
+[Record](uvl_track/records/20270102-043141-213ae96.md) · [Measurements](uvl_track/corners/20270102-043141-213ae96/points.json)
 
-| Measurement | Spec row | Status | Limit | Worst (point) | Pass / graded |
+[Terminal stress](uvl_track/corners/20270102-043141-213ae96/stress.csv) passes at 0/45 points. 0 unevaluable. **6 points with observed SOA.1 violations**. 9068 peaks above model thresholds.
+
+| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |
 |---|---|---|---|---|---|
-| `v_hr` | UVL.4 | proposed | 0.85 .. 1 | 0.701 V (tt_125c_3.15v) | 34 / 45 |
-| `v_hf` | UVL.5 | proposed | 0.7 .. 0.88 | 0.52 V (ff_125c_2.85v) | 32 / 44 |
-| `hyst` | UVL.6 | proposed | 0.12 .. 0.25 | 0.0398 V (tt_125c_3.15v) | 35 / 44 |
-| `t_assert` | UVL.10 | proposed | <= 5e-07 s | 220 ns (ff_125c_3.15v) | 44 / 44 |
-| `t_compl` | UVL.1/UVL.4 release completion | proposed | <= 1e-05 s | 1.75e+05 ns (tt_125c_3.15v) | 44 / 45 |
-| `compl_min` | UVL.1/UVL.4 release completion | proposed | >= 0 | -1.43 V (sf_-40c_2.85v) | 42 / 45 |
-| `vout_pre` | UVL.8 | proposed | <= 0.2 | 3.15 V (ff_125c_3.15v) | 41 / 45 |
-| `vout_post` | UVL.8 | proposed | <= 0.2 | 3.15 V (ff_125c_3.15v) | 44 / 45 |
-
+| `v_hr` | UVL.4 | ≥ 0.85 V, ≤ 1 V | 0.65402 V (`fs_125c_3.15v`) | 30 / 45 | 0 |
+| `v_hf` | UVL.5 | ≥ 0.7 V, ≤ 0.88 V | 0.51963 V (`ff_125c_2.85v`) | 33 / 45 | 0 |
+| `hyst` | UVL.6 | ≥ 0.12 V, ≤ 0.25 V | 0.029872 V (`fs_125c_3.15v`) | 19 / 45 | 0 |
+| `t_compl` | UVL.4 | ≤ 10000 ns | 7.875 ns (`ff_125c_3.00v`) | 45 / 45 | 0 |
+| `compl_min` | UVL.4 | ≥ 0 V | 0.11002 V (`ss_-40c_3.00v`) | 45 / 45 | 0 |
+| `vout_pre` | UVL.8 | ≤ 0.2 V | 0.19687 V (`tt_-40c_3.15v`) | 45 / 45 | 0 |
+| `vout_post` | UVL.8 | ≤ 0.2 V | 0.042287 V (`ss_125c_3.15v`) | 45 / 45 | 0 |

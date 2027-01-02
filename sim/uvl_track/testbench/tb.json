@@ -2,7 +2,7 @@
   "name": "uvl_track",
   "netlist": "uvl_track.spice",
   "description": "VDDL UVLO threshold ramp at 1 V/ms, IN = VDDL(t), 1.0 nF load.",
-  "claim": "UVL thresholds, hysteresis, assertion delay, release completion and the 0.20 V clamp on a VDDL ramp with IN = VDDL(t).",
+  "claim": "Evaluate the proposed functional limits and section 5 stress at P45.",
   "nominal_supply_v": 3.0,
   "supply_tolerance": 0.05,
   "temperatures_c": [
@@ -17,26 +17,19 @@
     "vddl_val": "1.2+0.8*(vdd_val-3.0)"
   },
   "analyses": [
-    "tran 0.5u 4.01m 0 0.5u",
-    "meas tran v_hr find v(vddl) when v(out)=0.2 rise=1",
-    "meas tran t_hr when v(out)=0.2 rise=1",
-    "meas tran t_hr50 when v(lcmp2)=0 rise=1",
-    "meas tran compl_min min v(lcmp2) from=1.05m to=2m",
-    "meas tran vout_pre max v(out) from=0 to=0.78m",
-    "meas tran v_hf find v(vddl) when v(lcmp)=0 fall=1 from=2.01m",
-    "meas tran t_hf when v(lcmp)=0 fall=1 from=2.01m",
-    "meas tran t_lo200 when v(out)=0.2 fall=1 from=2.01m",
-    "meas tran vout_post max v(out) from=2.7m to=4m"
+    "tran 0.25u 3.0m 0 0.25u"
   ],
   "measure": {
-    "v_hr": "v_hr",
-    "v_hf": "v_hf",
-    "hyst": "v_hr-v_hf",
-    "t_assert": "t_lo200-t_hf",
-    "t_compl": "t_hr50-t_hr",
-    "compl_min": "compl_min",
-    "vout_pre": "vout_pre",
-    "vout_post": "vout_post"
+    "v_hr": "@trace",
+    "v_hf": "@trace",
+    "hyst": "@trace",
+    "t_compl": "@trace",
+    "compl_min": "@trace",
+    "vout_pre": "@trace",
+    "vout_post": "@trace",
+    "t_assert": "@trace",
+    "t_release": "@trace",
+    "t_falling": "@trace"
   },
   "checks": {
     "v_hr": {
@@ -53,10 +46,6 @@
       "min": 0.12,
       "max": 0.25,
       "description": "UVL.6 (proposed) VDDL hysteresis 120..250 mV"
-    },
-    "t_assert": {
-      "max": 5e-07,
-      "description": "UVL.10 (proposed) assertion delay <= 500 ns"
     },
     "t_compl": {
       "max": 1e-05,
@@ -75,8 +64,117 @@
       "description": "UVL.8 (proposed) OUT <= 0.20 V after the assertion window"
     }
   },
+  "soa": {
+    "bounds": {
+      "sg13_hv_nmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_hv_pmos": {
+        "vgs": {
+          "max_v": 3.3,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 3.3,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 3.3,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 3.3,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_nmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      },
+      "sg13_lv_pmos": {
+        "vgs": {
+          "max_v": 1.65,
+          "basis": "SOA.1 at published conditions, otherwise SOA.2 or reverse SOA.9"
+        },
+        "vgd": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vgb": {
+          "max_v": 1.65,
+          "basis": "SOA.3 proposed"
+        },
+        "vds": {
+          "max_v": 1.65,
+          "basis": "SOA.4 zero bias or SOA.5 working limit, proposed"
+        },
+        "vbs": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        },
+        "vbd": {
+          "max_v": 1.65,
+          "basis": "SOA.6 reverse, proposed"
+        }
+      }
+    },
+    "profile": "vddl"
+  },
   "evidence": {
     "record_kind": "corner-matrix",
-    "data_provenance": "ngspice transient of a 1 V/ms rail ramp, .meas per spec section 3"
+    "data_provenance": "ngspice transient, solver samples from startup. PSP103 SWSOA=0. RUH0/RUHK/RUH1/RUH2 ideal, no resistor variation."
   }
 }

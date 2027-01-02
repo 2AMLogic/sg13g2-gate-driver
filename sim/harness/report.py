@@ -25,7 +25,8 @@ beside the record. A repo that must not commit simulator output sets
 includes the PDK's model files, and a failed point's ``message`` can be a
 simulator diagnostic verbatim, so there both stay on the machine that produced
 them and the record carries the status, the file names and nothing the
-simulator said.
+simulator said. The "derived" mode keeps raw files local while publishing
+measurements, diagnostics and signed terminal peaks in the bundle.
 
 EXTENSION POINT: :func:`build_record` bundles ``evidence.as_dict()``
 untouched into the record, so a block's replacement ``BaseExtensions``
@@ -77,7 +78,8 @@ INCOMPLETE_MARKER = "INCOMPLETE"
 EVIDENCE_FILENAME = "evidence.json"
 RAW_EVIDENCE_COMMITTED = "committed"
 RAW_EVIDENCE_LOCAL = "local"
-RAW_EVIDENCE_MODES = (RAW_EVIDENCE_COMMITTED, RAW_EVIDENCE_LOCAL)
+RAW_EVIDENCE_DERIVED = "derived"
+RAW_EVIDENCE_MODES = (RAW_EVIDENCE_COMMITTED, RAW_EVIDENCE_LOCAL, RAW_EVIDENCE_DERIVED)
 _SIM_DIR = Path(__file__).resolve().parent.parent
 
 #: Minimum number of distinct process corners for the matrix to count as
@@ -383,20 +385,25 @@ def evaluate_checks(
         )
 
     for name, spec in checks.items():
-        low = spec.get("min")
+        low = spec.get("min_exclusive", spec.get("min"))
         high = spec.get("max")
         if low is not None or high is not None:
             for result in results:
-                if result.status != "ok" or name not in result.measurements:
+                if result.status != "ok" or spec.get("at_temp_c", result.point.temp_c) != result.point.temp_c:
+                    continue
+                if name not in result.measurements:
+                    failures.append({"measurement": name, "kind": "missing", "note": "required value absent",
+                                     "at": result.point.corner_id})
                     continue
                 value = result.measurements[name]
                 if _bad(value) or _bad(low) or _bad(high):
                     _nonfinite(name, "min/max", {"min": low, "max": high}, value,
                                result.point.corner_id)
                     continue
-                if low is not None and value < low:
+                if low is not None and (value < low or ("min_exclusive" in spec and value == low)):
                     failures.append(
-                        {"measurement": name, "kind": "min", "limit": low, "value": value,
+                        {"measurement": name, "kind": "min_exclusive" if "min_exclusive" in spec else "min",
+                         "limit": low, "value": value,
                          "at": result.point.corner_id}
                     )
                 if high is not None and value > high:
@@ -677,6 +684,11 @@ def analyze_results(
     failures = evaluate_checks(
         tb.checks, results, summary, sensitivity, allow_unswept_axes=allow_unswept_axes
     )
+    for result in results:
+        if result.soa and result.soa["verdict"] == "FAIL":
+            bad = [r for r in result.soa["results"] if r["status"] == "FAIL"]
+            failures.append({"measurement": "SOA", "kind": "stress",
+                             "note": f"{len(bad)} device/pair/bias violations", "at": result.point.corner_id})
     # Reconcile before any verdict: limit checks skip absent points, so a
     # short/duplicated/foreign result list would otherwise pass vacuously.
     reconciliation = reconcile_results(points, results)
@@ -763,6 +775,7 @@ def build_record(
     if raw_evidence == RAW_EVIDENCE_LOCAL:
         for record in point_records:
             record.pop("message", None)
+            record.pop("warnings", None)
             record.pop("soa", None)  # simulator output too
 
     return {
@@ -814,6 +827,8 @@ def _fmt(value) -> str:
 def describe_failure(failure: dict) -> str:
     axis = failure.get("axis")
     where = f" on the {axis} axis" if axis else ""
+    if failure.get("at"):
+        where += f' at {failure["at"]}'
     note = failure.get("note")
     if note:
         return f"{failure['measurement']} {failure['kind']}{where}: {note}"
@@ -887,6 +902,7 @@ def render_markdown(record: dict) -> str:
     cannot put them back.
     """
     local_raw = record.get("raw_evidence") == RAW_EVIDENCE_LOCAL
+    derived = record.get("raw_evidence") == RAW_EVIDENCE_DERIVED
     lines = [
         f"# {record['record_id']}",
         "",
@@ -995,7 +1011,15 @@ def render_markdown(record: dict) -> str:
 
     if record.get("evidence_dir"):
         lines += ["", "## Raw evidence"]
-        if local_raw:
+        if derived:
+            bundle = "../" + record["evidence_dir"]
+            lines += ["Logs, composed decks and waveforms stay local. "
+                      f"[Per-point measurements and diagnostics]({bundle}/points.json).", ""]
+            if any(p.get("soa") for p in record["points"]):
+                lines += [f"[Signed terminal peaks, limits and PSP103 flags]({bundle}/stress.csv). "
+                          "SWSOA=0. Model flags are independent of the verdict.", ""]
+                lines += _worst_stress(record["points"])
+        elif local_raw:
             lines += [
                 "Per-point raw simulator logs and composed decks are **local only,",
                 "not committed**: a simulator log is the transcript of a deck that",
@@ -1018,9 +1042,16 @@ def render_markdown(record: dict) -> str:
                     f"log `{point['log']}`, deck `{point['deck']}`")
             if point.get("message") and not local_raw:
                 line += f" — {point['message']}"
+            if derived and point.get("soa"):
+                stress = point["soa"]
+                line += f" — SOA {stress['verdict']} ({stress.get('samples', 0)} samples)"
+                if stress.get("reason"):
+                    line += f" — {stress['reason']}"
             lines.append(line)
+            if derived:
+                lines.extend(f"  - {w}" for w in point.get("warnings", []))
 
-    if not local_raw:
+    if not local_raw and not derived:
         for point in record.get("points", []):
             if point.get("soa"):
                 lines += _soa_lines(point["corner_id"], point["soa"])
@@ -1054,6 +1085,31 @@ def render_markdown(record: dict) -> str:
         lines.append(f"- Toolchain pins: **{state}**")
     lines.append("")
     return "\n".join(lines)
+
+
+def _worst_stress(points):
+    """Make the tightest margin by bias and circuit block visible in the record."""
+    worst = {}
+    for point in points:
+        for r in point.get("soa", {}).get("results", []):
+            if "row" not in r:
+                continue
+            name = r["device"]
+            block = ("shifter" if name.startswith("xls") else "output buffer"
+                     if name.startswith(("xpg", "xng", "xop", "xon", "xcl")) else "other")
+            key = (block, r["row"])
+            margin = r["max_v"] - r["peak_v"]
+            if key not in worst or margin < worst[key][0]:
+                worst[key] = margin, point["corner_id"], r
+    if not worst:
+        return []
+    lines = ["Smallest voltage margin per block and bias class among evaluable traces.", "",
+             "| Block | Row | Status | Point | Device | Pair | Signed V | Limit (V) | Verdict |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for (block, row), (_, cid, r) in sorted(worst.items()):
+        lines.append(f"| {block} | {row} | {r['basis']} | `{cid}` | `{r['device']}` | {r['pair']} | "
+                     f"{r['signed_v']:+.8g} | {r['max_v']:g} | {r['status']} |")
+    return lines + [""]
 
 
 def _soa_lines(corner_id: str, stress: dict) -> list[str]:
@@ -1090,6 +1146,9 @@ def write_record(record: dict, experiment_dir: Path) -> Path:
     if path.exists():
         raise RecordExists(f"{path} already exists; append-only evidence is never rewritten")
     text = render_markdown(record)
+    if record.get("raw_evidence") == RAW_EVIDENCE_DERIVED:
+        from . import tables
+        tables.write(record, experiment_dir / record["evidence_dir"])
     # Exclusive create is the real protection: the exists() check above is
     # only a friendly early diagnostic and cannot stop a concurrent writer.
     try:

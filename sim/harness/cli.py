@@ -282,6 +282,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     if corners is None:
         return 2
 
+    if tb.soa and tb.soa.get("profile"):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            print("error: P45 trace grading requires NumPy (see sim/README.md)", file=sys.stderr)
+            return 1
     pdk = _resolve_pdk()
     if pdk is None:
         return 1

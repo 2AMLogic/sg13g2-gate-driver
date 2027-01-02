@@ -22,7 +22,6 @@ bundle and scored locally by :func:`soa.score`.
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import time
@@ -30,7 +29,7 @@ from pathlib import Path
 
 from . import soa
 from .corners import check_unique_artifact_ids
-from .runner import PointResult, compose_deck, parse_measurements, _ERROR_RE
+from .runner import PointResult, compose_deck, collect_point
 
 KLT = "klt"
 DEFAULT_CAPACITY_WAIT_S = 600
@@ -147,34 +146,23 @@ def collect(tb, pdk, points, report: dict, outdir: Path, workdir: Path, log_dir:
             src = request_deck(workdir, point)
             if src.is_file():
                 shutil.copyfile(src, log_dir / deck_name)
-        measurements = parse_measurements(output)
-        missing = [name for name in tb.measure if name not in measurements]
-        first_error = next((line.strip() for line in output.splitlines() if _ERROR_RE.match(line)), "")
         stress = None
         if tb.soa is not None:
             if files["wave"].is_file():
                 plan = soa.plan(tb.captured_netlist().decode("utf-8"), tb.analyses, tb.soa, tb.options,
                                 tb.measure.values())
-                stress = soa.score(plan, files["wave"], soa.reported_rows(output))
+                stress = soa.score(plan, files["wave"], soa.reported_rows(output), point.temp_c)
                 if log_dir is not None:
                     shutil.copyfile(files["wave"], log_dir / files["wave"].name)
             else:
                 stress = {"verdict": "ERROR", "reason": f"klt sim returned no waveform (unit status {status_text})",
                           "results": []}
-        if status_text not in ("pass", "ok") and not measurements:
-            point_status, message = "error", f"klt sim unit status {status_text}: {unit.get('error', unit.get('message', ''))}".strip()
-        elif missing or first_error:
-            point_status = "failed"
-            message = first_error or f"measurements missing: {', '.join(missing)}"
-        elif stress is not None and stress["verdict"] != "PASS":
-            point_status, message = "failed", soa.failure_message(stress)
-        else:
-            point_status, message = "ok", ""
-        results.append(PointResult(
-            point=point, status=point_status, measurements=measurements, missing=missing,
-            seconds=round((seconds_by_id or {}).get(point.corner_id, 0.0), 3),
+        failure = ""
+        if status_text not in ("pass", "ok"):
+            failure = f"klt sim unit status {status_text}: {unit.get('error', unit.get('message', ''))}".strip()
+        results.append(collect_point(
+            tb, point, output, stress, (seconds_by_id or {}).get(point.corner_id, 0.0), failure,
             deck=deck_name if log_dir is not None else "", log=log_name if log_dir is not None else "",
-            message=message, soa=stress,
         ))
     return results
 

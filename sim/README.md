@@ -4,45 +4,83 @@ Testbenches and PVT corner results (ngspice). `harness/` is the sim harness
 (see [harness/README.md](harness/README.md)). `smoke/` is a single-point
 harness bring-up bench, not the gate driver and not PVT coverage.
 
-## Gate-driver benches (issue #3)
+## Gate-driver evidence (part of issue #3)
 
-Every experiment is a flat netlist fragment = the DUT ([`design/gate_driver.spice`](../design/gate_driver.spice),
-the `klt netlist` output of the schematic) + stimulus, rendered by
-`tools/build_benches.py` into `<slug>/testbench/`. The P45 grid is
-`VDDH` 2.85/3.00/3.15 V (the manifest's 3.00 V +/-5 %) with the paired
-`VDDL` 1.08/1.20/1.32 V (`params.vddl_val = 1.2 + 0.8 (vdd_val - 3.0)`),
-five MOS corners and -40/27/125 C.
+[Summary](p45-summary.md) · [Point table](p45-points.csv) ·
+[Historical runs and ringing diagnosis](run-notes.md)
 
-| Slug | Stimulus | Rows |
-|---|---|---|
-| `sw_full_l0`, `sw_lim_l0` | IN 0 <-> VDDL and 0.3 <-> 0.7 VDDL, 1 MHz, 1.0 nF, 0 nH, third cycle | DRV.1-2, TIM.1-4, DT.1, ST.1-2, section-1 excursion |
-| `sw_full_l2`, `sw_lim_l2` | same, 2 nH in OUT/VDDH/GND with 100 nF + 1 nH ESL board decoupling | same (DRV reported, not graded) |
-| `sw_*_soa` | one switching cycle of each setup, every device pair exported | section 5 terminal stress at every solver sample |
-| `iq` | OUT open, IN = 0 then VDDL, 20 us settling | IQ.1-2 (graded at 27 C) |
-| `uvh_hi`, `uvh_lo` | VDDH 0 -> supply -> 0 at 1 V/ms, IN = VDDL and 0.7 VDDL | UVL.1-3, UVL.8, UVL.10, release completion |
-| `uvh_hi_soa` | same ramp, every device pair exported | section 5 stress through the ramp |
-| `uvl_track`, `uvl_07` | VDDL ramp at 1 V/ms, IN = VDDL(t) and 0.7 VDDL(t) | UVL.4-6, UVL.8, UVL.10, release completion |
-| `uvl_track_soa` | same ramp, every device pair exported | section 5 stress through the ramp |
-| `seq_vddl_absent_toggle`, `seq_vddl_absent_hi` | VDDL = 0 while VDDH cycles at 1 V/us; IN toggling 0 <-> 1.32 V or held | UVL.8, IN.2 backfeed (IN, VDDL pin) |
-| `seq_vddh_absent_toggle` | VDDH = 0 while VDDL cycles at 1 V/us; IN toggling | UVL.8, IN.2 backfeed (IN, VDDH pin) |
-| `probe` | device probe: VGS at 1 uA and saturation current of the four MOS families | record only |
+The renderer embeds [the netlisted schematic](../design/gate_driver.spice)
+in each flat bench. The five `mos_*` corners apply to both MOS libraries.
+Each runs at −40, 27 and 125 °C with VDDH/VDDL pairs 2.85/1.08, 3.00/1.20
+and 3.15/1.32 V. For ramps these are endpoints. An absent rail stays at
+zero. The four ideal UVLO resistors have no variation.
 
+| Bench | Stimulus and coverage |
+|---|---|
+| `sw_full_l0`, `sw_lim_l0` | Full and 0.3–0.7 VDDL input swings at 1 MHz, 1 nF, 0 nH. TIM.1–4, DT.1, ST.1–2, DRV.1–2 at 27 °C and proposed §1 excursion. |
+| `sw_full_l2`, `sw_lim_l2` | 2 nH each in OUT, VDDH and GND, 20 mΩ in each rail lead, 100 nF board decoupling with 1 nH ESL at the ideal supply. Current and charge are diagnostic. |
+| `iq` | OUT open, IN low then high, 20 µs settling. Both rails graded at 27 °C only. |
+| `uvh_hi`, `uvh_lo` | VDDH up/down at 1 V/ms with IN at VDDL and 0.7 VDDL, respectively. Both are high inputs. |
+| `uvl_track`, `uvl_07` | VDDL up/down at 1 V/ms, IN at VDDL(t) and 0.7 VDDL(t). |
+| `seq_vddl_absent_toggle`, `seq_vddl_absent_hi` | VDDL absent, VDDH cycles at 1 V/µs. IN toggles 0–1.32 V or stays at 1.32 V. |
+| `seq_vddh_absent_toggle` | VDDH absent, VDDL cycles at 1 V/µs. IN toggles 0–1.32 V. |
+| `probe` | Historical device characterization. Outside the gate-driver table. |
+
+Switching and threshold benches share a solver trace for functional and
+stress checks. Switching uses 100 ps maximum steps. Timing uses the first
+directed crossings after the third-cycle input midpoints, bounded by the
+next input edge. ST integrates positive off-leg current from midpoint to
+midpoint. Pin extrema cover the entire transient relative to die ground.
+The point table includes pin minima/maxima, nominal-supply points, both
+temperatures outside IQ/DRV grading and ungraded ringing currents.
+
+Threshold ramps use 250 ns maximum steps. Release is the first rising-ramp
+sample above 0.20 V. Completion starts at the first subsequent sample
+(including release) at or above half VDDH and must persist to the end of
+the dwell. Assertion is the first falling-ramp sample below half VDDH.
+UVL.8 covers samples before release and from assertion + 500 ns. The
+slow-ramp `t_assert` is diagnostic. UVL.10 requires a separate fast step.
+A duration of zero means both events occurred in one sample.
+
+Each new record links `points.json` and, for a profiled transient,
+`stress.csv` in its own frozen bundle. Stress is evaluated at all solver
+samples from startup. Each row gives the signed extremum per observed
+device/pair/bias class and its time. VBS/VBD use body minus source/drain.
+SOA.1 uses the published temperatures and normal gate polarity. SOA.2
+covers other temperatures and SOA.9 reverse polarity. SOA.4 requires
+both |VGS| and |VBS| ≤ 10 mV. SOA.5 covers other drain bias. SOA.7 uses
+0.30 V forward even when a larger reverse peak passes SOA.6. No isolated
+devices are present. Model flags compare against PSP103 thresholds with
+SWSOA=0, independently of the stress grade. Points retain emitted
+warnings and failures. Truncated traces cannot pass.
+
+To regenerate the benches, first follow [the netlisting instructions](../design/README.md).
+After setting up the PDK below, run from the repository root. The replacement
+records used local ngspice 47, one simulator thread per deck and NumPy 2.6.0
+for the large trace tables. The default harness tests and summary check
+need only Python. Install NumPy for simulations and the signed-bias test.
+
+```bash
+python3 -m pip install numpy
+python3 sim/tools/build_benches.py --check
+cd sim
+for bench in sw_{full,lim}_{l0,l2} iq uvh_{hi,lo} uvl_{track,07} \
+             seq_vddl_absent_{toggle,hi} seq_vddh_absent_toggle
+do
+    python3 -m harness.cli run "$bench" --jobs 4 --num-threads 1 \
+        --subset-reason "P45 uses +/-5% VDDH and paired VDDL. Generic +/-10% is outside SUP.2."
+done
+cd ..
+python3 sim/tools/summarize.py
+python3 sim/tools/summarize.py --check
 ```
-klt netlist design/gate_driver.sch -o design/gate_driver.spice \
-    --pdk ihp-sg13g2 --symbol-path "$PDK_ROOT/ihp-sg13g2/libs.tech/xschem"
-klt netlist design/gate_driver.sch -o design/gate_driver.spice --check ...   # staleness gate
-python3 sim/tools/build_benches.py [--check]                                  # render / verify benches
-python3 -m harness.cli run <slug> --backend batch --subset-reason "<P45 justification>"
-python3 sim/tools/summarize.py [--check]                                      # sim/p45-summary.md
-```
 
-`--backend batch` ships each experiment's 45 composed decks to the Spot
-batch fleet as one `klt sim` deck-list request (`harness/batch.py`); the
-PDK is named through `$PDK_ROOT/ihp-sg13g2/...` so the runner resolves its
-own install. `--backend local` (default) runs the same decks here. Raw
-waveforms and logs stay local (`evidence.json`); the records under
-`<slug>/records/`, the netlist snapshots and the frozen inputs are the
-committed evidence.
+Runs with failed limits or incomplete points write records and exit 1.
+For a correction use `--supersedes` with the prior record ID. The optional
+`--backend batch` ships the grid as a `klt sim` deck-list request. Large
+waveform transfers can time out. Raw files are local in either case.
+The summary reads only committed tables and frozen inputs. Missing or
+mismatched bundles stop regeneration before it writes either output.
 
 ## Pins
 
@@ -58,7 +96,7 @@ From the repo root (Linux needs `curl`, `dpkg-deb`, `git`):
 git clone --depth 1 --branch v0.3.0 --filter=blob:none --sparse \
     https://github.com/IHP-GmbH/IHP-Open-PDK.git /tmp/IHP-Open-PDK
 git -C /tmp/IHP-Open-PDK sparse-checkout set \
-    ihp-sg13g2/libs.tech/ngspice ihp-sg13g2/libs.tech/verilog-a
+    ihp-sg13g2/libs.tech/ngspice ihp-sg13g2/libs.tech/verilog-a ihp-sg13g2/libs.tech/xschem
 export PDK_ROOT=/tmp/IHP-Open-PDK PDK=ihp-sg13g2
 
 sim/tools/build-osdi.sh            # build, then check the models load

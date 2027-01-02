@@ -1,6 +1,5 @@
-* sw_lim_l2: switching bench, IN 0.3*vddl_val <-> 0.7*vddl_val, series inductance 2n in OUT/VDDH/GND.
-* Measures TIM.1-4, DRV.1-2, DT.1, ST.1-2 and the section-1 output excursion
-* on the third cycle at 1 MHz, 50 % duty, 1 ns edges, 1.0 nF load, 100 ps max step.
+* sw_lim_l2: Switching, IN 0.3*vddl_val <-> 0.7*vddl_val, 2n in OUT/VDDH/GND paths, 1.0 nF.
+* Third cycle at 1 MHz, 50 % duty, 1 ns edges, 100 ps max step.
 * ---- DUT: design/gate_driver.spice (klt netlist of design/gate_driver.sch) ----
 XIINP in vddl ing vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 XIIP1 inb ing vddl vddl sg13_lv_pmos w=1u l=0.13u ng=1 m=1
@@ -90,14 +89,6 @@ VG0 vss vss_r 0
 LESL vddh_b cb 1n
 CBOARD cb vss_b 100n
 VIN in 0 pulse('0.3*vddl_val' '0.7*vddl_val' 0 1n 1n 499n 1u)
-VCL out cl 0
+LOUT out load 2n
+VCL load cl 0
 CCL cl 0 1.0n
-Bmid mid 0 v=v(vddl)/2
-Bmidh midh 0 v=v(vddh)/2
-Bn10 n10 0 v=0.1*v(vddh)
-Bn90 n90 0 v=0.9*v(vddh)
-Bpgt pgt 0 v=v(vhp)-0.4
-Bngt ngt 0 v=v(vsn)+0.4
-Bisn isn 0 v=max(i(vsn),0)
-Bisp isp 0 v=max(i(vsp),0)
-Bhigap higap 0 v=v(out)-v(vddh)
