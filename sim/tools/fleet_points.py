@@ -6,6 +6,7 @@ or per convergence set. Not for running a grid on a shared worker.
 
   fleet_points.py grid <bench>...            the bench's P45 grid as committed
   fleet_points.py convergence <bench>...     sim/tools/ramp_convergence.py's cases
+  fleet_points.py current <bench>...         switching and backfeed refinements
 """
 
 from __future__ import annotations
@@ -22,12 +23,12 @@ SIM_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_DIR))
 
 from harness import corners, fleet, osdi, pdk as pdk_mod, runner, testbench, toolchain  # noqa: E402
-from tools import ramp_convergence  # noqa: E402
+from tools import current_convergence, ramp_convergence  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("grid", "convergence"))
+    parser.add_argument("mode", choices=("grid", "convergence", "current"))
     parser.add_argument("benches", nargs="+")
     parser.add_argument("--out", type=Path, default=SIM_DIR / "_fleet")
     parser.add_argument("--corners", default="mos", help="comma-separated, grid mode only")
@@ -54,9 +55,11 @@ def main() -> int:
         if args.mode == "grid":
             tasks += [(tb, point, args.out / bench) for point in points]
         else:
-            tasks += [(variant, point, args.out / "convergence" / bench / label)
-                      for point in points if point.corner_id in ramp_convergence.POINTS[bench]
-                      for label, variant in ramp_convergence.variants(tb)]
+            plan = ramp_convergence if args.mode == "convergence" else current_convergence
+            tasks += [(variant, point, args.out / args.mode / bench / label)
+                      for point in points if point.corner_id in plan.POINTS[bench]
+                      for label, variant in plan.variants(tb)
+                      if args.mode != "current" or label != "gear-1n"]  # already in the P45 grid
 
     def one(task):
         tb, point, out = task
