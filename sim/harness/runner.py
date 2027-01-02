@@ -220,6 +220,10 @@ class PointResult:
     deck_path: Path | None = field(default=None, repr=False, compare=False)
     log_path: Path | None = field(default=None, repr=False, compare=False)
 
+    # Retain the source of imported measurements separately from the
+    # checkout that assembled the record.
+    scoring: dict[str, str] = field(default_factory=dict)
+
     @staticmethod
     def _ref(name: str, path: Path | None, base: Path | None) -> str:
         """``path`` relative to ``base`` (POSIX form) when it lies under it,
@@ -251,6 +255,8 @@ class PointResult:
             record["message"] = self.message
         if self.warnings:
             record["warnings"] = self.warnings
+        if self.scoring:
+            record["scoring"] = self.scoring
         if self.soa is not None:
             record["soa"] = self.soa
         return record

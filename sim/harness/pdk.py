@@ -58,6 +58,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from .strict_json import no_duplicate_keys
+
 HARNESS_DIR = Path(__file__).resolve().parent
 SIM_DIR = HARNESS_DIR.parent
 REPO_ROOT = SIM_DIR.parent
@@ -148,7 +150,7 @@ class Pdk:
         marker = self.path / ".pdk-store.json"
         if marker.is_file():
             try:
-                data = json.loads(marker.read_text())
+                data = json.loads(marker.read_text(), object_pairs_hook=no_duplicate_keys)
             except (OSError, ValueError):
                 return "unknown"
             version = data.get("version") if isinstance(data, dict) else None

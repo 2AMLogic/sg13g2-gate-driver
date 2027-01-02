@@ -1079,6 +1079,9 @@ def render_markdown(record: dict) -> str:
         f"- git: {env['git'].get('short')} on {env['git'].get('branch')}"
         + (" (dirty)" if env["git"].get("dirty") else ""),
     ]
+    commits = sorted({p["scoring"]["commit"] for p in record["points"] if p.get("scoring")})
+    if commits:
+        lines.append("- Simulation and scoring commit(s) " + ", ".join(f"`{c}`" for c in commits))
     toolchain = env.get("toolchain") or {}
     if toolchain.get("pinned"):
         state = "satisfied" if toolchain.get("conforms") else "DRIFTED"

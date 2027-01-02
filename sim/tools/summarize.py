@@ -137,6 +137,27 @@ def load_points(bundle):
     return points
 
 
+def ramp_diagnostics(points, checks):
+    """Only OUT is graded. Compare the detector with the same band to expose masking."""
+    low, high = checks["v_hr"]["min"], checks["v_hr"]["max"]
+    valid = [p["measurements"] for p in points.values() if p["status"] == "ok"]
+    if not valid:
+        return "No complete ramp traces."
+    if any(not 0 < m["t_event_step"] <= 1e-9 for m in valid):
+        raise ValueError("unresolved UVLO threshold crossing")
+    released = [m for m in valid if low <= m["v_hr"] <= high]
+    trips = [m["v_det_r"] for m in valid]
+    in_band = sum(low <= trip <= high for trip in trips)
+    hidden = sum(m["v_det_r"] < low for m in released)
+    step = max(m["t_event_step"] for m in valid)
+    return (f"OUT release (`v_hr`) falls in the proposed band at {len(released)}/{len(GRID)} points. "
+            f"Detector trip (`v_det_r`, diagnostic) spans {min(trips):.5g}–{max(trips):.5g} V "
+            f"and falls in that band at {in_band}/{len(GRID)}. "
+            f"An in-band release masks a low detector trip at {hidden} points. "
+            f"The widest interval across an event is {step * 1e12:.4g} ps. "
+            "[Solver comparison](ramp-convergence.md).")
+
+
 def generate():
     lines = ["# P45 grading summary (part of issue #3)", "",
              "[Every point, value, unit, limit and verdict](p45-points.csv). "
@@ -174,6 +195,8 @@ def generate():
                       f"[Measurements]({bundle.relative_to(SIM_DIR)}/points.json)", ""])
         if tb.get("soa"):
             lines.extend([stress_rows(bundle, points, tb), ""])
+        if slug.startswith("uv"):
+            lines.extend([ramp_diagnostics(points, tb["checks"]), ""])
         lines += ["| Measurement | Proposed row | Limit | Worst measured (point) | Pass / graded | Invalid |",
                   "|---|---|---|---|---|---|"]
         for name in tb["measure"]:
