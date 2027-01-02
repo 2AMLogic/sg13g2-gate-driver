@@ -27,16 +27,18 @@ class FleetError(RuntimeError):
     """Returned results that do not belong to this bench."""
 
 
-def deck_sha256(tb, pdk, point) -> str:
+def deck_sha256(tb, pdk, point, num_threads=1) -> str:
     """Hash of the host-independent deck (PDK root as a variable, fragment inline)."""
-    return hashlib.sha256(batch_deck_text(tb, pdk, point, num_threads=1).encode()).hexdigest()
+    return hashlib.sha256(batch_deck_text(tb, pdk, point, num_threads=num_threads).encode()).hexdigest()
 
 
-def source_commit() -> str:
+def source_commit(git=None) -> str:
     """git archive substitutes the full commit on workers without .git."""
     archive = "$Format:%H$"
     if not archive.startswith("$"):
         return archive
+    if git is not None:
+        return git["commit"]  # local run, captured before simulation
     commit = git_provenance(Path(__file__).resolve().parents[2])["commit"]
     if commit == "unknown":
         raise FleetError("cannot identify scoring commit, use a Git checkout or git archive")
@@ -50,6 +52,12 @@ def scoring_sha256(tb) -> str:
     for name in ("soa.py", "traces.py"):
         digest.update(Path(__file__).with_name(name).read_bytes())
     return digest.hexdigest()
+
+
+def scoring_source(tb, pdk, point, ngspice, commit, num_threads=1):
+    """Identify the same inputs for local records and returned fleet points."""
+    return {"commit": commit, "ngspice": ngspice, "scoring_sha256": scoring_sha256(tb),
+            "deck_sha256": deck_sha256(tb, pdk, point, num_threads)}
 
 
 def validate_source(tb, pdk, point, data, source):
@@ -69,9 +77,8 @@ def save(directory: Path, tb, pdk, result: PointResult, ngspice: str, commit: st
     exited = re.search(r"ngspice exit -?\d+", result.message)
     path = directory / f"{result.point.corner_id}.json"
     path.write_text(json.dumps({
-        "corner_id": result.point.corner_id, "deck_sha256": deck_sha256(tb, pdk, result.point),
-        "ngspice": ngspice, "seconds": result.seconds,
-        "commit": commit or source_commit(), "scoring_sha256": scoring_sha256(tb),
+        "corner_id": result.point.corner_id, "seconds": result.seconds,
+        **scoring_source(tb, pdk, result.point, ngspice, commit or source_commit()),
         "failure": failure or (exited[0] if exited else ""), "output": log, "stress": result.soa,
     }) + "\n")
     return path

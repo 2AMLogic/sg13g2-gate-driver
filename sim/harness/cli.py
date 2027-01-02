@@ -413,6 +413,13 @@ def _simulate_and_record(
         results = run_grid(
             tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
         )
+        if record_id is not None:
+            from . import fleet
+            commit = fleet.source_commit(git)
+            for result in results:
+                result.scoring = fleet.scoring_source(
+                    tb, pdk, result.point, ngspice, commit, args.num_threads
+                )
 
     if raw_evidence == RAW_EVIDENCE_COMMITTED:
         for result in results:  # why a point failed, e.g. an SOA violation

@@ -3,12 +3,13 @@
 import csv
 import importlib.util
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from harness import batch, fleet, pdk, report, runner, soa, tables, testbench, traces
+from harness import batch, cli, fleet, pdk, report, runner, soa, tables, testbench, traces
 from tools import build_benches as benches
 from tools import current_convergence, fleet_points, ramp_convergence, summarize
 
@@ -325,6 +326,38 @@ class TraceTests(unittest.TestCase):
             tb.soa["bounds"]["sg13_hv_nmos"]["vds"]["max_v"] = 3.0
             with self.assertRaisesRegex(fleet.FleetError, "scoring code or limits"):
                 fleet.load_results(tb, models, [pt], Path(tmp))
+
+    def test_local_record_supplies_a_valid_convergence_baseline(self):
+        bench = "seq_vddh_absent_toggle"
+        models = ramp_convergence.pinned_deck_pdk()
+        pt = summarize.GRID[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / bench
+            shutil.copytree(SIM / bench / "testbench", root / "testbench")
+            tb = testbench.load(root)
+            values = dict.fromkeys(tb.measure, 0.0)
+            result = runner.PointResult(pt, "ok", values)
+            git = dict(commit="a" * 40, branch="test", short="aaaaaaa", dirty=False)
+            with mock.patch.object(cli, "_resolve_pdk", return_value=models), \
+                    mock.patch.object(cli, "_toolchain_preflight", return_value=("ngspice-47", {})), \
+                    mock.patch.object(cli, "git_provenance", return_value=git), \
+                    mock.patch.object(cli, "build_grid", return_value=[pt]), \
+                    mock.patch.object(cli, "run_grid", return_value=[result]), mock.patch("sys.stdout"):
+                self.assertEqual(cli.main(["run", str(root), "--num-threads", "1",
+                                           "--subset-reason", "Local baseline test"]), 0)
+            bundle, = (root / "corners").iterdir()
+            point = summarize.load_points(bundle)[pt.corner_id]
+            source = point["scoring"]
+            self.assertEqual(source["ngspice"], "ngspice-47")
+            self.assertEqual(source["commit"], fleet.source_commit(git))
+            fleet.validate_source(tb, models, pt, source, bundle)
+            self.assertNotEqual(source["deck_sha256"], fleet.deck_sha256(tb, models, pt, 2))
+            # Exercise --collect with this local record as its only input.
+            cc = current_convergence
+            key = (bench, pt.corner_id, "gear-1n")
+            with mock.patch.object(cc, "cases", return_value=[(key, tb, pt, point)]):
+                row, = csv.DictReader(cc.collect(root / "refinements").splitlines())
+            self.assertEqual({k: row[k] for k in cc.SOURCE}, source)
 
     def test_fleet_results_refuse_another_deck_or_simulator(self):
         tb, pt = testbench.load(SIM / "iq"), summarize.GRID[0]
