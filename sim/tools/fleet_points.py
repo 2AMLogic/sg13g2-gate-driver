@@ -9,6 +9,7 @@ or per convergence set. Not for running a grid on a shared worker.
       the four threshold ramps, then these grids rendered from their thresholds
   fleet_points.py convergence <bench>...     sim/tools/ramp_convergence.py's cases
   fleet_points.py current <bench>...         switching and backfeed refinements
+  fleet_points.py sequence <bench>...        power-sequence, step and hold refinements
 """
 
 from __future__ import annotations
@@ -25,12 +26,12 @@ SIM_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_DIR))
 
 from harness import corners, fleet, osdi, pdk as pdk_mod, runner, testbench, toolchain  # noqa: E402
-from tools import build_benches, current_convergence, ramp_convergence  # noqa: E402
+from tools import build_benches, current_convergence, ramp_convergence, sequence_convergence  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("grid", "chain", "convergence", "current"))
+    parser.add_argument("mode", choices=("grid", "chain", "convergence", "current", "sequence"))
     parser.add_argument("benches", nargs="+")
     parser.add_argument("--out", type=Path, default=SIM_DIR / "_fleet")
     parser.add_argument("--corners", default="mos", help="comma-separated, grid mode only")
@@ -59,11 +60,12 @@ def main() -> int:
             if args.mode in ("grid", "chain"):
                 tasks += [(tb, point, args.out / bench) for point in points]
             else:
-                plan = ramp_convergence if args.mode == "convergence" else current_convergence
+                plan = {"convergence": ramp_convergence, "current": current_convergence,
+                        "sequence": sequence_convergence}[args.mode]
                 tasks += [(variant, point, args.out / args.mode / bench / label)
                           for point in points if point.corner_id in plan.POINTS[bench]
                           for label, variant in plan.variants(tb)
-                          if args.mode != "current" or label != current_convergence.baseline_setting(tb)]
+                          if args.mode == "convergence" or label != plan.baseline_setting(tb)]
         return tasks
 
     def render_from(ramps):
