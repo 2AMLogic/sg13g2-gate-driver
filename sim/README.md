@@ -29,11 +29,15 @@ zero. The four ideal UVLO resistors have no variation.
 | `probe` | Historical device characterization. Outside the gate-driver table. |
 
 Switching and threshold benches share a solver trace for functional and
-stress checks. Switching uses adaptive Gear steps with a 1 ns ceiling,
-`reltol=1e-4` and `chgtol=1e-18` at 0 nH. The inductive benches use
-`chgtol=1e-14` and isolated voltage followers driving 1 nF at copies of
-`pg`, `ngf`, OUT, GND and VDDH. This makes the step sensitive to ringing
-on the die side of the leads. Timing uses the first
+stress checks. All four switching benches use Gear, `reltol=1e-4` and
+`tran 0.1n 3.01u 0 100p`. The last argument caps adaptive solver steps
+at 100 ps as required by [§2](../spec/target-spec.md#2-verification-conditions).
+The 0 nH benches use `chgtol=1e-18`. The inductive benches use
+`chgtol=1e-14` and isolated voltage followers driving 1 nF copies of
+`pg`, `ngf`, OUT, GND and VDDH. The capacitors make the step sensitive
+to ringing on the die side of the leads. Each follower supplies a 1 mA
+DC load on its replica to stabilize current convergence between edges.
+These probes draw no current from the DUT. Timing uses the first
 directed crossings after the third-cycle input midpoints, bounded by the
 next input edge. ST integrates positive off-leg current from midpoint to
 midpoint. The signed VSN and VSP ranges from 100 to 400 ns after each
@@ -42,7 +46,7 @@ Pin extrema cover the entire transient relative to die ground.
 The point table includes pin minima/maxima, nominal-supply points, both
 temperatures outside IQ/DRV grading and ungraded ringing currents.
 
-Absent-rail runs use the same solver settings as 0 nH. The IN ramps
+Absent-rail runs use the 0 nH tolerances with a 1 ns step ceiling. The IN ramps
 also have 100 ps breakpoints. After the transient, ngspice takes the
 absolute value of each current sample before measuring peaks and means.
 The table retains signed minima and maxima for the same 300 ns averaging
@@ -84,8 +88,10 @@ SWSOA=0, independently of the stress grade. Points retain emitted
 warnings and failures. Truncated traces cannot pass.
 
 To regenerate the benches, first follow [the netlisting instructions](../design/README.md).
-After setting up the PDK below, run from the repository root. The
-records used local ngspice 47 and one simulator thread per deck. The
+After setting up the PDK below, run from the root of a Git checkout or
+a `git archive`. Keep `--num-threads 1` for convergence baselines. The
+portable deck hash includes this setting. The records used local ngspice 47
+and one simulator thread per deck. The
 switching and absent-rail reruns used NumPy 2.2.6, the ramps NumPy 2.6.0.
 Rebuilding the reports from committed data needs only
 Python. Install NumPy for simulations and the signed-bias test.
@@ -124,16 +130,19 @@ python3 -m harness.cli run uvl_track --results _fleet/uvl_track \
     --subset-reason "P45 uses +/-5% VDDH and paired VDDL. Generic +/-10% is outside SUP.2."
 ```
 
-Every scored file carries the source commit, simulator version and hashes of
-the portable deck and scoring inputs. Both importers reject changed decks,
+Both local runs and `--results` imports write a `scoring` entry in each
+point of `points.json`. It carries the source commit, simulator version and
+hashes of the portable deck and scoring inputs. Both importers reject changed decks,
 measurements, stress limits or trace scoring code. The convergence checks
 reconstruct expected decks from the committed PDK metadata without
 opening model files. Both require complete case lists without duplicates.
 The ramp check requires every simulation to finish. The switching and
-backfeed comparison takes its 1 ns Gear values from the published grid.
-It records early stops without using partial results and requires at
-least three completed runs per point covering both methods and agreeing
-on the compared grades.
+backfeed comparison reads each Gear baseline from the latest record
+(100 ps for switching and 1 ns for absent rails). It records early stops
+without using partial results and requires at least three completed runs
+per point spanning both methods with matching functional grades. It also
+compares the marginal `xul1n` VDS and `xopm` VGD stress peaks with the
+same rows in the baseline stress table.
 The unpreset VDDL diagnostics run once per input swing because
 removing the preset makes the low and high benches electrically identical.
 

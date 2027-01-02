@@ -160,8 +160,9 @@ class TraceTests(unittest.TestCase):
             cc.validate([dict(rows[0], out_max="1")])
         case = next(r for r in rows if r["bench"] == "sw_full_l2" and r["point"] == "fs_125c_3.15v"
                     and r["setting"] != "gear-100p" and r["status"] == "ok")
-        with self.assertRaisesRegex(ValueError, "aborted measurement"):
-            cc.validate([dict(case, status="step failure")])
+        for status in ("step failure", "terminated"):
+            with self.assertRaisesRegex(ValueError, "aborted measurement"):
+                cc.validate([dict(case, status=status)])
         with self.assertRaisesRegex(ValueError, "baseline"):
             cc.validate([dict(rows[0], xul1n_vds="0")])
         case["out_max"] = "3.31"

@@ -172,8 +172,10 @@ def generate():
              "IQ and DRV are graded only at 27 °C. Inductive DRV and ST results are diagnostic. "
              "Missing or invalid required data fail and stay in the denominator. Worst values "
              "are the measured values closest to or furthest beyond a bound.", "",
+             "Both switching swings use the §2 maximum step of 100 ps at 0 nH and 2 nH. "
              "[Switching and backfeed convergence](current-convergence.md) compares both "
-             "methods at the limits and extrema. Signed current ranges are diagnostic. "
+             "methods at selected limits and extrema, including two marginal terminal peaks. "
+             "Signed current ranges are diagnostic. "
              "The grade uses positive off-leg current for ST and magnitude for IN.2.", "",
              "Only SOA.1 at its published polarity, geometry and temperature is ratified. "
              "Other terminal limits are proposed. Model flags use the PSP103 warning thresholds "

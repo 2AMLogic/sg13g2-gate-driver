@@ -128,10 +128,13 @@ def collect(directory):
             row.update(result.scoring)
             values = result.measurements
             if result.status != "ok":
-                if "Timestep too small" not in result.message or not bench.endswith("_l2"):
+                # Retain early stops without using any partial measurements.
+                if bench.endswith("_l2") and "Timestep too small" in result.message:
+                    row["status"] = "step failure"
+                elif bench.endswith("_l2") and "ngspice exit -15" in result.message:
+                    row["status"] = "terminated"
+                else:
                     raise ValueError(f"{key}: incomplete simulation {result.message}")
-                # Preserve the abort as a diagnostic. Never use its partial peak.
-                row["status"] = "step failure"
                 rows.append(row)
                 continue
             if bench.endswith("_l2"):
@@ -164,7 +167,7 @@ def validate(rows):
         versions.add(row["ngspice"])
         group = groups.setdefault(key[:2], {})
         setting = key[-1]
-        if row["status"] == "step failure" and key[0].endswith("_l2") and base is None:
+        if row["status"] in ("step failure", "terminated") and key[0].endswith("_l2") and base is None:
             if any(row[k] for k in metrics(tb)):
                 raise ValueError(f"aborted measurement {key}")
             continue
@@ -206,7 +209,8 @@ def render(data):
              f"At all {len(groups)} selected points the completed runs agree on the compared "
              "functional grades. The two marginal stress checks are shown separately below. "
              f"Of {len(rows)} [solver cases](current-convergence.csv), {completed} completed. "
-             "A step failure means ngspice stopped early. Those cases contribute no values. "
+             "A step failure means ngspice could not advance. Terminated runs stopped externally. "
+             "Neither contributes partial readings. "
              "Each range includes P45, both methods and at least one finer run.", "",
              "P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching "
              "and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the "

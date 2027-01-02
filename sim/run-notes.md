@@ -1,14 +1,52 @@
 # Gate-driver run notes
 
-## Switching and backfeed corrections, 2027-01-02 UTC
+## Switching at the §2 maximum step, 2027-01-02 UTC
+
+The four new switching records supersede the 07:22 and 07:24 grids.
+Those grids used `tran 0.1n 3.01u 0 1n`. The first argument sets the
+print interval. The final argument allowed a solver step ten times the
+[§2 maximum](../spec/target-spec.md#2-verification-conditions), so those
+results are diagnostic only. Both input swings now use `100p` as the
+final argument with and without the 2 nH leads. All runs used ngspice 47
+with one thread per deck, IHP v0.3.0, Python 3.12.3 and NumPy 2.2.6.
+
+With only the ceiling changed, a full-swing 2 nH Gear trial at fs,
+125 °C, 3.15 V stopped at 114 ns on `evddh#branch`. The ideal voltage
+followers drove only capacitors, leaving nearly zero branch current on
+flat sections of the waveform. Each replica now has its own 1 mA DC load
+to give the branch-current convergence test a nonzero reference. Only
+the ideal followers supply this current. The DUT, lead network, applied
+waveforms and off-leg integration windows are unchanged. The 0 nH
+benches have no replica loads.
+
+The 0 nH grids used the scored JSON import path. The 2 nH grids used
+the local CLI. Both paths write the simulator version, source commit
+and portable deck and scoring hashes to each point. The 0 nH record
+wall times measure import. The point times measure simulation.
+At ff, −40 °C, 3.15 V, the full and logic-limit falling dead-times
+are 508.865 and 508.856 ps. Both falling charges round to 0.1604 pC.
+The logic-limit rising delay reaches 20.487 ns at ss, −40 °C, 2.85 V.
+
+The [solver comparison](current-convergence.md) uses the new grids
+as baselines. It also checks the proposed SOA.5 limit for `xul1n` VDS
+at ff, −40 °C, 3.15 V and SOA.3 for `xopm` VGD at ss, −40 °C, 3.00 V.
+Independent replays of the earlier 1 ns decks disagreed on these two
+individual grades. The table shows the range over completed runs for
+each swing. An early stop is unevaluable and contributes no peak.
+The full-swing 2 nH trapezoidal trials at 75 ps include ngspice
+timestep failures and runs stopped externally after five minutes.
+The comparison distinguishes these cases and retains the 100 ps
+trapezoidal checks at the baseline tolerances.
+
+## Previous switching and backfeed corrections, 2027-01-02 UTC
 
 The 07:22 inductive and 07:24 direct runs replace the 04:31 switching
 grids. All 180 points completed, including the earlier timeout. The
 07:28 absent-rail grids replace the intermediate 07:22 Gear runs.
 These local runs used ngspice 47 with one thread, IHP v0.3.0, Python
 3.12.3 and NumPy 2.2.6. The records link to their predecessors.
-The [solver comparison](current-convergence.md) includes 41 grid points
-and 183 additional cases. Sixteen additional inductive cases stopped
+The [previous solver comparison](https://github.com/2AMLogic/sg13g2-gate-driver/blob/28d960fc5668635cfab73d40ce4820ef1649dcf5/sim/current-convergence.md)
+included 41 grid points and 183 additional cases. Sixteen additional inductive cases stopped
 early. No partial trace contributes a peak or grade.
 
 At ff, −40 °C, 3.15 V the old 0 nH logic-limit VSP samples alternated
