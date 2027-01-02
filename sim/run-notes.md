@@ -14,8 +14,9 @@ early. No partial trace contributes a peak or grade.
 At ff, −40 °C, 3.15 V the old 0 nH logic-limit VSP samples alternated
 in sign throughout the quiet interval. Integrating only the positive
 samples counted numerical ringing as charge. With tighter charge control
-the signed Gear range 100–400 ns after the falling edge is 0.5383064
-to 0.5383068 pA. The full 500 ns integral falls from 9.451 to 0.16044 pC.
+both signed Gear extrema 100–400 ns after the falling edge are
+0.538307 pA to six digits. The full 500 ns integral falls from
+9.413 to 0.16044 pC for logic-limit and from 9.451 to 0.16044 pC for full swing.
 Across both swings and solver settings the falling dead-time there is
 508.87–508.93 ps. At sf, −40 °C, 3.15 V the logic-limit falling peak
 falls from 4.003 to 0.875 mA. A preliminary 0 nH trial with trtol 1
@@ -26,7 +27,7 @@ With 2 nH on all three leads, the isolated probes described in the
 At fs, 125 °C, 3.15 V the full-swing peak spans 3.297912–3.298869 V
 over seven runs. At ff, −40 °C, 3.15 V every completed run exceeds 3.30 V.
 
-With VDDH absent at fs, 27 °C, 2.85 V, alternating input current
+With VDDH absent at fs, 27 °C, 2.85 V, alternating current through VH
 inflated the earlier mean magnitude to 1.6502 µA. At 1 ns Gear the
 corrected value is 0.372 pA. The coarser damped trapezoidal run still
 shows ripple at 1.681 pA. Both 500 ps runs give about 0.371 pA.

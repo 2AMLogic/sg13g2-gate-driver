@@ -201,7 +201,7 @@ def render(data):
 
             def span(scale, *keys):
                 v = [max(m[k] for k in keys) * scale for m in group.values()]
-                return f"{min(v):.7g}–{max(v):.7g}"
+                return f"{min(v):.7g} to {max(v):.7g}"
 
             if suffix == "_l0":
                 quiet = max(abs(v) for m in group.values() for k, v in m.items() if k.startswith("signed_"))
