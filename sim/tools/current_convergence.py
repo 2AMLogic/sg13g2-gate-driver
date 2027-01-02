@@ -31,6 +31,9 @@ _RING = ("tt_27c_3.15v", "ff_27c_3.15v", "ss_27c_3.15v", "fs_27c_3.15v", "sf_27c
          "fs_-40c_3.15v", "ss_-40c_2.85v", "ff_125c_3.15v", "ss_125c_2.85v")
 POINTS = {
     "sw_full_l2": _RING, "sw_lim_l2": _RING,
+    # The one DT.1 miss, and the lead setup with the largest final-gate VDS.
+    "sw_full_l1": ("ff_-40c_3.15v", "ff_27c_3.15v", "ff_125c_3.15v"),
+    "sw_full_lh2": ("ff_-40c_3.15v", "ff_27c_3.15v", "ff_125c_3.15v"),
     "sw_full_l0": _DIRECT, "sw_lim_l0": _DIRECT,
     "seq_vddh_absent_toggle": ("fs_27c_2.85v", "ff_-40c_3.15v", "ff_125c_3.15v"),
     "seq_vddl_absent_hi": ("ff_125c_2.85v", "sf_-40c_2.85v", "ss_27c_3.15v"),
@@ -45,13 +48,16 @@ def baseline_setting(tb):
     return f"{method}-{tb.analyses[0].split()[-1]}"
 
 
+def ringing(bench):
+    return bench.startswith("sw_") and not bench.endswith("_l0")
+
+
 def variants(tb):
     """Compare P45 with a second integrator and a finer step."""
     yield baseline_setting(tb), tb
-    ringing = tb.name.endswith("_l2")
     if tb.name.startswith("seq_"):
         settings = (("trap", "1n"), ("gear", "500p"), ("trap", "500p"))
-    elif ringing:
+    elif ringing(tb.name):
         settings = (("trap", "100p"), ("gear", "75p"))
         # Extra full-swing refinement includes the reviewed marginal peaks.
         if tb.name == "sw_full_l2":
@@ -60,11 +66,11 @@ def variants(tb):
         settings = (("gear", "75p"), ("trap", "75p"))
     for method, step in settings:
         options = [f"method={method}", *tb.options[1:]]
-        if ringing and step == "75p":
+        if ringing(tb.name) and step == "75p":
             options[1] = "reltol=5e-5"
         elif step in ("75p", "500p"):
             options.append("trtol=3")
-        if method == "trap" and not ringing:
+        if method == "trap" and not ringing(tb.name):
             # Damp the alternating trapezoidal mode in quiet current windows.
             options.append("xmu=0.49")
         tran = tb.analyses[0].rsplit(" ", 1)[0] + " " + step
@@ -85,7 +91,7 @@ def add_peak(values, row):
 
 
 def metrics(tb):
-    if tb.name.endswith("_l2"):
+    if ringing(tb.name):
         return ("out_max", "out_min", "dt_r", "dt_f", "t_pd_r", "t_pd_f", "hv_gate_v", "hv_vds_v")
     return tuple(k for k in tb.measure if k.startswith(("dt_", "q_st_", "i_st_", "signed_"))
                  or (tb.name.startswith("seq_") and k.startswith("i_") and k in tb.checks))
@@ -98,7 +104,7 @@ def cases():
         record = max((SIM_DIR / bench / "records").glob("*.md"))
         bundle = SIM_DIR / bench / "corners" / record.stem
         points = summarize.load_points(bundle)
-        if bench.endswith("_l2"):
+        if ringing(bench):
             with (bundle / "stress.csv").open() as f:
                 for row in csv.DictReader(f):
                     add_peak(points[row["corner_id"]]["measurements"], row)
@@ -130,15 +136,15 @@ def collect(directory):
             values = result.measurements
             if result.status != "ok":
                 # Retain early stops without using any partial measurements.
-                if bench.endswith("_l2") and "Timestep too small" in result.message:
+                if ringing(bench) and "Timestep too small" in result.message:
                     row["status"] = "step failure"
-                elif bench.endswith("_l2") and "ngspice exit -15" in result.message:
+                elif ringing(bench) and "ngspice exit -15" in result.message:
                     row["status"] = "terminated"
                 else:
                     raise ValueError(f"{key}: incomplete simulation {result.message}")
                 rows.append(row)
                 continue
-            if bench.endswith("_l2"):
+            if ringing(bench):
                 for peak in result.soa["results"]:
                     add_peak(values, peak)
         row.update(status="ok", **{k: values[k] for k in metrics(tb)})
@@ -168,7 +174,7 @@ def validate(rows):
         versions.add(row["ngspice"])
         group = groups.setdefault(key[:2], {})
         setting = key[-1]
-        if row["status"] in ("step failure", "terminated") and key[0].endswith("_l2") and base is None:
+        if row["status"] in ("step failure", "terminated") and ringing(key[0]) and base is None:
             if any(row[k] for k in metrics(tb)):
                 raise ValueError(f"aborted measurement {key}")
             continue
@@ -263,7 +269,7 @@ def render(data):
                       "| Bench | Point | Terminal | Magnitude (V) | Row | Result |",
                       "|---|---|---|---|---|---|"]
             for (bench, cid), group in groups.items():
-                if not bench.endswith("_l2"):
+                if not ringing(bench):
                     continue
                 for metric in ("hv_gate_v", "hv_vds_v"):
                     values = [v[metric] for v in group.values()]
