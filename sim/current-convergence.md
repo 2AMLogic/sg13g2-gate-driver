@@ -1,8 +1,8 @@
 # Switching and absent-rail convergence
 
-At all 41 selected points the completed runs agree on the compared grades. Of 224 [solver cases](current-convergence.csv), 208 completed. A step failure means ngspice stopped early. Those cases contribute no values. Each range includes P45, both methods and at least one finer run.
+At all 43 selected points the completed runs agree on the compared functional grades. The two marginal stress checks are shown separately below. Of 151 [solver cases](current-convergence.csv), 145 completed. A step failure means ngspice could not advance. Terminated runs stopped externally. Neither contributes partial readings. Each range includes P45, both methods and at least one finer run.
 
-P45 uses Gear with a 1 ns step ceiling and reltol 1e-4. For 0 nH and absent rails, both methods use chgtol 1e-18 and repeat at 500 ps with trtol 3. Trapezoidal integration uses xmu 0.49 to damp the alternating current error. The 2 nH comparisons use plain trapezoidal and Gear integration. The 1 ns and 500 ps runs use chgtol 1e-14, with reltol 5e-5 at 500 ps. At chgtol 1e-13 the extra trapezoidal run uses 400 ps and reltol 1e-4. Both methods also run at 250 ps and reltol 7.5e-5.
+P45 uses Gear with reltol 1e-4 and a maximum step of 100 ps for switching and 1 ns for absent rails. Both Gear and trapezoidal integration repeat the 0 nH runs at 75 ps with trtol 3. The 2 nH comparisons use chgtol 1e-14, undamped trapezoidal integration at 100 ps and Gear at 75 ps with reltol 5e-5. Full swing also includes trapezoidal runs at 75 ps with reltol 5e-5. The absent-rail runs use both methods at 1 ns and 500 ps, with trtol 3 at 500 ps. The 0 nH and absent-rail benches use chgtol 1e-18 and damp the trapezoidal current error with xmu 0.49.
 
 The CSV gives SI values and signed extrema. Quiet current is the largest absolute sample 100–400 ns after either crossing. ST uses the full half-cycle. The absent-rail means average magnitudes in the original measurement windows.
 
@@ -10,41 +10,54 @@ The CSV gives SI values and signed extrema. Quiet current is the largest absolut
 
 | Bench | Point | Complete | Rising DT (ps) | Falling DT (ps) | Larger charge (pC) | Larger peak (mA) | Quiet current (nA) |
 |---|---|---|---|---|---|---|---|
-| `sw_full_l0` | `ff_-40c_3.15v` | 4/4 | 680.6493 to 681.2187 | 508.8697 to 508.9011 | 0.1603065 to 0.1605331 | 0.9933092 to 0.9944552 | 0.02494 |
-| `sw_full_l0` | `sf_-40c_3.15v` | 4/4 | 809.11 to 809.4853 | 610.6931 to 610.8964 | 0.1510465 to 0.1512327 | 0.8740513 to 0.8749486 | 0.1383 |
-| `sw_full_l0` | `ff_125c_3.15v` | 4/4 | 1185.205 to 1185.707 | 942.9716 to 943.3643 | 0.2029454 to 0.203323 | 0.6154929 to 0.6168917 | 158 |
-| `sw_full_l0` | `ss_-40c_3.15v` | 4/4 | 1027.565 to 1028.603 | 798.8162 to 799.3185 | 0.1442301 to 0.1444505 | 0.7528411 to 0.7547177 | 0.09713 |
-| `sw_full_l0` | `ss_125c_2.85v` | 4/4 | 1903.448 to 1903.931 | 1567.148 to 1567.938 | 0.1155088 to 0.1156905 | 0.4292579 to 0.4303085 | 22.18 |
-| `sw_lim_l0` | `ff_-40c_3.15v` | 4/4 | 680.819 to 681.2269 | 508.8905 to 508.9208 | 0.1603087 to 0.1605358 | 0.9932892 to 0.9944111 | 0.1715 |
-| `sw_lim_l0` | `sf_-40c_3.15v` | 4/4 | 809.1106 to 809.8178 | 610.7088 to 610.9218 | 0.151041 to 0.1512256 | 0.873651 to 0.8746827 | 0.1134 |
-| `sw_lim_l0` | `ff_125c_3.15v` | 4/4 | 1185.273 to 1185.818 | 943.1097 to 943.4679 | 0.2028374 to 0.2032684 | 0.615059 to 0.6167328 | 158 |
-| `sw_lim_l0` | `ss_-40c_3.15v` | 4/4 | 1028.07 to 1028.511 | 798.832 to 799.3174 | 0.1442249 to 0.144448 | 0.7537343 to 0.7548958 | 0.2873 |
-| `sw_lim_l0` | `ss_125c_2.85v` | 4/4 | 1903.524 to 1903.954 | 1567.19 to 1567.97 | 0.1154846 to 0.1156707 | 0.4290465 to 0.4300382 | 22.3 |
+| `sw_full_l0` | `ff_-40c_3.15v` | 3/3 | 680.8656 to 681.0227 | 508.8647 to 508.8963 | 0.1604225 to 0.1605403 | 0.9934038 to 0.9944554 | 0.000541 |
+| `sw_full_l0` | `sf_-40c_3.15v` | 3/3 | 809.1089 to 809.494 | 610.7023 to 610.9183 | 0.1511178 to 0.1512258 | 0.873865 to 0.8747422 | 0.0002237 |
+| `sw_full_l0` | `ff_125c_3.15v` | 3/3 | 1185.32 to 1185.84 | 943.0237 to 943.3013 | 0.2030816 to 0.2033193 | 0.616049 to 0.6168908 | 157.9 |
+| `sw_full_l0` | `ss_-40c_3.15v` | 3/3 | 1028.072 to 1028.526 | 798.8178 to 799.3159 | 0.1443155 to 0.1444464 | 0.7539228 to 0.7550422 | 2.02e-05 |
+| `sw_full_l0` | `ss_125c_2.85v` | 3/3 | 1903.493 to 1904.118 | 1567.179 to 1567.942 | 0.1155712 to 0.1156942 | 0.4298439 to 0.4303335 | 22.16 |
+| `sw_lim_l0` | `ff_-40c_3.15v` | 3/3 | 680.876 to 681.06 | 508.8558 to 508.9156 | 0.1604173 to 0.160542 | 0.993274 to 0.9944452 | 0.0005409 |
+| `sw_lim_l0` | `sf_-40c_3.15v` | 3/3 | 809.1623 to 809.4819 | 610.7028 to 610.9153 | 0.1511177 to 0.1512269 | 0.874279 to 0.8751435 | 0.0002237 |
+| `sw_lim_l0` | `ff_125c_3.15v` | 3/3 | 1185.287 to 1185.732 | 943.1321 to 943.5103 | 0.2030511 to 0.2032665 | 0.6153348 to 0.6168615 | 157.9 |
+| `sw_lim_l0` | `ss_-40c_3.15v` | 3/3 | 1027.951 to 1028.33 | 798.823 to 799.3194 | 0.1443171 to 0.1444464 | 0.7542715 to 0.7553338 | 2.032e-05 |
+| `sw_lim_l0` | `ss_125c_2.85v` | 3/3 | 1903.429 to 1904.088 | 1567.216 to 1567.944 | 0.1155491 to 0.1156743 | 0.4292916 to 0.4303392 | 22.16 |
 
 ## 2 nH
 
 | Bench | Point | Complete | OUT minimum (V) | OUT maximum (V) | ≤ 3.30 V |
 |---|---|---|---|---|---|
-| `sw_full_l2` | `fs_125c_3.15v` | 7/7 | -0.1904503 to -0.1900115 | 3.297912 to 3.298869 | pass |
-| `sw_full_l2` | `ff_-40c_3.15v` | 7/7 | -0.5041866 to -0.502436 | 3.491169 to 3.493049 | fail |
-| `sw_full_l2` | `ss_-40c_3.15v` | 6/7 | -0.3626969 to -0.3599055 | 3.339463 to 3.340744 | fail |
-| `sw_full_l2` | `ff_125c_3.15v` | 7/7 | -0.2269732 to -0.2255218 | 3.316135 to 3.317077 | fail |
-| `sw_full_l2` | `fs_-40c_3.15v` | 6/7 | -0.3760005 to -0.3734722 | 3.22189 to 3.222157 | pass |
-| `sw_full_l2` | `fs_27c_3.15v` | 5/7 | -0.2990064 to -0.2975702 | 3.330773 to 3.33206 | fail |
-| `sw_full_l2` | `ff_-40c_3.00v` | 6/7 | -0.4521493 to -0.4502646 | 3.28443 to 3.285745 | pass |
-| `sw_full_l2` | `ss_125c_3.15v` | 7/7 | -0.1771432 to -0.1763567 | 3.295235 to 3.295853 | pass |
-| `sw_full_l2` | `sf_27c_3.15v` | 7/7 | -0.3072987 to -0.3059503 | 3.309533 to 3.313008 | fail |
-| `sw_full_l2` | `ss_125c_2.85v` | 5/7 | -0.1494399 to -0.149043 | 2.97878 to 2.97925 | pass |
-| `sw_lim_l2` | `fs_125c_3.15v` | 6/7 | -0.190338 to -0.1897872 | 3.297921 to 3.298587 | pass |
-| `sw_lim_l2` | `ff_-40c_3.15v` | 5/7 | -0.5039137 to -0.5023621 | 3.49039 to 3.493053 | fail |
-| `sw_lim_l2` | `ss_-40c_3.15v` | 4/7 | -0.3619422 to -0.3598346 | 3.339265 to 3.340597 | fail |
-| `sw_lim_l2` | `ff_125c_3.15v` | 7/7 | -0.2265686 to -0.2251758 | 3.315795 to 3.316718 | fail |
-| `sw_lim_l2` | `fs_-40c_3.15v` | 6/7 | -0.376406 to -0.3733517 | 3.221281 to 3.222072 | pass |
-| `sw_lim_l2` | `fs_27c_3.15v` | 7/7 | -0.2986101 to -0.2974773 | 3.330852 to 3.332338 | fail |
-| `sw_lim_l2` | `ff_-40c_3.00v` | 6/7 | -0.4520412 to -0.4500968 | 3.283576 to 3.285694 | pass |
-| `sw_lim_l2` | `ss_125c_3.15v` | 6/7 | -0.1769924 to -0.1765789 | 3.295223 to 3.295649 | pass |
-| `sw_lim_l2` | `sf_27c_3.15v` | 7/7 | -0.3071635 to -0.3061243 | 3.309391 to 3.312461 | fail |
-| `sw_lim_l2` | `ss_125c_2.85v` | 7/7 | -0.1493979 to -0.1490443 | 2.978694 to 2.979202 | pass |
+| `sw_full_l2` | `fs_125c_3.15v` | 3/4 | -0.1903563 to -0.1901821 | 3.29812 to 3.298661 | pass |
+| `sw_full_l2` | `ff_-40c_3.15v` | 4/4 | -0.5040898 to -0.5024173 | 3.491513 to 3.493005 | fail |
+| `sw_full_l2` | `ss_-40c_3.15v` | 3/4 | -0.3627231 to -0.3599052 | 3.339651 to 3.34069 | fail |
+| `sw_full_l2` | `ff_125c_3.15v` | 3/4 | -0.2266894 to -0.2255201 | 3.316177 to 3.31701 | fail |
+| `sw_full_l2` | `fs_-40c_3.15v` | 3/4 | -0.3763367 to -0.3734666 | 3.221818 to 3.222157 | pass |
+| `sw_full_l2` | `fs_27c_3.15v` | 3/4 | -0.2986752 to -0.2975402 | 3.331051 to 3.332204 | fail |
+| `sw_full_l2` | `ff_-40c_3.00v` | 4/4 | -0.4520737 to -0.4502373 | 3.284412 to 3.285124 | pass |
+| `sw_full_l2` | `ss_125c_3.15v` | 4/4 | -0.176851 to -0.1766938 | 3.295235 to 3.295849 | pass |
+| `sw_full_l2` | `sf_27c_3.15v` | 4/4 | -0.3072074 to -0.306242 | 3.309884 to 3.312891 | fail |
+| `sw_full_l2` | `ss_125c_2.85v` | 4/4 | -0.1493844 to -0.1491288 | 2.978788 to 2.979171 | pass |
+| `sw_full_l2` | `ss_-40c_3.00v` | 3/4 | -0.3409744 to -0.3367733 | 3.180915 to 3.181339 | pass |
+| `sw_lim_l2` | `fs_125c_3.15v` | 3/3 | -0.1903588 to -0.1900298 | 3.297932 to 3.298637 | pass |
+| `sw_lim_l2` | `ff_-40c_3.15v` | 3/3 | -0.5039508 to -0.5023321 | 3.490333 to 3.492463 | fail |
+| `sw_lim_l2` | `ss_-40c_3.15v` | 3/3 | -0.3624266 to -0.3597927 | 3.339484 to 3.340883 | fail |
+| `sw_lim_l2` | `ff_125c_3.15v` | 3/3 | -0.2266499 to -0.2251782 | 3.315828 to 3.316391 | fail |
+| `sw_lim_l2` | `fs_-40c_3.15v` | 3/3 | -0.3762341 to -0.3733955 | 3.221856 to 3.222071 | pass |
+| `sw_lim_l2` | `fs_27c_3.15v` | 3/3 | -0.2978829 to -0.2974749 | 3.331156 to 3.332186 | fail |
+| `sw_lim_l2` | `ff_-40c_3.00v` | 3/3 | -0.4520808 to -0.4501709 | 3.283576 to 3.285046 | pass |
+| `sw_lim_l2` | `ss_125c_3.15v` | 3/3 | -0.177072 to -0.1767526 | 3.295207 to 3.295834 | pass |
+| `sw_lim_l2` | `sf_27c_3.15v` | 3/3 | -0.3075066 to -0.3060906 | 3.309434 to 3.311844 | fail |
+| `sw_lim_l2` | `ss_125c_2.85v` | 3/3 | -0.1493702 to -0.1491729 | 2.978783 to 2.978906 | pass |
+| `sw_lim_l2` | `ss_-40c_3.00v` | 3/3 | -0.3405521 to -0.3366735 | 3.181045 to 3.181542 | pass |
+
+### Marginal terminal stress at −40 °C
+
+The range covers every completed setting at the indicated point. A range crossing the proposed limit leaves that individual grade unresolved. The P45 stress tables retain the single-run readings.
+
+| Bench | Point | Terminal | Magnitude (V) | Proposed limit | Result |
+|---|---|---|---|---|---|
+| `sw_full_l2` | `ff_-40c_3.15v` | `xul1n_vds` | 1.6520222 to 1.6522298 | SOA.5 ≤ 1.65 V | fail |
+| `sw_full_l2` | `ss_-40c_3.00v` | `xopm_vgd` | 3.3000327 to 3.3025678 | SOA.3 ≤ 3.30 V | fail |
+| `sw_lim_l2` | `ff_-40c_3.15v` | `xul1n_vds` | 1.6510644 to 1.6511455 | SOA.5 ≤ 1.65 V | fail |
+| `sw_lim_l2` | `ss_-40c_3.00v` | `xopm_vgd` | 3.3000307 to 3.3020384 | SOA.3 ≤ 3.30 V | fail |
 
 ## Absent rails
 
