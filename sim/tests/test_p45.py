@@ -271,7 +271,8 @@ class TraceTests(unittest.TestCase):
         points = summarize.load_points(SIM / "uvh_hi" / "corners" / ramp)
         for pt in summarize.GRID[::11]:
             deck = runner.compose_deck(tb, models, pt)
-            self.assertIn(f".param thr_val={points[pt.corner_id]['measurements']['v_hf']!r}\n", deck)
+            falling = points[pt.corner_id]["measurements"]["v_hf"]
+            self.assertIn(f".param thr_val={round(falling, 4)!r}\n", deck)
         tb.point_params["thr_val"].pop(pt.corner_id)
         with self.assertRaisesRegex(ValueError, "no thr_val"):
             runner.compose_deck(tb, models, pt)
@@ -283,6 +284,31 @@ class TraceTests(unittest.TestCase):
                 self.assertIn(f"pwr_{order}_us_{level}", slugs)
                 self.assertEqual(f"pwr_{order}_ms_{level}" in slugs, not level.startswith("tog"))
         self.assertEqual(len([s for s in slugs if s.startswith("step_")]), 4)
+
+    def test_chain_renders_each_point_from_the_ramps_it_just_ran(self):
+        ran = []
+
+        def simulate(tb, pdk_, point, *_, **__):
+            ran.append((tb.name, {k: v[point.corner_id] for k, v in tb.point_params.items()}))
+            return mock.Mock(point=point, status="ok", seconds=1)
+
+        def returned(tb, pdk_, points, folder):
+            level = 2.41236 if tb.name.startswith("uvh") else 0.9
+            return [mock.Mock(point=p, measurements={"v_hr": level, "v_hf": level - 0.2}) for p in points]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for slug in benches.MATCHING_RAMP.values():
+                shutil.copytree(SIM / slug / "testbench", Path(tmp) / slug / "testbench")
+            with mock.patch("sys.argv", ["fleet_points.py", "chain", "step_vddh_hi", "--out", f"{tmp}/out"]), \
+                    mock.patch.object(fleet_points, "SIM_DIR", Path(tmp)), \
+                    mock.patch.object(pdk, "find_pdk"), mock.patch.object(fleet_points.toolchain, "check", return_value=[]), \
+                    mock.patch.object(fleet_points.osdi, "check"), mock.patch.object(runner, "ngspice_version"), \
+                    mock.patch.object(fleet, "source_commit"), mock.patch.object(fleet, "save"), \
+                    mock.patch.object(fleet, "load_results", returned), \
+                    mock.patch.object(runner, "run_point", simulate), mock.patch("builtins.print"):
+                self.assertEqual(fleet_points.main(), 0)
+        self.assertEqual(len(ran), 5 * 45)
+        self.assertEqual(ran[-1], ("step_vddh_hi", {"thr_val": 2.2124}))
 
     def test_detector_trip_is_separate_from_output_release(self):
         """The output may wait for the level shifter long after uvok goes high."""
@@ -398,8 +424,8 @@ class TraceTests(unittest.TestCase):
                 osdi_check.assert_not_called()
 
     def test_fleet_validates_stress_before_issuing_a_verdict(self):
-        tb = testbench.load(SIM / "uvl_track")
-        pt = next(p for p in summarize.GRID if p.corner_id == "tt_-40c_3.15v")
+        tb = testbench.load(SIM / "uvh_hi")
+        pt = next(p for p in summarize.GRID if p.corner_id == "ss_-40c_3.00v")
         models = ramp_convergence.pinned_deck_pdk()
         # Reconstitute the returned report for a real, complete stress failure.
         bundle = SIM / tb.name / "corners" / max((SIM / tb.name / "records").glob("*.md")).stem
@@ -425,7 +451,7 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(report.result_verdict(analysis, 1), "fail")
             self.assertTrue(any(f["kind"] == "stress" for f in analysis["failures"]))
             data = json.loads(path.read_text())
-            missing_pair = [r for r in rows if (r["device"], r["pair"]) != ("xiinp", "vgs")]
+            missing_pair = [r for r in rows if (r["device"], r["pair"]) != ("xiip1", "vgs")]
             for bad in (None, dict(stress, verdict="UNKNOWN"), dict(stress, verdict="PASS"),
                         dict(stress, verdict="PASS", results=[]), dict(stress, results=missing_pair),
                         dict(stress, results=rows + rows[:1]), dict(stress, samples=3)):
